@@ -1,44 +1,14 @@
 :root {
-    /* Body */
-    --body-bg-color: #ffffff;
-    --body-text-color: #222;
-
-    --main-bg-color: black;
-}
-
-body.dark {
-    --body-bg-color: #121212;
-    --body-text-color: #eee;
-}
-
-body {
-    background-color: var(--body-bg-color);
-    color: var(--body-text-color);
-
-    padding: 0;
-    margin: 0;
+    --main-bg-color: white;
 }
 
 main.dark{
-  --main-bg-color: black;
+    --main-bg-color: #37353E;
 }
 main{
    background-color: var(--main-bg-color);
-}
 
-
-
-
-footer{
-  position: fixed;
-
-  background-color: #121212;
-  height: 5vh;
-  width: 100%;
-
-  margin-top: -4vh;
-}
-#dark-toggle{
-  position: absolute;
-
+   float: left;
+   width: calc(100% - var(--aside-width));
+   height: 92vh;
 }
