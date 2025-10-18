@@ -1,0 +1,14 @@
+:root {
+    --aside-bg-color: blue;
+}
+
+aside.dark{
+    --aside-bg-color: blue;
+}
+
+aside{
+  background-color: var(--aside-bg-color);
+
+  width: 10%;
+  height: 100vh;
+}  
