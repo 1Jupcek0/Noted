@@ -35,3 +35,28 @@ function setDarkMode(darkmode){
 }
 
 setDarkMode(localStorage.getItem('darkMode') === 'true');
+
+
+
+const toggleBtn = document.getElementById('aside-toggle');
+
+toggleBtn.addEventListener('click', () => {
+  aside.classList.toggle('collapsed');
+
+  // zapamatování stavu
+  localStorage.setItem('asideCollapsed', aside.classList.contains('collapsed'));
+});
+
+// načtení stavu při načtení stránky
+if (localStorage.getItem('asideCollapsed') === 'true') {
+  aside.classList.add('collapsed');
+}
+
+
+
+
+
+
+function redirect(url){
+    window.location.href = url;
+}

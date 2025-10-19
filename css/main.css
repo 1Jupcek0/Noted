@@ -3,12 +3,38 @@
 }
 
 main.dark{
-    --main-bg-color: #37353E;
+    --main-bg-color: #24222b;
 }
 main{
    background-color: var(--main-bg-color);
 
+        box-shadow: -4px -4px 6px rgba(0, 0, 0, 0.3);
+
    float: left;
-   width: calc(100% - var(--aside-width));
-   height: 92vh;
+   width: calc(100% - var(--aside-uncollapsed-width));
+   height: 88.5vh;
+}
+
+
+
+iframe{
+    width: 100%; 
+    height: inherit;
+}
+
+
+.destinationSiteBtn{
+    width: 8vw;
+    height: 3vh;
+
+    color: white;
+    
+    cursor: pointer;
+
+    position: absolute;
+    text-align: center;
+
+    right: 7vw;
+
+    background-color: #37353E;
 }
