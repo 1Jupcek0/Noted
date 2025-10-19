@@ -10,13 +10,15 @@ header.dark {
 header {
     background-color: var(--header-bg-color);
     
-    width: calc(100% - var(--aside-width));
+    width: calc(100% - var(--aside-uncollapsed-width));
     height: 7vh;
     float: right;
 
-    padding-top: 1vh;
     display: grid;
     grid-template-columns: 15% 70% 15%;
+
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+
 }
 
 
