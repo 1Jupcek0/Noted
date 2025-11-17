@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schránka - Klon Todoist</title>
+    <linkcdnjs rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Barvy inspirované Todoist Dark Mode */
+            --bg-app: #1f1f1f;
+            --bg-sidebar: #282828; /* V obrázku je sidebar velmi podobný, ale oddělíme ho */
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --border-color: #363636;
+            --accent-red: #de4c4a;
+            --card-hover: #2a2b2d;
+            --tag-red: #ff7066;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #1e1e1e; /* Tmavý podklad */
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            border-right: 1px solid transparent; /* Volitelně */
+            flex-shrink: 0;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            justify-content: space-between;
+        }
+        
+        .top-actions {
+            display: flex;
+            gap: 15px;
+            color: var(--text-secondary);
+        }
+
+        .add-task-btn {
+            color: var(--accent-red);
+            font-weight: bold;
+            padding: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 5px;
+        }
+        .add-task-btn:hover { background-color: #2a2a2a; }
+
+        .nav-links {
+            list-style: none;
+            margin-top: 10px;
+        }
+
+        .nav-item {
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .nav-item:hover { background-color: #2a2a2a; }
+        
+        .nav-item.active {
+            background-color: #363130; /* Jemný červený nádech */
+            color: var(--text-primary);
+        }
+        
+        .nav-item.active .fa-inbox { color: var(--accent-red); }
+
+        .count { margin-left: auto; color: var(--text-secondary); font-size: 12px; }
+
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 10px 5px 10px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 40px;
+            overflow: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 { font-size: 20px; font-weight: 700; }
+        .header-actions { display: flex; gap: 15px; color: var(--text-secondary); }
+
+        /* --- BOARD (KANBAN) --- */
+        .board-container {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            height: 100%;
+            padding-bottom: 20px;
+        }
+        
+        /* Styl scrollbaru */
+        .board-container::-webkit-scrollbar { height: 8px; }
+        .board-container::-webkit-scrollbar-thumb { background: #444; border-radius: 4px; }
+        .board-container::-webkit-scrollbar-track { background: transparent; }
+
+        .column {
+            min-width: 280px;
+            max-width: 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .column-header {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .column-header span { color: var(--text-secondary); font-weight: 400; }
+        .column-actions { margin-left: auto; color: var(--text-secondary); cursor: pointer; opacity: 0; transition: opacity 0.2s;}
+        .column:hover .column-actions { opacity: 1; }
+
+        /* --- TASKS (CARDS) --- */
+        .task-card {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 10px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: background 0.2s;
+        }
+
+        .task-card:hover {
+            border-color: #555;
+        }
+
+        .task-main {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .checkbox {
+            width: 18px;
+            height: 18px;
+            border: 1px solid var(--text-secondary);
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 2px;
+            position: relative;
+        }
+        
+        .checkbox:hover { background: rgba(255,255,255,0.1); }
+
+        /* Styl pro "checked" úkoly */
+        .task-card.completed .task-text {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+        .task-card.completed .checkbox {
+            background-color: var(--text-secondary);
+            border-color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .task-card.completed .checkbox::after {
+            content: '✔';
+            font-size: 10px;
+            color: #1f1f1f;
+        }
+
+        .task-content {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .task-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-left: 28px; /* Odsazení pod text, zarovnáno s textem (bez checkboxu) */
+        }
+
+        .meta-tag {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .text-red { color: var(--tag-red); }
+
+        .add-task-inline {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary); /* Šedá, v obrázku je červená až po hoveru nebo kliknutí */
+            font-size: 14px;
+            cursor: pointer;
+            padding: 5px 0;
+        }
+        .add-task-inline:hover { color: var(--accent-red); }
+
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="user-profile">
+            <span>JS Jaroslav <i class="fa-solid fa-chevron-down" style="font-size: 10px; margin-left: 5px;"></i></span>
+            <div class="top-actions">
+                <i class="fa-regular fa-bell"></i>
+                <i class="fa-solid fa-table-columns"></i>
+            </div>
+        </div>
+
+        <div class="add-task-btn">
+            <i class="fa-solid fa-circle-plus"></i> Přidat úkol
+        </div>
+
+        <ul class="nav-links">
+            <li class="nav-item"><i class="fa-solid fa-magnifying-glass"></i> Hledat</li>
+            <li class="nav-item active">
+                <i class="fa-solid fa-inbox"></i> Schránka 
+                <span class="count">30</span>
+            </li>
+            <li class="nav-item">
+                <i class="fa-regular fa-calendar"></i> Dnes
+            </li>
+            <li class="nav-item">
+                <i class="fa-regular fa-calendar-days"></i> Nadcházející
+            </li>
+            <li class="nav-item">
+                <i class="fa-solid fa-border-all"></i> Filtry a štítky
+            </li>
+            <li class="nav-item">
+                <i class="fa-regular fa-circle-check"></i> Dokončené
+            </li>
+        </ul>
+
+        <div class="section-title">
+            <span>Oblíbené</span> <i class="fa-solid fa-chevron-down"></i>
+        </div>
+        <ul class="nav-links">
+            <li class="nav-item"><span style="color: #6b7bfb;">#</span> Osobní</li>
+            <li class="nav-item"><span style="color: #db4c3f;">#</span> Práce <span class="count">1</span></li>
+        </ul>
+
+        <div class="section-title">
+            <span>Moje projekty</span> <i class="fa-solid fa-chevron-down"></i>
+        </div>
+        </aside>
+
+    <main class="main-content">
+        <header class="header">
+            <h1>Schránka</h1>
+            <div class="header-actions">
+                <i class="fa-solid fa-sliders"></i> Zobrazit: 2
+                <i class="fa-solid fa-ellipsis"></i>
+            </div>
+        </header>
+
+        <div class="board-container">
+            
+            <div class="column">
+                <div class="column-header">
+                    (Žádný oddíl) <span>8</span>
+                    <i class="fa-solid fa-ellipsis column-actions"></i>
+                </div>
+
+                <article class="task-card">
+                    <div class="task-main">
+                        <div class="checkbox"></div>
+                        <div class="task-content">
+                            <div class="task-text">test1</div>
+                        </div>
+                    </div>
+                    <div class="task-meta">
+                        <span class="meta-tag text-red"><i class="fa-solid fa-tag"></i> X_streak</span>
+                    </div>
+                </article>
+
+                <article class="task-card">
+                    <div class="task-main">
+                        <div class="checkbox"></div>
+                        <div class="task-content">test1</div>
+                    </div>
+                    <div class="task-meta">
+                        <span class="meta-tag text-red"><i class="fa-solid fa-tag"></i> X_streak +1</span>
+                    </div>
+                </article>
+
+                <article class="task-card">
+                    <div class="task-main">
+                        <div class="checkbox"></div>
+                        <div class="task-content">test1</div>
+                    </div>
+                    <div class="task-meta">
+                        <span class="meta-tag text-red"><i class="fa-solid fa-tag"></i> X_streak +1</span>
+                    </div>
+                </article>
+
+                <article class="task-card">
+                    <div class="task-main">
+                        <div class="checkbox"></div>
+                        <div class="task-content">test1</div>
+                    </div>
+                    <div class="task-meta">
+                        <span class="meta-tag text-red"><i class="fa-solid fa-tag"></i> X_streak +1</span>
+                    </div>
+                </article>
+                
+                 <article class="task-card">
+                    <div class="task-main">
+                        <div class="checkbox"></div>
+                        <div class="task-content">test1 <br><span style="font-size:12px; color: #aaa;">Current streak: 0 days</span></div>
+                    </div>
+                    <div class="task-meta">
+                        <span><i class="fa-solid fa-code-branch"></i> 0/2</span>
+                        <span class="meta-tag text-red"><i class="fa-solid fa-tag"></i> X_streak +1</span>
+                    </div>
+                </article>
+
+                <div class="add-task-inline">
+                    <i class="fa-solid fa-plus"></i> Přidat úkol
+                </div>
+            </div>
+
+            <div class="column">
+                <div class="column-header">
+                    TODO <span>0</span>
+                    <i class="fa-solid fa-ellipsis column-actions"></i>
+                </div>
+                
+                <article class="task-card completed">
+                    <div class="task-main">
+                        <div class="checkbox"></div>
+                        <div class="task-content">test1</div>
+                    </div>
+                </article>
+
+                <article class="task-card completed">
+                    <div class="task-main">
+                        <div class="checkbox"></div>
+                        <div class="task-content">test1</div>
+                    </div>
+                </article>
+
+                <div class="add-task-inline">
+                    <i class="fa-solid fa-plus"></i>test1
+                </div>
+            </div>
+
+            <div class="column">
+                <div class="column-header">
+                    KYS <span>10</span>
+                    <i class="fa-solid fa-ellipsis column-actions"></i>
+                </div>
+
+                <article class="task-card">
+                    <div class="task-main">
+                        <div class="checkbox"></div>
+                        <div class="task-content">test1</div>
+                    </div>
+                    <div class="task-meta">
+                        <span><i class="fa-solid fa-code-branch"></i> test1</span>
+                    </div>
+                </article>
+
+                <article class="task-card">
+                    <div class="task-main">
+                        <div class="checkbox"></div>
+                        <div class="task-content">test1</div>
+                    </div>
+                </article>
+                
+                <article class="task-card">
+                    <div class="task-main">
+                        <div class="checkbox"></div>
+                        <div class="task-content">test1</div>
+                    </div>
+                </article>
+
+                 <article class="task-card"><div class="task-main"><div class="checkbox"></div><div class="task-content">test1</div></div></article>
+                 <article class="task-card"><div class="task-main"><div class="checkbox"></div><div class="task-content">test1</div></div></article>
+
+                <div class="add-task-inline">
+                    <i class="fa-solid fa-plus"></i> test1
+                </div>
+            </div>
+
+            <div class="column">
+                <div class="column-header">
+                    FR udělám <span>4</span>
+                    <i class="fa-solid fa-ellipsis column-actions"></i>
+                </div>
+
+                <article class="task-card">
+                    <div class="task-main">
+                        <div class="checkbox"></div>
+                        <div class="task-content">test1</div>
+                    </div>
+                </article>
+
+                <article class="task-card">
+                    <div class="task-main">
+                        <div class="checkbox"></div>
+                        <div class="task-content">test1</div>
+                    </div>
+                </article>
+                
+                 <article class="task-card">
+                    <div class="task-main">
+                        <div class="checkbox"></div>
+                        <div class="task-content">test1</div>
+                    </div>
+                </article>
+
+                <div class="add-task-inline">
+                    <i class="fa-solid fa-plus"></i> test1
+                </div>
+            </div>
+            
+             <div class="column">
+                <div class="column-header">
+                    IDK <span>4</span>
+                    <i class="fa-solid fa-ellipsis column-actions"></i>
+                </div>
+
+                <article class="task-card">
+                    <div class="task-main">
+                        <div class="checkbox"></div>
+                        <div class="task-content">test1</div>
+                    </div>
+                </article>
+
+                <article class="task-card">
+                    <div class="task-main">
+                        <div class="checkbox"></div>
+                        <div class="task-content">test1</div>
+                    </div>
+                </article>
+
+                <div class="add-task-inline">
+                    <i class="fa-solid fa-plus"></i> test1
+                </div>
+            </div>
+
+            <div class="column" style="min-width: 200px; justify-content: flex-start;">
+                 <div class="add-task-inline" style="margin-top: 0;">
+                    <i class="fa-solid fa-plus"></i> Přidat oddíl
+                </div>
+            </div>
+
+        </div>
+    </main>
+</body>
+</html>
