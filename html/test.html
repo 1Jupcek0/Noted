@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<title>Dnes – Noted</title>
+<style>
+    body {
+        margin: 0;
+        background: #111;
+        font-family: Arial, sans-serif;
+        color: #fff;
+        display: flex;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+        width: 240px;
+        background: #181818;
+        height: 100vh;
+        padding: 20px;
+        box-sizing: border-box;
+        border-right: 1px solid #222;
+    }
+
+
+</style>
+<link rel="stylesheet" href="../css/global.css">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h3>Dnes</h3>
+</div>
+
+<!-- OBSAH -->
+<div class="content">
+    <h1>Dnes</h1>
+
+    <div class="task-box">
+        <input type="text" class="task-title" placeholder="Název úkolu">
+        <textarea class="task-desc" placeholder="Popis"></textarea>
+
+        <div class="bottom">
+            <div class="left-select">📁 Schránka ▼</div>
+
+            <div class="btns">
+                <button class="cancel">Zrušit</button>
+                <button class="add">Přidat úkol</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
