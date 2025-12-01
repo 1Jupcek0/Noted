@@ -1,0 +1,70 @@
+
+        /* Kontejner pro mřížku ikon */
+        .app-grid {
+            display: grid;
+            /* Vytvoření 10 sloupců s minimální šířkou 120px */
+            grid-template-columns: repeat(7, minmax(300px, 5fr)); 
+            gap: 15px;
+            padding-top: 40px;
+        }
+
+        /* Styl pro jednu ikonu/položku */
+        .app-item {
+            background-color: #00640000;
+            border: 1px solid #000000;
+            border-radius: 8px;
+            padding: 10px;
+            width: 300px; /* Pevná šířka pro konzistenci */
+            height: 250px; /* Pevná výška */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            transition: box-shadow 0.2s;
+        }
+
+        .app-item:hover {
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Ikona nahoře */
+        .app-icon {
+            width: 144px;
+            height: 144px;
+            margin-top: 10px;
+            /* Placeholder pro obrázek, abychom viděli velikost */
+            background-color: #ccc; 
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Ikona Oblíbené/Hvězdička */
+        .star-icon {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 16px;
+            color: gray;
+        }
+
+        .star-icon.favorite {
+            color: gold;
+        }
+
+        /* Textový popisek aplikace */
+        .app-label {
+            font-size: 11px;
+            line-height: 1.3;
+            max-height: 3em; /* Omezení výšky pro 2-3 řádky */
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3; /* Omezení na 3 řádky */
+            -webkit-box-orient: vertical;
+        }

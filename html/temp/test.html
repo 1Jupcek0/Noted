@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<title>SoAR - Reporty - Donut Graf</title>
+<style>
+    /* Styly pro zarovnání celého obsahu (graf + legenda) */
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f0f2f5; /* Světle šedé pozadí pro napodobení aplikace */
+        display: flex;
+        /* Zarovnání uprostřed pro napodobení okna s reportem */
+        justify-content: center; 
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+    }
+
+    /* Obal pro celý report (bílý box) */
+    .report-container {
+        background-color: white;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        width: 600px; /* Pevná šířka pro report */
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+    /* Záhlaví reportu */
+    .report-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #eee;
+        color: #007bff; /* Modrá barva záhlaví */
+        font-weight: bold;
+    }
+
+    /* Hlavní obsah, kde je graf a legenda */
+    .chart-content {
+        display: flex;
+        align-items: center;
+        gap: 36px;
+        padding: 20px 0;
+    }
+
+    /* Styly pro Legendu */
+    #legend {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-size: 16px;
+    }
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .legend-box {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: black;
+        font-size: 14px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    /* Styly pro obal grafu */
+    .chart-wrapper {
+        position: relative;
+        width: 300px;
+        height: 300px;
+        /* Zajistí, že graf je umístěn na levé straně */
+        flex-shrink: 0; 
+    }
+
+    /* Styly pro číslo uprostřed */
+    #centerNumber {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 38px;
+        font-weight: bold;
+        color: #333;
+    }
+</style>
+</head>
+<body>
+
+<div class="report-container">
+    <div class="report-header">
+        <span>🔒 SoAR - Reporty</span>
+        <span>🔄 📐 📝</span> 
+    </div>
+
+    <div class="chart-content">
+        <div class="chart-wrapper">
+            <svg id="chart" width="300" height="300" viewBox="0 0 100 100"></svg>
+            <div id="centerNumber"></div>
+        </div>
+
+        <div id="legend"></div>
+    </div>
+</div>
+
+<script>
+
+    // --------------------------------------
+    //   🔧 DATA Z OBRÁZKU
+    // --------------------------------------
+
+    const dataValues = [7, 5, 2, 2, 1, 1];
+    const dataLabels = [
+        "Facility data",
+        "Správa pracovníků",
+        "Bezpečnostní zóny",
+        "Správa EZS",
+        "Obecné",
+        "Skonet"
+    ];
+
+    const colors = [
+        "#f37b1f", // Oranžová 1
+        "#f49827", // Oranžová 2
+        "#f8c537", // Žlutá 1
+        "#f9d84a", // Žlutá 2
+        "#fde36d", // Světle žlutá 1
+        "#fff38f"  // Světle žlutá 2
+    ];
+
+    // --------------------------------------
+    //   ⚙️ NASTAVENÍ MEZERY
+    // --------------------------------------
+    // Velikost mezery (gap) mezi segmenty (v jednotkách viewBox)
+    const GAP_SIZE = 1.5; 
+    const segmentCount = dataValues.length;
+    const totalGapLength = GAP_SIZE * segmentCount;
+
+    // --------------------------------------
+
+    const total = dataValues.reduce((a,b)=>a+b,0);
+    document.getElementById("centerNumber").textContent = total;
+
+    const radius = 40;        // poloměr
+    const cx = 50, cy = 50;   // střed
+    const circumference = 2 * Math.PI * radius;
+    // Celková délka obvodu dostupná pro segmenty
+    const availableCircumference = circumference - totalGapLength;
+
+    let offset = 0;
+    const svg = document.getElementById("chart");
+
+    dataValues.forEach((value, i) => {
+
+        const frac = value / total;
+        // Dash se počítá jako frakce z dostupného obvodu
+        const dash = frac * availableCircumference;
+        const gap = GAP_SIZE;
+
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("r", radius);
+        circle.setAttribute("cx", cx);
+        circle.setAttribute("cy", cy);
+        circle.setAttribute("fill", "none");
+        circle.setAttribute("stroke", colors[i]);
+        circle.setAttribute("stroke-width", "12");
+        
+        // Dash array: délka tahu a délka zbytku (která zahrnuje mezeru)
+        circle.setAttribute("stroke-dasharray", `${dash} ${circumference - dash}`); 
+        
+        // Nastavení offsetu pro posunutí segmentu
+        circle.setAttribute("stroke-dashoffset", -offset);
+        
+        circle.setAttribute("stroke-linecap", "butt"); 
+
+        svg.appendChild(circle);
+        
+        // Posuneme offset o délku tahu (`dash`) PLUS o délku mezery (`gap`)
+        offset += dash + gap; 
+    });
+
+    // Vnitřní bíle kolečko pro vytvoření donut efektu
+    const inner = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    inner.setAttribute("r", 25);
+    inner.setAttribute("cx", cx);
+    inner.setAttribute("cy", cy);
+    inner.setAttribute("fill", "white");
+    svg.appendChild(inner);
+
+    // --------------------------------------
+    //   GENEROVÁNÍ LEGENDY
+    // --------------------------------------
+
+    const legend = document.getElementById("legend");
+
+    dataValues.forEach((num, i) => {
+        const item = document.createElement("div");
+        item.className = "legend-item";
+
+        item.innerHTML = `
+            <div class="legend-box" style="background:${colors[i]}">${num}</div>
+            <span>${dataLabels[i]}</span>
+        `;
+
+        legend.appendChild(item);
+    });
+
+</script>
+
+</body>
+</html>

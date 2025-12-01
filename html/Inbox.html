@@ -25,10 +25,6 @@
             </div>
         </div>
 
-
-
-
-
         <button class="add-task-btn" onclick="addNewTaskFromSidebar()"><i class="fa-solid fa-circle-plus"></i>Přidat úkol</button>
 
         <ul class="nav-links">
@@ -36,6 +32,7 @@
             <a href="Inbox.html"><li class="nav-item active"><i class="fa-solid fa-inbox"></i>Schránka<span class="count">30</span></li></a>
             <a href="Projects.html"><li class="nav-item"><i class="fa-solid fa-inbox"></i>Projekty<span class="count">30</span></li></a>
             <a href="Finished.html"><li class="nav-item"><i class="fa-regular fa-circle-check"></i>Dokončené<span class="count">30</span></li></a>
+            <a href="Activity.html"><li class="nav-item"><i class="fa-regular fa-circle-check"></i>Aktivity</li></a>
         </ul>
 
         <div class="section-title"><span>filtrovat</span><i class="fa-solid fa-chevron-down"></i></div>
@@ -46,6 +43,10 @@
         </ul>
 
         <div class="section-title"><span>Moje projekty</span><i class="fa-solid fa-chevron-down"></i></div>
+    
+        <ul class="nav-links">
+            <li class="nav-item">Práce</li>
+        </ul>
     </aside>
 
     <main class="main-content">
@@ -55,13 +56,14 @@
 
 
         <div class="task-box" id="newTaskBox">
-        <input type="text" class="task-title" placeholder="Název úkolu">
-        <textarea class="task-desc" placeholder="Popis"></textarea>
-<div class="task-options">
-    <div class="task-option selected">
-        <span class="icon">📅</span> Dnes
-        <span class="close">×</span>
-    </div>
+            <input type="text" class="task-title" placeholder="Název úkolu" id="task-add-title">
+            <textarea class="task-desc" placeholder="Popis"></textarea>
+        <div class="task-options">
+    
+        <div class="task-option selected">
+            <span class="icon">📅</span> Dnes
+            <span class="close">×</span>
+        </div>
 
     <div class="task-option">
         <span class="icon">⚑</span> Priorita
@@ -91,7 +93,7 @@
             <div class="column">
                 <div class="column-header">(Žádný sloupec) <span>3</span><i class="fa-solid fa-ellipsis column-actions"></i></div>
 
-                <article class="task-card">
+                <article class="task-card" onclick="addNewTaskFromSidebar(event)">
                     <div class="task-main">
                         <div class="checkbox"></div>
                         <div class="task-content">Uklidit nádobí</br></div>
@@ -101,22 +103,19 @@
                     </div>
                 </article>
 
-                <article class="task-card">
+                <article class="task-card" onclick="addNewTaskFromSidebar(event)">
                     <div class="task-main">
                         <div class="checkbox"></div>
                         <div class="task-content">Napsat firemní email</div>
                     </div>
                     <div class="task-meta">
-                        <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;17:00</span>
+                        <span class="task-card-time">17:00</span>
                     </div>
                 </article>
 
-                <article class="task-card">
+                <article class="task-card" onclick="addNewTaskFromSidebar(event)">
                     <div class="task-main">
-                        <div class="checkbox"></div>
+                        <input class="checkbox" type="checkbox">
                         <div class="task-content">Udělat si snídani</div>
                     </div>
                     <div class="task-meta">
@@ -131,14 +130,14 @@
             <div class="column">
                 <div class="column-header">Domácnost <span>2</span><i class="fa-solid fa-ellipsis column-actions"></i></div>
 
-                <article class="task-card completed">
+                <article class="task-card completed" onclick="addNewTaskFromSidebar(event)">
                     <div class="task-main">
                         <div class="checkbox"></div>
                         <div class="task-content">Zalét kytky</div>
                     </div>
                 </article>
 
-                <article class="task-card completed">
+                <article class="task-card completed" onclick="addNewTaskFromSidebar(event)">
                     <div class="task-main">
                         <div class="checkbox"></div>
                         <div class="task-content">Nakrmit kočku</div>
@@ -152,15 +151,13 @@
             <div class="column">
                 <div class="column-header">Práce <span>1</span><i class="fa-solid fa-ellipsis column-actions"></i></div>
 
-                <article class="task-card">
+                <article class="task-card" onclick="addNewTaskFromSidebar(event)">
                     <div class="task-main">
                         <div class="checkbox"></div>
                         <div class="task-content">Práce</div>
                     </div>
                     <div class="task-meta">
-                        <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                            &nbsp;&nbsp;every day at 16:00</span>
+                        <span class="task-card-time">every day at 16:00</span>
                     </div>
                 </article>
 
