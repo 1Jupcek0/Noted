@@ -129,10 +129,10 @@ button{
         cursor: pointer;
     }
 
-    .add:hover {
+   /* .add:hover {
         background: #992d2d;
     }
-
+*/
 
     .task-options {
     display: flex;

@@ -90,7 +90,17 @@
         <div class="task-box" id="newTaskBox">
             <input type="text" class="task-title" placeholder="Název úkolu" id="task-add-title">
             <textarea class="task-desc" placeholder="Popis"></textarea>
-        <div class="task-options">
+    
+            <h4>Seznam podúkolů:</h2>
+            <ul class="task-list" id="task-list">
+            <!-- Příklad úkolu 1 -->
+            <label class="checkbox-wrapper">
+                <input type="checkbox">
+                <span class="custom-checkbox"></span>
+            </label>    
+                        <div><input class="task-sub_task" type="text" placeholder="Zde napište podúkol">
+                    </div></ul>
+            <div class="task-options">
     
         <div class="task-option selected">
             <span class="icon">📅</span> Dnes
@@ -148,9 +158,10 @@
                 <article class="task-card" onclick="addNewTaskFromSidebar(event)">
                     <div class="task-main">
                         <label class="checkbox-wrapper">
-    <input type="checkbox">
-    <span class="custom-checkbox"></span>
-</label><div class="task-content">Udělat si snídani</div>
+                            <input type="checkbox">
+                            <span class="custom-checkbox"></span>
+                        </label>
+<div class="task-content">Udělat si snídani</div>
                     </div>
                     <div class="task-meta">
                         <span class="text-green"><i class="fa-solid fa-tag"></i> Streak: 5</span>

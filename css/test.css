@@ -173,53 +173,66 @@ h1 {
 
 
 
-/* Fullscreen overlay */
-.overlay {
+
+
+.project-page {
     position: fixed;
     top: 0;
-    left: 260px; /* nechá sidebar viditelný */
+    left: 260px; /* nechává sidebar */
     width: calc(100% - 260px);
     height: 100vh;
-    background: rgba(0,0,0,0.65);
-    backdrop-filter: blur(6px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 999;
+    padding: 40px;
+    color: white;
+    overflow-y: auto;
+    z-index: 50;
 }
 
 .hidden {
     display: none;
 }
 
-.overlay-content {
-    background: #1c1c1c;
-    padding: 40px;
-    border-radius: 12px;
-    width: 70%;
-    max-width: 900px;
-    color: white;
-    box-shadow: 0 0 20px rgba(0,0,0,0.4);
-    position: relative;
-}
 
-/* Close button */
-.close-btn {
-    position: absolute;
-    top: 15px;
-    right: 15px;
-    font-size: 26px;
+.project-close-btn {
     background: none;
     border: none;
+    font-size: 34px;
     color: white;
     cursor: pointer;
+    float: right;
 }
 
-.app-item {
+.project-content {
+    margin-top: 20px;
+    font-size: 18px;
+}
+
+
+.project-header {
+    display: flex;
+    justify-content: space-between; /* h1 vlevo, X vpravo */
+    align-items: center;
+    width: 100%;
+}
+
+.project-close-btn {
+    background: none;
+    border: none;
+    font-size: 36px;
+    font-weight: bold;
+    color: white;
     cursor: pointer;
+    padding: 5px 10px;
 }
 
-.app-item:hover {
-    transform: scale(1.05);
-    transition: 0.2s;
+
+.task-sub_task{
+    width: 96%;
+    padding: 12px;
+    height: 30px;
+    font-size: 14px;
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 8px;
+    color: white;
+    resize: none;
 }
