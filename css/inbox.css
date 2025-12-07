@@ -103,3 +103,34 @@
     margin-left: auto;
     display: block;
 }
+
+.checkbox-wrapper {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.checkbox-wrapper input {
+    display: none; /* skryjeme originální checkbox */
+}
+
+.custom-checkbox {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--text-secondary);
+    display: inline-block;
+    transition: 0.2s;
+}
+
+/* Po zaškrtnutí */
+.checkbox-wrapper input:checked + .custom-checkbox {
+    background: linear-gradient(135deg, var(--bg-gradient-1), var(--bg-gradient-2));
+    border-color: transparent;
+}
+
+
+.spanRight{
+    margin-left: auto;
+    display: block;
+}

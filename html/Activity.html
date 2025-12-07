@@ -9,6 +9,8 @@
     <link rel="stylesheet" href="../css/global.css">
     <link rel="stylesheet" href="../css/sidebar.css">
     <link rel="stylesheet" href="../css/activity.css">
+    <link rel="stylesheet" href="../css/test.css">
+
 
 </head>
 
@@ -28,12 +30,45 @@
         </div>
 
         <ul class="nav-links">
-            <a href="Search.html"><li class="nav-item"><i class="fa-solid fa-magnifying-glass"></i>Hledat</li></a>
-            <a href="Inbox.html"><li class="nav-item"><i class="fa-solid fa-inbox"></i>Schránka<span class="count">30</span></li></a>
-            <a href="Projects.html"><li class="nav-item"><i class="fa-solid fa-inbox"></i>Projekty<span class="count">30</span></li></a>
-            <a href="Finished.html"><li class="nav-item"><i class="fa-regular fa-circle-check"></i>Dokončené<span class="count">30</span></li></a>
-            <a href="Activity.html"><li class="nav-item active"><i class="fa-regular fa-circle-check"></i>Aktivity</li></a>
-        </ul>
+    <li class="nav-item">
+        <button onclick="location.href='Search.html'" class="nav-btn">
+            <span class="left">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                Hledat
+            </span>
+        </button>
+    </li>
+
+    <li class="nav-item">
+        <button onclick="location.href='Inbox.html'" class="nav-btn">
+            <span class="left">
+                <i class="fa-solid fa-inbox"></i>
+                Schránka
+            </span>
+            <span class="count">30</span>
+        </button>
+    </li>
+
+    <li class="nav-item">
+        <button onclick="location.href='Projects.html'" class="nav-btn">
+            <span class="left">
+                <i class="fa-solid fa-inbox"></i>
+                Projekty
+            </span>
+            <span class="count">5</span>
+        </button>
+    </li>
+
+    <li class="nav-item active">
+        <button onclick="location.href='Activity.html'" class="nav-btn">
+            <span class="left">
+                <i class="fa-regular fa-circle-check"></i>
+                Aktivity
+            </span>
+        </button>
+    </li>
+</ul>
+
 
         <div class="section-title"><span>filtrovat</span><i class="fa-solid fa-chevron-down"></i></div>
 
@@ -64,56 +99,22 @@
                 <div id="legend"></div>
             </div>
         </div>
-<div class="report-container">
-            <div class="report-header">
-                <span>Všechny kategorie</span>
-            </div>
-
-            <div class="chart-content">
-                <div class="chart-wrapper">
-                    <svg id="chart" width="300" height="300" viewBox="0 0 100 100"></svg>
-                    <div id="centerNumber"></div>
-                </div>
-                <div id="legend"></div>
-            </div>
-        </div>
-<div class="report-container">
-            <div class="report-header">
-                <span>Všechny kategorie</span>
-            </div>
-
-            <div class="chart-content">
-                <div class="chart-wrapper">
-                    <svg id="chart" width="300" height="300" viewBox="0 0 100 100"></svg>
-                    <div id="centerNumber"></div>
-                </div>
-                <div id="legend"></div>
-            </div>
-        </div>
-
-    </div>
 <script>
 
     // --------------------------------------
     //   🔧 EDITUJ TADY DATA
     // --------------------------------------
 
-    const dataValues = [1, 5, 2, 2, 1, 1];
+    const dataValues = [5, 3, 7];
     const dataLabels = [
-        "Facility data",
-        "Správa pracovníků",
-        "Bezpečnostní zóny",
-        "Správa EZS",
-        "Obecné",
-        "Skonet"
+        "Nezačaté úkoly",
+        "Rozpracované úkoly",
+        "Dokončené úkoly"
     ];
 
     const colors = [
         "#f37b1f",
         "#f49827",
-        "#f8c537",
-        "#f9d84a",
-        "#fde36d",
         "#fff38f"
     ];
 
@@ -129,8 +130,8 @@
     const total = dataValues.reduce((a,b)=>a+b,0);
     document.getElementById("centerNumber").textContent = total;
 
-    const radius = 40;        
-    const cx = 50, cy = 50;   
+    const radius = 40; 
+    const cx = 50, cy = 50;  
     const circumference = 2 * Math.PI * radius;
     const availableCircumference = circumference - totalGapLength;
 

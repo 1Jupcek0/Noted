@@ -10,8 +10,7 @@
     <link rel="stylesheet" href="../css/global.css">
     <link rel="stylesheet" href="../css/sidebar.css">
     <link rel="stylesheet" href="../css/inbox.css">
-
-<link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/test.css">
 
 </head>
 
@@ -27,13 +26,46 @@
 
         <button class="add-task-btn" onclick="addNewTaskFromSidebar()"><i class="fa-solid fa-circle-plus"></i>Přidat úkol</button>
 
-        <ul class="nav-links">
-            <a href="Search.html"><li class="nav-item"><i class="fa-solid fa-magnifying-glass"></i>Hledat</li></a>
-            <a href="Inbox.html"><li class="nav-item active"><i class="fa-solid fa-inbox"></i>Schránka<span class="count">30</span></li></a>
-            <a href="Projects.html"><li class="nav-item"><i class="fa-solid fa-inbox"></i>Projekty<span class="count">30</span></li></a>
-            <a href="Finished.html"><li class="nav-item"><i class="fa-regular fa-circle-check"></i>Dokončené<span class="count">30</span></li></a>
-            <a href="Activity.html"><li class="nav-item"><i class="fa-regular fa-circle-check"></i>Aktivity</li></a>
-        </ul>
+<ul class="nav-links">
+    <li class="nav-item">
+        <button onclick="location.href='Search.html'" class="nav-btn">
+            <span class="left">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                Hledat
+            </span>
+        </button>
+    </li>
+
+    <li class="nav-item active">
+        <button onclick="location.href='Inbox.html'" class="nav-btn">
+            <span class="left">
+                <i class="fa-solid fa-inbox"></i>
+                Schránka
+            </span>
+            <span class="count">30</span>
+        </button>
+    </li>
+
+    <li class="nav-item">
+        <button onclick="location.href='Projects.html'" class="nav-btn">
+            <span class="left">
+                <i class="fa-solid fa-inbox"></i>
+                Projekty
+            </span>
+            <span class="count">5</span>
+        </button>
+    </li>
+
+    <li class="nav-item">
+        <button onclick="location.href='Activity.html'" class="nav-btn">
+            <span class="left">
+                <i class="fa-regular fa-circle-check"></i>
+                Aktivity
+            </span>
+        </button>
+    </li>
+</ul>
+
 
         <div class="section-title"><span>filtrovat</span><i class="fa-solid fa-chevron-down"></i></div>
 
@@ -91,7 +123,7 @@
 
             <!-- COLUMN 1 -->
             <div class="column">
-                <div class="column-header">(Žádný sloupec) <span>3</span><i class="fa-solid fa-ellipsis column-actions"></i></div>
+                <div class="column-header">(Nepojmenovaný sloupec) <span>3</span><i class="fa-solid fa-ellipsis column-actions"></i></div>
 
                 <article class="task-card" onclick="addNewTaskFromSidebar(event)">
                     <div class="task-main">
@@ -115,15 +147,17 @@
 
                 <article class="task-card" onclick="addNewTaskFromSidebar(event)">
                     <div class="task-main">
-                        <input class="checkbox" type="checkbox">
-                        <div class="task-content">Udělat si snídani</div>
+                        <label class="checkbox-wrapper">
+    <input type="checkbox">
+    <span class="custom-checkbox"></span>
+</label><div class="task-content">Udělat si snídani</div>
                     </div>
                     <div class="task-meta">
                         <span class="text-green"><i class="fa-solid fa-tag"></i> Streak: 5</span>
                     </div>
                 </article>
 
-                <div class="add-task-inline"><i class="fa-solid fa-plus"></i>Přidat úkol</div>
+                <div class="add-task-inline" onclick="addNewTaskFromSidebar();"><i class="fa-solid fa-plus"></i>Přidat úkol</div>
             </div>
 
             <!-- COLUMN 2 -->
@@ -144,7 +178,7 @@
                     </div>
                 </article>
 
-                <div class="add-task-inline"><i class="fa-solid fa-plus"></i>Přidat úkol</div>
+                <div class="add-task-inline" onclick="addNewTaskFromSidebar();"><i class="fa-solid fa-plus"></i>Přidat úkol</div>
             </div>
 
             <!-- COLUMN 3 -->
@@ -161,9 +195,13 @@
                     </div>
                 </article>
 
-                <div class="add-task-inline"><i class="fa-solid fa-plus"></i>Přidat úkol</div>
+                <div class="add-task-inline" onclick="addNewTaskFromSidebar();"><i class="fa-solid fa-plus"></i>Přidat úkol</div>
             </div>
+            
+            <div class="column">
+                <div class="column-header">Přidat nový sloupec</div>
 
+            </div>
         </div>
     </main>
     <script src="../js/events.js"></script>
