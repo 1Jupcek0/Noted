@@ -2,8 +2,7 @@
         /* Kontejner pro mřížku ikon */
         .app-grid {
             display: grid;
-            /* Vytvoření 10 sloupců s minimální šířkou 120px */
-            grid-template-columns: repeat(7, minmax(300px, 5fr)); 
+            grid-template-columns: repeat(5, minmax(300px, 5fr)); 
             gap: 15px;
             padding-top: 40px;
         }
@@ -33,8 +32,8 @@
 
         /* Ikona nahoře */
         .app-icon {
-            width: 144px;
-            height: 144px;
+            width: 20vh;
+            height: 20vh;
             margin-top: 10px;
             /* Placeholder pro obrázek, abychom viděli velikost */
             background-color: #ccc; 
@@ -43,6 +42,9 @@
             align-items: center;
             justify-content: center;
             position: relative;
+            background-size: contain;
+            background-repeat: no-repeat;
+
         }
 
         /* Ikona Oblíbené/Hvězdička */
@@ -69,3 +71,52 @@
             -webkit-line-clamp: 3; /* Omezení na 3 řádky */
             -webkit-box-orient: vertical;
         }
+
+
+/**************** Project tab **************/
+.project-page {
+    position: fixed;
+    top: 0;
+    left: 260px; /* nechává sidebar */
+    width: calc(100% - 260px);
+    height: 100vh;
+    padding: 40px;
+    color: white;
+    overflow-y: auto;
+    z-index: 50;
+}
+
+
+
+
+.project-close-btn {
+    background: none;
+    border: none;
+    font-size: 34px;
+    color: white;
+    cursor: pointer;
+    float: right;
+}
+
+.project-content {
+    margin-top: 20px;
+    font-size: 18px;
+}
+
+
+.project-header {
+    display: flex;
+    justify-content: space-between; /* h1 vlevo, X vpravo */
+    align-items: center;
+    width: 100%;
+}
+
+.project-close-btn {
+    background: none;
+    border: none;
+    font-size: 36px;
+    font-weight: bold;
+    color: white;
+    cursor: pointer;
+    padding: 5px 10px;
+}

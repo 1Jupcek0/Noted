@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalendář</title>
+
+    <!-- OPRAVENO: správný FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/sidebar.css">
+    <link rel="stylesheet" href="../css/calendar.css">
+
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="user-profile">
+            <span>JS Jaroslav <i class="fa-solid fa-chevron-down" style="font-size: 10px"></i></span>
+            <div class="top-actions">
+                <i class="fa-regular fa-bell"></i>
+                <i class="fa-solid fa-table-columns"></i>
+            </div>
+        </div>
+
+        <div class="add-task-btn">
+            <i class="fa-solid fa-circle-plus"></i>Přidat úkol
+        </div>
+
+        <ul class="nav-links">
+   <li class="nav-item">
+        <button onclick="location.href='Search.html'" class="nav-btn">
+            <span class="left">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                Hledat
+            </span>
+        </button>
+    </li>
+
+    <li class="nav-item">
+        <button onclick="location.href='Inbox.html'" class="nav-btn">
+            <span class="left">
+                <i class="fa-solid fa-inbox"></i>
+                Schránka
+            </span>
+            <span class="count">30</span>
+        </button>
+    </li>
+
+    <li class="nav-item">
+        <button onclick="location.href='Project.html'" class="nav-btn">
+            <span class="left">
+                <i class="fa-solid fa-inbox"></i>
+                Projekty
+            </span>
+            <span class="count">5</span>
+        </button>
+    </li>
+
+    <li class="nav-item">
+        <button onclick="location.href='Activity.html'" class="nav-btn">
+            <span class="left">
+                <i class="fa-regular fa-circle-check"></i>
+                Aktivity
+            </span>
+        </button>
+    </li>
+    <li class="nav-item active">
+        <button onclick="location.href='Calendar.html'" class="nav-btn">
+            <span class="left">
+                <i class="fa-regular fa-calendar"></i>
+                Kalendář
+            </span>
+        </button>
+    </li>
+</ul>
+
+
+        <div class="section-title"><span>filtrovat</span><i class="fa-solid fa-chevron-down"></i></div>
+
+        <ul class="nav-links">
+            <li class="nav-item"><span style="color:#db4c3f;">#</span>Datum</li>
+            <li class="nav-item"><span style="color:#6b7bfb;">#</span>Ketegorie</li>
+        </ul>
+
+        <div class="section-title"><span>Moje projekty</span><i class="fa-solid fa-chevron-down"></i></div>
+    </aside>
+
+    <main class="main-content">
+        <div class="calendar-grid">
+        
+        <div class="corner-header">Čas</div>
+        <div class="day-header" style="grid-column: 2;">pondělí <span style="font-weight:normal; font-size:0.8em; color:#999">15</span></div>
+        <div class="day-header" style="grid-column: 3;">úterý <span style="font-weight:normal; font-size:0.8em; color:#999">16</span></div>
+        <div class="day-header" style="grid-column: 4;">středa <span style="font-weight:normal; font-size:0.8em; color:#999">17</span></div>
+        <div class="day-header" style="grid-column: 5;">čtvrtek <span style="font-weight:normal; font-size:0.8em; color:#999">18</span></div>
+        <div class="day-header" style="grid-column: 6;">pátek <span style="font-weight:normal; font-size:0.8em; color:#999">19</span></div>
+        <div class="day-header" style="grid-column: 7;">sobota <span style="font-weight:normal; font-size:0.8em; color:#999">20</span></div>
+        <div class="day-header" style="grid-column: 8;">neděle <span style="font-weight:normal; font-size:0.8em; color:#999">21</span></div>
+<div class="col-line" style="grid-column: 2;"></div> <div class="col-line" style="grid-column: 3;"></div> <div class="col-line" style="grid-column: 4;"></div> <div class="col-line" style="grid-column: 5;"></div> <div class="col-line" style="grid-column: 6;"></div> <div class="col-line" style="grid-column: 7;"></div> <div class="col-line" style="grid-column: 8;"></div>
+
+        <div class="time-label" style="grid-row: 2;">01:00</div>
+        <div class="grid-line hour-line" style="grid-row: 2;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 3;"></div>
+
+        <div class="time-label" style="grid-row: 4;">02:00</div>
+        <div class="grid-line hour-line" style="grid-row: 4;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 5;"></div>
+
+        <div class="time-label" style="grid-row: 6;">03:00</div>
+        <div class="grid-line hour-line" style="grid-row: 6;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 7;"></div>
+
+        <div class="time-label" style="grid-row: 8;">04:00</div>
+        <div class="grid-line hour-line" style="grid-row: 8;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 9;"></div>
+
+        <div class="time-label" style="grid-row: 10;">05:00</div>
+        <div class="grid-line hour-line" style="grid-row: 10;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 11;"></div>
+
+        <div class="time-label" style="grid-row: 12;">06:00</div>
+        <div class="grid-line hour-line" style="grid-row: 12;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 13;"></div>
+
+        <div class="time-label" style="grid-row: 14;">07:00</div>
+        <div class="grid-line hour-line" style="grid-row: 14;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 15;"></div>
+
+        <div class="time-label" style="grid-row: 16;">08:00</div>
+        <div class="grid-line hour-line" style="grid-row: 16;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 17;"></div>
+
+        <div class="time-label" style="grid-row: 18;">09:00</div>
+        <div class="grid-line hour-line" style="grid-row: 18;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 19;"></div>
+
+        <div class="time-label" style="grid-row: 20;">10:00</div>
+        <div class="grid-line hour-line" style="grid-row: 20;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 21;"></div>
+
+        <div class="time-label" style="grid-row: 22;">11:00</div>
+        <div class="grid-line hour-line" style="grid-row: 22;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 23;"></div>
+
+        <div class="time-label" style="grid-row: 24;">12:00</div>
+        <div class="grid-line hour-line" style="grid-row: 24;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 25;"></div>
+
+        <div class="time-label" style="grid-row: 26;">13:00</div>
+        <div class="grid-line hour-line" style="grid-row: 26;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 27;"></div>
+
+        <div class="time-label" style="grid-row: 28;">14:00</div>
+        <div class="grid-line hour-line" style="grid-row: 28;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 29;"></div>
+
+        <div class="time-label" style="grid-row: 30;">15:00</div>
+        <div class="grid-line hour-line" style="grid-row: 30;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 31;"></div>
+
+        <div class="time-label" style="grid-row: 32;">16:00</div>
+        <div class="grid-line hour-line" style="grid-row: 32;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 33;"></div>
+
+        <div class="time-label" style="grid-row: 34;">17:00</div>
+        <div class="grid-line hour-line" style="grid-row: 34;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 35;"></div>
+
+        <div class="time-label" style="grid-row: 36;">18:00</div>
+        <div class="grid-line hour-line" style="grid-row: 36;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 37;"></div>
+
+        <div class="time-label" style="grid-row: 38;">19:00</div>
+        <div class="grid-line hour-line" style="grid-row: 38;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 39;"></div>
+
+        <div class="time-label" style="grid-row: 40;">20:00</div>
+        <div class="grid-line hour-line" style="grid-row: 40;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 41;"></div>
+
+        <div class="time-label" style="grid-row: 42;">21:00</div>
+        <div class="grid-line hour-line" style="grid-row: 42;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 43;"></div>
+
+        <div class="time-label" style="grid-row: 44;">22:00</div>
+        <div class="grid-line hour-line" style="grid-row: 44;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 45;"></div>
+
+        <div class="time-label" style="grid-row: 46;">23:00</div>
+        <div class="grid-line hour-line" style="grid-row: 46;"></div>
+        <div class="grid-line half-hour-line" style="grid-row: 47;"></div>
+        
+        <div class="time-label" style="grid-row: 48;">24:00</div>
+        <div class="grid-line hour-line" style="grid-row: 48;"></div>
+
+
+        <div class="event" style="grid-column: 2; grid-row: 12 / span 2;">
+            <strong>Snídaně</strong><br>Vajíčka
+        </div>
+
+        <div class="event" style="grid-column: 4; grid-row: 24 / span 3; background-color: #a84632; border-left-color: #ff6b6b;">
+            <strong>Oběd</strong>
+        </div>
+
+        <div class="event" style="grid-column: 6; grid-row: 15 / span 4;">
+            <strong>Doktor</strong>
+        </div>
+
+    </div>
+    </main>
+</body>
+</html>

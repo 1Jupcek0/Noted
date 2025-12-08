@@ -24,6 +24,8 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    margin-top: 5px;
+    margin-left: 5px;
 }
 
 .column-actions {
@@ -38,16 +40,19 @@
 }
 
 .task-card {
-    padding: 10px;
-    border: 1px solid var(--border-color);
-    border-radius: 5px;
     margin-bottom: 10px;
     cursor: pointer;
-    transition: border 0.2s;
+
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 16px;
+    border-radius: var(--radius);
+    transition: 0.25s;
 }
 
 .task-card:hover {
-    border-color: #555;
+    background: var(--bg-card-hover);
+    border-color: #3e4352;
 }
 
 .task-card.completed .task-content {
@@ -57,13 +62,15 @@
 
 .task-main {
     display: flex;
-    gap: 10px;
+    gap: 12px;
+    align-items: center;
+
 }
 
 .checkbox {
-    width: 18px;
-    height: 18px;
-    border: 1px solid var(--text-secondary);
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--text-secondary);
     border-radius: 100%;
     flex-shrink: 0;
     margin-top: 2px;
@@ -76,6 +83,7 @@
     gap: 10px;
     margin-top: 5px;
     color: var(--text-secondary);
+
 }
 
 .text-red {

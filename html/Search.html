@@ -11,6 +11,9 @@
     <link rel="stylesheet" href="../css/sidebar.css">
     <link rel="stylesheet" href="../css/search.css">
     <link rel="stylesheet" href="../css/test.css">
+    <link rel="stylesheet" href="../css/inbox.css">
+
+<style></style>
 
 </head>
 
@@ -50,7 +53,7 @@
     </li>
 
     <li class="nav-item">
-        <button onclick="location.href='Projects.html'" class="nav-btn">
+        <button onclick="location.href='Project.html'" class="nav-btn">
             <span class="left">
                 <i class="fa-solid fa-inbox"></i>
                 Projekty
@@ -64,6 +67,14 @@
             <span class="left">
                 <i class="fa-regular fa-circle-check"></i>
                 Aktivity
+            </span>
+        </button>
+    </li>
+    <li class="nav-item">
+        <button onclick="location.href='Calendar.html'" class="nav-btn">
+            <span class="left">
+                <i class="fa-regular fa-calendar"></i>
+                Kalendář
             </span>
         </button>
     </li>
@@ -82,11 +93,47 @@
 
     <main class="main-content">
         <div class="search-bar">
-    <span class="search-icon">🔍</span>
-    <input type="text" placeholder="Vyhledejte nebo zadejte příkaz...">
-</div>
-
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Vyhledejte nebo zadejte příkaz...">
+        </div>
+        <div class="project-list">
+            <div class="project-card">
+                <label class="checkbox-wrapper">
+                        <input type="checkbox">
+                        <span class="custom-checkbox"></span>
+                </label>
+                <div>
+                    <div class="project-header">Úkol - Objednat se k zubaří</div>
+                    <p>Potřeba zavolat na zubní. Tel. číslo: 778 983 290</p>
+                </div>
+            </div>
+            <div class="project-card">
+                <img class="project-card-img" src="../assets/pics/ProjectBooksImg.jpg">
+                <div>
+                    <div class="project-header">Projekt - Škola</div>
+                    <p>Všechny věci týkající se školy UPCE.</p>
+                </div>
+            </div>
+            <div class="project-card">
+                <img class="project-card-img" src="../assets/pics/ProjectHomeImg.jpg">
+                <div>
+                    <div class="project-header">Projekt - Domácnost</div>
+                    <p>Domácnost bude následovná</p>
+                    <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Jirka: Zalévání kytek</p>
+                    <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Pavel: Vysávání</p>
+                    <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Monika: Praní prádla</p>
+                </div>
+            </div>
+            <div class="project-card">
+                <label class="checkbox-wrapper">
+                        <input type="checkbox" checked>
+                        <span class="custom-checkbox"></span>
+                </label>
+                <div>
+                    <div class="project-header">Úkol - Cvičení</div>
+                </div>
+            </div>
+        </div>
     </main>
-
 </body>
 </html>
