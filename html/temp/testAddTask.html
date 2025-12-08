@@ -3,98 +3,94 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Schránka</title>
+    <title>Projekty</title>
 
-    <!-- OPRAVENO: správný FontAwesome CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        /* Styly pro základní layout */
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #121212;
-            color: white;
-            margin: 0;
-            padding: 20px;
-        }
+    <link rel="stylesheet" href="../../css/global.css">
+    <link rel="stylesheet" href="../../css/sidebar.css">
+    <link rel="stylesheet" href="../../css/projects.css">
+    <link rel="stylesheet" href="../../css/test.css">
 
-        .task-box {
-            margin-bottom: 20px;
-        }
-
-        .task-list {
-            list-style-type: none;
-            padding: 0;
-        }
-
-        .task-item {
-            display: flex;
-            align-items: center;
-            margin: 10px 0;
-            background-color: #1d1d1d;
-            padding: 10px;
-            border-radius: 5px;
-        }
-
-        .task-item input[type="checkbox"] {
-            margin-right: 10px;
-        }
-
-        .task-item input[type="text"] {
-            border: none;
-            background: transparent;
-            color: white;
-            width: 100%;
-            margin-right: 10px;
-        }
-
-        .task-item .close {
-            margin-left: auto;
-            cursor: pointer;
-            color: #f44336;
-        }
-    </style>
 </head>
+
 <body>
+
+    <aside class="sidebar">
+        <!-- Sidebar content -->
+    </aside>
+
+<div id="project-page" class="project-page hidden">
+    <div class="project-page-inner">
+
+        <div class="project-header">
+            <h1 id="project-page-title" class="editable">Projekty</h1>
+            <button class="project-close-btn">&times;</button>
+        </div>
+
+        <div class="project-content">
+            <!-- Projekt 1 -->
+            <div class="task-card">
+                <input type="text" class="task-title editable" value="Práce" />
+                <textarea class="task-desc editable">Popis úkolu: Dokončení pracovního projektu XYZ. Deadline: 12. 12. 2025</textarea>
+                <div class="task-options">
+                    <div class="task-option">Stav: <span class="status">Probíhá</span></div>
+                    <div class="task-option">Priorita: <span class="priority">Vysoká</span></div>
+                    <div class="task-option">Přidat poznámku</div>
+                </div>
+            </div>
+
+            <!-- Projekt 2 -->
+            <div class="task-card">
+                <input type="text" class="task-title editable" value="Domácnost" />
+                <textarea class="task-desc editable">Popis úkolu: Údržba domácího zařízení. Deadline: 10. 12. 2025</textarea>
+                <div class="task-options">
+                    <div class="task-option">Stav: <span class="status">Plánováno</span></div>
+                    <div class="task-option">Priorita: <span class="priority">Střední</span></div>
+                    <div class="task-option">Přidat poznámku</div>
+                </div>
+            </div>
+
+            <!-- Projekt 3 -->
+            <div class="task-card">
+                <input type="text" class="task-title editable" value="Škola" />
+                <textarea class="task-desc editable">Popis úkolu: Příprava na zkoušku z matematiky. Deadline: 15. 12. 2025</textarea>
+                <div class="task-options">
+                    <div class="task-option">Stav: <span class="status">Nezahájeno</span></div>
+                    <div class="task-option">Priorita: <span class="priority">Vysoká</span></div>
+                    <div class="task-option">Přidat poznámku</div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
     <main class="main-content">
         <header class="header">
-            <h1>Schránka</h1>
+            <h1>Projekty</h1>
         </header>
+    <div class="board-container">
+        <div class="app-grid">
+            <div class="app-item">
+                <span class="star-icon">☆</span>
+                <div class="app-icon" style="background-color:#c80000;"></div>
+                <div class="app-label">Práce</div>
+            </div>
+            <div class="app-item">
+                <span class="star-icon">☆</span>
+                <div class="app-icon" style="background-color:black;"></div>
+                <div class="app-label">Domácnost</div>
+            </div>
+            <div class="app-item">
+                <span class="star-icon favorite">☆</span>
+                <div class="app-icon" style="background-color:#ffe074;"></div>
+                <div class="app-label">Škola</div>
+            </div>
+        </div>    
+    </div>
+</main>
 
-        <!-- Task List with Predefined Tasks -->
-        <ul class="task-list" id="task-list">
-            <!-- Příklad úkolu 1 -->
-            <li class="task-item">
-                <label>
-                    <input type="checkbox">
-                    <input type="text" value="Kostra" readonly>
-                </label>
-                <span class="close" onclick="deleteTask(this)">×</span>
-            </li>
-            <!-- Příklad úkolu 2 -->
-            <li class="task-item">
-                <label>
-                    <input type="checkbox">
-                    <input type="text" value="Barvičky" readonly>
-                </label>
-                <span class="close" onclick="deleteTask(this)">×</span>
-            </li>
-            <!-- Příklad úkolu 3 -->
-            <li class="task-item">
-                <label>
-                    <input type="checkbox">
-                    <input type="text" value="Dark theme" readonly>
-                </label>
-                <span class="close" onclick="deleteTask(this)">×</span>
-            </li>
-        </ul>
-    </main>
-
-    <script>
-        // Funkce pro odstranění úkolu
-        function deleteTask(button) {
-            const taskItem = button.parentElement;
-            taskItem.remove();
-        }
-    </script>
+    <script src="../js/test.js"></script>
 </body>
 </html>

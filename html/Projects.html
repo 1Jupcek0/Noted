@@ -10,7 +10,123 @@
     <link rel="stylesheet" href="../css/global.css">
     <link rel="stylesheet" href="../css/sidebar.css">
     <link rel="stylesheet" href="../css/projects.css">
+    <link rel="stylesheet" href="../css/inbox.css">
     <link rel="stylesheet" href="../css/test.css">
+
+    <style >
+        /* Nadpis */
+.project-title-input {
+    font-size: 32px;
+    background: none;
+    border: none;
+    color: white;
+    margin-bottom: 15px;
+    width: 100%;
+    font-weight: 600;
+}
+
+.project-info-input{
+    background: none;
+    border: none;
+    color: white;
+    width: 100%;
+    font-weight: 600;
+}
+
+.project-description-input{
+    background: none;
+    border: none;
+    color: white;
+    width: 100%;
+    height: 5vh;
+    font-weight: 600;
+    min-height: 10vh;
+    border: 1px solid #777;
+}
+
+/* Popis */
+.section-label {
+    color: #bbb;
+    display: block;
+    margin-bottom: 6px;
+    margin-top: 10px;
+}
+
+.project-description {
+    width: 100%;
+    height: 120px;
+    background: #d3d3d3;
+    border: none;
+    border-radius: 4px;
+    resize: vertical;
+}
+
+/* Info row */
+.info-row {
+    display: flex;
+    gap: 25px;
+    margin: 25px 0;
+}
+
+.info-group label {
+    color: #bbb;
+    display: block;
+    margin-bottom: 6px;
+}
+
+.info-input {
+    width: 120px;
+    height: 28px;
+    background: #d3d3d3;
+    border: none;
+    border-radius: 4px;
+}
+
+/* Kategorie titulky */
+.category-title {
+    margin: 25px 0 10px;
+    color: white;
+    font-size: 19px;
+}
+
+/* Rámeček kategorie */
+.category-box {
+    border-radius: 4px;
+    padding: 20px;
+
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 20px;
+}
+
+/* Task položky */
+.task-item {
+    background: #1a1c22;
+    padding: 14px 16px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.radio {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #707070;
+    border-radius: 50%;
+}
+
+.task-text .task-name {
+    color: white;
+    font-size: 16px;
+}
+
+.task-text .task-time {
+    color: #868686;
+    font-size: 13px;
+}
+
+    </style>
 
 </head>
 
@@ -83,12 +199,122 @@
     <div class="project-page-inner">
 
         <div class="project-header">
-    <h1 id="project-page-title">Práce</h1>
-    <button class="project-close-btn">&times;</button>
+    <input id="project-title-input" class="project-title-input">
+    <button class="project-close-btn" style="font-size: 20px;">Uložit</button>
+    <button class="project-close-btn" id="closeBtn">&times;</button>
 </div>
 
         <div class="project-content">
-            <!-- sem si doplníš obsah projektu -->
+<!-- Popis projektu -->
+<label class="section-label">Popis</label>
+<textarea class="project-description-input"></textarea>
+
+<!-- Informace v řádku -->
+<div class="info-row">
+    <div class="info-group">
+        <label>Kategorie</label>
+        <input class="project-info-input" placeholder="Kategorie">
+    </div>
+
+    <div class="info-group">
+        <label>Datum založení</label>
+        <input class="project-info-input" placeholder="" value="07.12.2025" readonly>
+    </div>
+
+    <div class="info-group">
+        <label>Datum dokončení</label>
+        <input class="project-info-input" placeholder="DD.MM.YYYY" value="2025.12.12">
+    </div>
+
+    <div class="info-group">
+        <label>Založil</label>
+        <input class="project-info-input" placeholder="" value="Jaroslav" readonly>
+    </div>
+</div>
+
+<h2>Úkoly</h2>
+
+<!-- Kategorie 1 -->
+<input class="category-title project-info-input" value="Kytky">
+<div class="category-box">
+        <article class="task-card completed" onclick="addNewTaskFromSidebar(event)">
+                    <div class="task-main">
+                        <div class="checkbox"></div>
+                        <div class="task-content">Zasadit nové kytky</div>
+                    </div>
+                </article>
+
+<article class="task-card" onclick="addNewTaskFromSidebar(event)">
+                    <div class="task-main">
+                        <div class="checkbox"></div>
+                        <div class="task-content">Zálet kytky v celém bytě</br></div>
+                    </div>
+                    <div class="task-meta">
+                        <span class="text-red"><i class="fa-solid fa-tag"></i> Streak: 5</span>
+                        <span class="task-card-time">Každý den v 8:00</span>
+
+                    </div>
+                </article>
+                <article class="task-card" onclick="addNewTaskFromSidebar(event)">
+                    <div class="task-main">
+                        <div class="checkbox"></div>
+                        <div class="task-content">Zálet kytky v celém bytě</br></div>
+                    </div>
+                    <div class="task-meta">
+                        <span class="text-red"><i class="fa-solid fa-tag"></i> Streak: 5</span>
+                        <span class="task-card-time">Každý den v 8:00</span>
+
+                    </div>
+                </article>
+                <article class="task-card" onclick="addNewTaskFromSidebar(event)">
+                    <div class="task-main">
+                        <div class="checkbox"></div>
+                        <div class="task-content">Zálet kytky v celém bytě</br></div>
+                    </div>
+                    <div class="task-meta">
+                        <span class="text-red"><i class="fa-solid fa-tag"></i> Streak: 5</span>
+                        <span class="task-card-time">Každý den v 8:00</span>
+
+                    </div>
+                </article>
+                <article class="task-card" onclick="addNewTaskFromSidebar(event)">
+                    <div class="task-main">
+                        <div class="checkbox"></div>
+                        <div class="task-content">Zálet kytky v celém bytě</br></div>
+                    </div>
+                    <div class="task-meta">
+                        <span class="text-red"><i class="fa-solid fa-tag"></i> Streak: 5</span>
+                        <span class="task-card-time">Každý den v 8:00</span>
+
+                    </div>
+                </article>
+                <article class="task-card" onclick="addNewTaskFromSidebar(event)">
+                    <div class="task-main">
+                        <div class="checkbox"></div>
+                        <div class="task-content">Zálet kytky v celém bytě</br></div>
+                    </div>
+                    <div class="task-meta">
+                        <span class="text-red"><i class="fa-solid fa-tag"></i> Streak: 5</span>
+                        <span class="task-card-time">Každý den v 8:00</span>
+
+                    </div>
+                </article>
+
+</div>
+
+<!-- Kategorie 2 -->
+<input class="category-title project-info-input" value="Úklid">
+<div class="category-box">
+   <article class="task-card" onclick="addNewTaskFromSidebar(event)">
+        <div class="task-main">
+            <div class="checkbox"></div>
+            <div class="task-content">Uklidit nádobí</br></div>
+        </div>
+        <div class="task-meta">
+            <span class="text-red"><i class="fa-solid fa-tag"></i> Streak: 0</span>
+        </div>
+    </article>
+</div>
         </div>
 
     </div>
