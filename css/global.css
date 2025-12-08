@@ -76,14 +76,12 @@ button{
     .task-box {
         z-index: 99;
         position: absolute;
-        left: 40%;
-        margin-top: 20px;
+        left: 27.5%;
 
         background: var(--bg-card);
         border: 1px solid var(--border);
         border-radius: var(--radius);
         padding: 25px;
-        width: 500px;
         display: none;
         box-shadow: 0 20px 50px rgba(0,0,0,0.5);
     }
@@ -216,4 +214,9 @@ button{
     color: white;
     width: 100%;
     font-size: inherit;
+}
+
+
+.hidden {
+    display: none;
 }

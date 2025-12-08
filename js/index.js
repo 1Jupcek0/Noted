@@ -18,17 +18,32 @@ function addNewTaskFromSidebar(event) {
 
         const content = card.querySelector(".task-content").innerText;
         document.getElementById("task-add-title").value = content;
+
+        
     } 
     else {
         document.getElementById("task-add-title").value = "";
     }
 
+    const overlay = document.getElementById("project-overlay");
+        overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) {
+            overlay.classList.add("hidden");
+        }
+        });
+            const closeBtn = document.querySelector("#calceBtn");
+            // Zavření na křížek
+        closeBtn.addEventListener("click", () => {
+            overlay.classList.add("hidden");
+        });
+overlay.classList.remove("hidden");
     newTaskInput.style.display = 'block';
 }
 
 function addNewTaskCancle() {
     newTaskInput.style.display = 'none';
 }
+
 
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -78,5 +93,3 @@ document.addEventListener("DOMContentLoaded", () => {
     //projectPage.classList.remove("hidden");
     //mainContent.style.display = "none";
 });
-
-
