@@ -1,109 +1,103 @@
-/* Hlavní mřížka */
-        .calendar-grid {
-            display: grid;
-            /* 60px na čas, zbytek 7 dní */
-            grid-template-columns: 60px repeat(7, 1fr);
-            /* Řádek 1: Header (50px)
-               Řádek 2-47: Časové sloty (30px každý = 30 min)
-            */
-            grid-template-rows: 50px repeat(46, 30px);
-            
-            overflow-y: auto; /* Scrollování */
-            flex-grow: 1;
-            position: relative;
-        }
+.calendar-grid {
+    display: grid;
+    grid-template-columns: 60px repeat(7, 1fr);
+    grid-template-rows: 50px repeat(46, 30px);
 
-        /* --- HEADER (DNY) --- */
-        .day-header {
-            grid-row: 1; /* Vždy první řádek */
-            background-color: #2d2d2d;
-            border-right: 1px solid #444;
-            border-bottom: 1px solid #444;
-            display: flex;
-            flex-direction: column; /* Aby bylo datum pod dnem */
-            justify-content: center;
-            padding-left: 10px;
-            
-            /* Sticky efekt */
-            position: sticky;
-            top: 0;
-            z-index: 20; /* Musí být nejvýš */
-            font-weight: bold;
-            color: #e0e0e0;
-        }
+    overflow-y: auto;
+    flex-grow: 1;
+    position: relative;
+}
 
-        /* Prázdný roh vlevo nahoře */
-        .corner-header {
-            grid-column: 1;
-            grid-row: 1;
-            background-color: #2d2d2d;
-            border-bottom: 1px solid #444;
-            border-right: 1px solid #444;
-            position: sticky;
-            top: 0;
-            left: 0;
-            z-index: 30; /* Ještě výš než dny */
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-        }
+.day-header {
+    grid-row: 1;
+    background-color: #2d2d2d;
+    border-right: 1px solid #444;
+    border-bottom: 1px solid #444;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-left: 10px;
 
-        /* --- ČASOVÉ POPISKY --- */
-        .time-label {
-            grid-column: 1;
-            text-align: right;
-            padding-right: 10px;
-            font-size: 11px;
-            color: #888;
-            /* Posuneme text nahoru o 50%, aby střed textu seděl na čáře */
-            transform: translateY(-50%);
-            height: 0; /* Aby nezabíral místo v gridu, jen visel */
-            overflow: visible;
-        }
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    font-weight: bold;
+    color: #e0e0e0;
+}
 
-        /* --- ČÁRY MŘÍŽKY --- */
-        .grid-line {
-            grid-column: 2 / -1; /* Přes všechny dny */
-            pointer-events: none; /* Aby šlo klikat skrz ně */
-            border-right: 1px solid #333; /* Svislé čáry pro dny */
-        }
+.corner-header {
+    grid-column: 1;
+    grid-row: 1;
+    background-color: #2d2d2d;
+    border-bottom: 1px solid #444;
+    border-right: 1px solid #444;
+    position: sticky;
+    top: 0;
+    left: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+}
 
-        /* Celá hodina (plná čára) */
-        .hour-line {
-            border-top: 1px solid #444;
-        }
 
-        /* Půl hodina (tečkovaná čára) */
-        .half-hour-line {
-            border-top: 1px dotted #333;
-        }
+.time-label {
+    grid-column: 1;
+    text-align: right;
+    padding-right: 10px;
+    font-size: 11px;
+    color: #888;
+    transform: translateY(-50%);
+    height: 0;
+    overflow: visible;
+}
 
-        /* --- EVENT (UDÁLOST) --- */
-        .event {
-            background-color: #3a5f8a;
-            border-left: 4px solid #6495ed;
-            color: white;
-            padding: 2px 5px;
-            font-size: 11px;
-            border-radius: 2px;
-            margin: 1px 4px;
-            overflow: hidden;
-            cursor: pointer;
-            z-index: 10; /* Musí být nad čárami gridu, ale pod headerem */
-            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
-        }
-        
-        .event:hover {
-            filter: brightness(1.2);
-        }
+.grid-line {
+    grid-column: 2 / -1;
+    pointer-events: none;
+    border-right: 1px solid #333;
+}
 
-        /* Scrollbar styl */
-        ::-webkit-scrollbar { width: 10px; background: #1e1e1e; }
-        ::-webkit-scrollbar-thumb { background: #444; border-radius: 5px; }
+.hour-line {
+    border-top: 1px solid #444;
+}
+
+.half-hour-line {
+    border-top: 1px dotted #333;
+}
+
+.event {
+    background-color: #3a5f8a;
+    border-left: 4px solid #6495ed;
+    color: white;
+    padding: 2px 5px;
+    font-size: 11px;
+    border-radius: 2px;
+    margin: 1px 4px;
+    overflow: hidden;
+    cursor: pointer;
+    z-index: 10;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.event:hover {
+    filter: brightness(1.2);
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    background: #1e1e1e;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #444;
+    border-radius: 5px;
+}
+
 .col-line {
-    grid-row: 2 / -1; /* Od 2. řádku (pod headerem) až na konec */
-    border-right: 1px solid #333; /* Stejná barva jako vodorovné linky */
-    pointer-events: none; /* KLÍČOVÉ: Aby šlo klikat na události pod čárou */
-    z-index: 1; /* Musí být pod událostmi (ty mají z-index 10) */
+    grid-row: 2 / -1;
+    border-right: 1px solid #333;
+    pointer-events: none;
+    z-index: 1;
 }

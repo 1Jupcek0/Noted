@@ -1,90 +1,141 @@
 <!DOCTYPE html>
 <html lang="cs">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aktivity</title>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/global.css">
-    <link rel="stylesheet" href="../css/sidebar.css">
     <link rel="stylesheet" href="../css/activity.css">
-
-
+    <link rel="stylesheet" href="../css/sidebar.css">
+    <link rel="stylesheet" href="../css/task.css">
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/footer.css">
 </head>
 
 <body>
+    <div id="project-overlay" class="overlay hidden">
+        <div class="task-box" id="newTaskBox">
+            <input type="text" class="task-title" placeholder="Název úkolu" id="task-add-title">
+            <textarea class="task-desc" placeholder="Popis"></textarea>
 
+            <h4>Seznam podúkolů:</h2>
+                <ul class="task-list" id="task-list">
+                    <label class="checkbox-wrapper">
+                        <input type="checkbox">
+                        <span class="custom-checkbox"></span>
+                    </label>
+                    <div><input class="task-sub_task" type="text" placeholder="Zde napište podúkol">
+                    </div>
+                </ul>
+                <div class="task-options">
+
+                    <div class="task-option selected">
+                        <span class="icon">📅</span> Dnes
+                        <span class="close">X</span>
+                    </div>
+
+                    <div class="task-option">
+                        <span class="icon">⚑</span> Priorita
+                    </div>
+
+                    <div class="task-option">
+                        <span class="icon">⏰</span> Připomenutí
+                    </div>
+                </div>
+
+                <div class="bottom">
+                    <div class="left-select">Schránka ▼</div>
+
+                    <div class="btns">
+                        <button class="cancel" id="calceBtn" onclick="addNewTaskCancle()">Zrušit</button>
+                        <button class="add">Přidat úkol</button>
+                    </div>
+                </div>
+        </div>
+    </div>
     <aside class="sidebar">
         <div class="user-profile">
-            <span>JS Jaroslav <i class="fa-solid fa-chevron-down" style="font-size: 10px"></i></span>
+            <button onclick="location.href='Account.html'">Jaroslav</button>
             <div class="top-actions">
-                <i class="fa-regular fa-bell"></i>
-                <i class="fa-solid fa-table-columns"></i>
+                <i id="toggle-sidebar" class="fa-solid fa-table-columns"></i>
             </div>
         </div>
 
-        <div class="add-task-btn">
-            <i class="fa-solid fa-circle-plus"></i>Přidat úkol
-        </div>
-
         <ul class="nav-links">
-    <li class="nav-item">
-        <button onclick="location.href='Search.html'" class="nav-btn">
-            <span class="left">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                Hledat
-            </span>
-        </button>
-    </li>
 
-    <li class="nav-item">
-        <button onclick="location.href='Inbox.html'" class="nav-btn">
-            <span class="left">
-                <i class="fa-solid fa-inbox"></i>
-                Schránka
-            </span>
-            <span class="count">30</span>
-        </button>
-    </li>
+            <li class="nav-item">
+                <button class="nav-btn add-task-btn" onclick="addNewTaskFromSidebar()">
+                    <span class="left">
+                        <i class="fa-solid fa-circle-plus"></i>Přidat úkol
+                    </span>
+                </button>
+            </li>
 
-    <li class="nav-item">
-        <button onclick="location.href='Project.html'" class="nav-btn">
-            <span class="left">
-                <i class="fa-solid fa-inbox"></i>
-                Projekty
-            </span>
-            <span class="count">5</span>
-        </button>
-    </li>
+            <li class="nav-item">
+                <button onclick="location.href='Search.html'" class="nav-btn">
+                    <span class="left">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        Hledat
+                    </span>
+                </button>
+            </li>
 
-    <li class="nav-item active">
-        <button onclick="location.href='Activity.html'" class="nav-btn">
-            <span class="left">
-                <i class="fa-regular fa-circle-check"></i>
-                Aktivity
-            </span>
-        </button>
-    </li>
-    <li class="nav-item">
-        <button onclick="location.href='Calendar.html'" class="nav-btn">
-            <span class="left">
-                <i class="fa-regular fa-calendar"></i>
-                Kalendář
-            </span>
-        </button>
-    </li>
-</ul>
+            <li class="nav-item">
+                <button onclick="location.href='Inbox.html'" class="nav-btn">
+                    <span class="left">
+                        <i class="fa-solid fa-inbox"></i>
+                        Schránka
+                    </span>
+                    <span class="count">6</span>
+                </button>
+            </li>
 
+            <li class="nav-item">
+                <button onclick="location.href='Project.html'" class="nav-btn">
+                    <span class="left">
+                        <i class="fa-solid fa-inbox"></i>
+                        Projekty
+                    </span>
+                    <span class="count">3</span>
+                </button>
+            </li>
 
-        <div class="section-title"><span>filtrovat</span><i class="fa-solid fa-chevron-down"></i></div>
-
-        <ul class="nav-links">
-            <li class="nav-item"><span style="color:#db4c3f;">#</span>Datum</li>
-            <li class="nav-item"><span style="color:#6b7bfb;">#</span>Ketegorie</li>
+            <li class="nav-item active">
+                <button onclick="location.href='Activity.html'" class="nav-btn">
+                    <span class="left">
+                        <i class="fa-regular fa-circle-check"></i>
+                        Aktivity
+                    </span>
+                </button>
+            </li>
+            <li class="nav-item">
+                <button onclick="location.href='Calendar.html'" class="nav-btn">
+                    <span class="left">
+                        <i class="fa-regular fa-calendar"></i>
+                        Kalendář
+                    </span>
+                </button>
+            </li>
         </ul>
 
-        <div class="section-title"><span>Moje projekty</span><i class="fa-solid fa-chevron-down"></i></div>
+        <div class="section-title" id="filterToggle"><span>Filtrovat</span><i class="fa-solid fa-chevron-down"></i></div>
+        <div id="asideFilters">
+            <ul class="nav-links">
+                <li class="nav-item"><span style="color:#db4c3f;">#</span>Datum</li>
+                <li class="nav-item"><span style="color:#6b7bfb;">#</span>Ketegorie</li>
+            </ul>
+        </div>
+
+        <div class="section-title" id="projectToggle"><span>Moje projekty</span><i class="fa-solid fa-chevron-down"></i></div>
+        <div id="asideProject">
+            <ul class="nav-links">
+                <li class="nav-item projectItem">Práce</li>
+                <li class="nav-item projectItem">Škola</li>
+                <li class="nav-item projectItem">Domácnost</li>
+            </ul>
+        </div>
     </aside>
 
     <main class="main-content">
@@ -93,109 +144,110 @@
         </header>
 
         <div style="display:grid; grid-template-columns: repeat(2, minmax(750px, 1fr)); gap: 35px;">
-        <div class="report-container">
-            <div class="report-header">
-                <span>Všechny kategorie</span>
-            </div>
-
-            <div class="chart-content">
-                <div class="chart-wrapper">
-                    <svg id="chart" width="300" height="300" viewBox="0 0 100 100"></svg>
-                    <div id="centerNumber"></div>
+            <div class="report-container">
+                <div class="report-header">
+                    <input class="shadow-input titleSize" type="text" placeholder="Název kategorie" value="Všechny kategorie">
                 </div>
-                <div id="legend"></div>
+
+                <div class="chart-content">
+                    <div class="chart-wrapper">
+                        <svg id="chart" width="300" height="300" viewBox="0 0 100 100"></svg>
+                        <div id="centerNumber"></div>
+                    </div>
+                    <div id="legend"></div>
+                </div>
             </div>
-        </div>
-<script>
+            <script>
 
-    // --------------------------------------
-    //   🔧 EDITUJ TADY DATA
-    // --------------------------------------
+                // --------------------------------------
+                //   🔧 EDITUJ TADY DATA
+                // --------------------------------------
 
-    const dataValues = [5, 3, 7];
-    const dataLabels = [
-        "Nezačaté úkoly",
-        "Rozpracované úkoly",
-        "Dokončené úkoly"
-    ];
+                const dataValues = [5, 3, 7];
+                const dataLabels = [
+                    "Nezačaté úkoly",
+                    "Rozpracované úkoly",
+                    "Dokončené úkoly"
+                ];
 
-    const colors = [
-        "#f37b1f",
-        "#f49827",
-        "#fff38f"
-    ];
+                const colors = [
+                    "#f37b1f",
+                    "#f49827",
+                    "#fff38f"
+                ];
 
-    // --------------------------------------
-    //   ⚙️ NASTAVENÍ MEZERY
-    // --------------------------------------
-    const GAP_SIZE = 1.5; 
-    const segmentCount = dataValues.length;
-    const totalGapLength = GAP_SIZE * segmentCount;
+                // --------------------------------------
+                //   ⚙️ NASTAVENÍ MEZERY
+                // --------------------------------------
+                const GAP_SIZE = 1.5;
+                const segmentCount = dataValues.length;
+                const totalGapLength = GAP_SIZE * segmentCount;
 
-    // --------------------------------------
+                // --------------------------------------
 
-    const total = dataValues.reduce((a,b)=>a+b,0);
-    document.getElementById("centerNumber").textContent = total;
+                const total = dataValues.reduce((a, b) => a + b, 0);
+                document.getElementById("centerNumber").textContent = total;
 
-    const radius = 40; 
-    const cx = 50, cy = 50;  
-    const circumference = 2 * Math.PI * radius;
-    const availableCircumference = circumference - totalGapLength;
+                const radius = 40;
+                const cx = 50, cy = 50;
+                const circumference = 2 * Math.PI * radius;
+                const availableCircumference = circumference - totalGapLength;
 
-    let offset = 0;
-    const svg = document.getElementById("chart");
+                let offset = 0;
+                const svg = document.getElementById("chart");
 
-    dataValues.forEach((value, i) => {
+                dataValues.forEach((value, i) => {
 
-        const frac = value / total;
-        const dash = frac * availableCircumference;
-        const gap = GAP_SIZE;
+                    const frac = value / total;
+                    const dash = frac * availableCircumference;
+                    const gap = GAP_SIZE;
 
-        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-        circle.setAttribute("r", radius);
-        circle.setAttribute("cx", cx);
-        circle.setAttribute("cy", cy);
-        circle.setAttribute("fill", "none");
-        circle.setAttribute("stroke", colors[i]);
-        circle.setAttribute("stroke-width", "12");
-        circle.setAttribute("stroke-dasharray", `${dash} ${circumference - dash}`); 
-        circle.setAttribute("stroke-dashoffset", -offset);
-        circle.setAttribute("stroke-linecap", "butt"); 
+                    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    circle.setAttribute("r", radius);
+                    circle.setAttribute("cx", cx);
+                    circle.setAttribute("cy", cy);
+                    circle.setAttribute("fill", "none");
+                    circle.setAttribute("stroke", colors[i]);
+                    circle.setAttribute("stroke-width", "12");
+                    circle.setAttribute("stroke-dasharray", `${dash} ${circumference - dash}`);
+                    circle.setAttribute("stroke-dashoffset", -offset);
+                    circle.setAttribute("stroke-linecap", "butt");
 
-        svg.appendChild(circle);
-        
-        offset += dash + gap; 
-    });
+                    svg.appendChild(circle);
 
-    // Vnitřní bílé kolečko pro vytvoření donut efektu
-    const inner = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-    inner.setAttribute("r", 25);
-    inner.setAttribute("cx", cx);
-    inner.setAttribute("cy", cy);
-    inner.setAttribute("fill", "white");
-    svg.appendChild(inner);
+                    offset += dash + gap;
+                });
 
-    // --------------------------------------
-    //   GENEROVÁNÍ LEGENDY
-    // --------------------------------------
+                // Vnitřní bílé kolečko pro vytvoření donut efektu
+                const inner = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                inner.setAttribute("r", 25);
+                inner.setAttribute("cx", cx);
+                inner.setAttribute("cy", cy);
+                inner.setAttribute("fill", "white");
+                svg.appendChild(inner);
 
-    const legend = document.getElementById("legend");
+                // --------------------------------------
+                //   GENEROVÁNÍ LEGENDY
+                // --------------------------------------
 
-    dataValues.forEach((num, i) => {
-        const item = document.createElement("div");
-        item.className = "legend-item";
+                const legend = document.getElementById("legend");
 
-        item.innerHTML = `
-            <div class="legend-box" style="background:${colors[i]}">${num}</div>
-            <span>${dataLabels[i]}</span>
-        `;
+                dataValues.forEach((num, i) => {
+                    const item = document.createElement("div");
+                    item.className = "legend-item";
 
-        legend.appendChild(item);
-    });
+                    item.innerHTML = `
+                        <div class="legend-box" style="background:${colors[i]}">${num}</div>
+                        <span>${dataLabels[i]}</span>
+                    `;
 
-</script>
+                    legend.appendChild(item);
+                });
 
+            </script>
+        <footer class="app-footer">Jaroslav Špaček 1. semestr - Webové technologie</footer>
     </main>
-
+    <script src="../js/index.js"></script>
 </body>
+
 </html>

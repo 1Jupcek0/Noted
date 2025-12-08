@@ -1,0 +1,28 @@
+Done:
+    Cely main + Overlay se blbě roztahuje při změně aside
+    Přidat úkol - All + vycentrovat
+    Přidat úkol nefunguje všude - vzít z inbox
+    Inbox - přidat úkol - posunout do prava
+    Footer
+    Přidat všude shadow-input
+    Filter + Moje projekty udělat section skrytí
+    prj - zvětšit font + odsadit star
+        - border radius na description
+    project-info-input + title + description = předělat na shadow-input
+
+InProgress:
+TODO:
+    Media + responsivita
+    White vzhled
+    Projekty vzhled - oboje
+    Hledat vzhled
+        - Search - přidat hover na items
+    Account - All
+
+    Předělat všude v html css do souboru!
+    Přidat všude tlačítko na přidání - U proj. na proj. na task na task
+    Kalendar ovladací prvky
+
+NextTime:
+    - Click na fotku - přidá se 
+        - Když není fotka, dát placeholder click here type shit

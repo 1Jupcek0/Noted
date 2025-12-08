@@ -1,76 +1,88 @@
 main-content {
-            flex-grow: 1;
-            padding: 20px;
-        }
+    flex-grow: 1;
+    padding: 20px;
+}
 
-        /* --- ZMĚNY ZDE --- */
-        
-        /* Obal pro celý report */
-        .report-container {
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            width: 700px; 
-            padding: 20px;
-            box-sizing: border-box;
-            display: flex;
-            flex-direction: column; /* Udržuje hlavičku nahoře */
-        }
+/* --- ZMĚNY ZDE --- */
 
-        /* Nový kontejner pro zarovnání GRAFU A LEGENDY VEDLE SEBE */
-        .chart-content {
-            display: flex; 
-            align-items: center; /* Vertikální zarovnání na střed */
-            gap: 36px; /* Mezera mezi grafem a legendou */
-            padding-top: 10px; 
-        }
+/* Obal pro celý report */
+.report-container {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    width: 700px;
+    padding: 20px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    /* Udržuje hlavičku nahoře */
+}
 
-        /* --- END ZMĚN --- */
+/* Nový kontejner pro zarovnání GRAFU A LEGENDY VEDLE SEBE */
+.chart-content {
+    display: flex;
+    align-items: center;
+    /* Vertikální zarovnání na střed */
+    gap: 36px;
+    /* Mezera mezi grafem a legendou */
+    padding-top: 10px;
+}
 
-        .report-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-bottom: 10px;
-            margin-bottom: 10px;
-            border-bottom: 1px solid #eee;
-            font-weight: bold;
-        }
+/* --- END ZMĚN --- */
 
-        #legend {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            font-size: 16px;
-        }
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .legend-box {
-            width: 28px;
-            height: 28px;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            color: black;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
-        }
-        .chart-wrapper {
-            position: relative;
-            width: 300px;
-            height: 300px;
-            flex-shrink: 0; /* Zabrání zmenšení grafu, pokud je málo místa */
-        }
-        #centerNumber {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 38px;
-            font-weight: bold;
-            color: black;
-        }
+.report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #eee;
+    font-weight: bold;
+}
+
+#legend {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 16px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.legend-box {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: black;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.chart-wrapper {
+    position: relative;
+    width: 300px;
+    height: 300px;
+    flex-shrink: 0;
+    /* Zabrání zmenšení grafu, pokud je málo místa */
+}
+
+#centerNumber {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 38px;
+    font-weight: bold;
+    color: black;
+}
+
+.titleSize{
+    font-size: 15px;
+}

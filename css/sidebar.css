@@ -1,6 +1,6 @@
 .sidebar {
-  padding: 25px;
-  border-right: 1px solid var(--border);
+    padding: 25px;
+    border-right: 1px solid var(--border);
 
     width: var(--sidebar-width);
     background-color: var(--bg-sidebar);
@@ -9,73 +9,65 @@
     flex-shrink: 0;
 }
 
-        .user-profile {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px;
-            font-weight: 600;
-        }
-
-        .top-actions {
-            display: flex;
-            gap: 15px;
-            color: var(--text-secondary);
-        }
-
-        .add-task-btn {
-            display: flex;
-            gap: 10px;
-            padding: 10px;
-            margin-top: 10px;
-            cursor: pointer;
-            align-items: center;
-            color: var(--accent-red);
-            border-radius: 5px;
-        }
-
-        .add-task-btn:hover {
-            background-color: #2a2a2a;
-        }
-
-        .nav-links {
-            list-style: none;
-            margin-top: 15px;
-        }
-
-        .nav-item {
-            padding: 8px 10px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            cursor: pointer;
-            color: var(--text-primary);
-            border-radius: 5px;
-        }
-
-        .sidebar .nav-item {
-            padding: 12px 14px;
-            border-radius: 12px;
-            transition: 0.2s;
-            }
-        .sidebar .nav-item:hover {
-  background: var(--bg-card);
+.user-profile {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    font-weight: 600;
 }
 
-        .sidebar .nav-item.active {
-  background: linear-gradient(135deg, var(--bg-gradient-1), var(--bg-gradient-2));
-  color: #fff;
-  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+.top-actions {
+    display: flex;
+    gap: 15px;
+    color: var(--text-secondary);
 }
+
+.add-task-btn {
+    color: var(--accent-red);
+}
+
+.nav-links {
+    list-style: none;
+    margin-top: 15px;
+}
+
+.nav-item {
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    color: var(--text-primary);
+    border-radius: 5px;
+}
+
+.sidebar .nav-item {
+    padding: 12px 14px;
+    border-radius: 12px;
+    transition: 0.2s;
+}
+
+.sidebar .nav-item:hover {
+    background: var(--bg-card);
+}
+
+.sidebar .nav-item.active {
+    background: linear-gradient(135deg,
+            var(--bg-gradient-1),
+            var(--bg-gradient-2));
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+}
+
 .nav-btn {
     background: none;
     border: none;
     width: 100%;
     display: flex;
     align-items: center;
-    justify-content: space-between; /* ODSUNE count doprava */
-    gap: 10px; /* mezera mezi ikonou a textem */
-    color: inherit;
+    justify-content: space-between;
+    gap: 10px;
     font: inherit;
     cursor: pointer;
 }
@@ -83,15 +75,9 @@
 .nav-btn .left {
     display: flex;
     align-items: center;
-    gap: 8px; /* mezera mezi ikonou a textem */
+    gap: 8px;
 }
 
-.nav-item.active .nav-btn {
-    background: #6c3cff;
-    border-radius: 10px;
-    box-shadow: 0 0 10px #6c3cff;
-    color: white;
-}
 .count {
     margin-left: auto;
     color: white;
@@ -99,12 +85,84 @@
     font-size: 0.9em;
 }
 
-        .section-title {
-            display: flex;
-            justify-content: space-between;
-            padding: 15px 10px 5px;
-            font-size: 13px;
-            color: var(--text-secondary);
-            cursor: pointer;
-            font-weight: 600;
-        }
+.section-title {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 10px 5px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.sidebar {
+    transition: width 0.3s ease, padding 0.3s ease;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.sidebar.collapsed {
+    width: 80px;
+    padding: 25px 10px;
+}
+
+.sidebar.collapsed .user-profile>span {
+    display: none;
+}
+
+.sidebar.collapsed .user-profile {
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.sidebar.collapsed .top-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    align-items: center;
+}
+
+.sidebar.collapsed .nav-btn .left {
+    font-size: 0;
+}
+
+.sidebar.collapsed .nav-btn .left i {
+    font-size: 18px;
+    margin-right: 0;
+}
+
+.sidebar.collapsed .nav-btn {
+    justify-content: center;
+    padding: 10px 0;
+}
+
+.sidebar.collapsed .count,
+.sidebar.collapsed .section-title,
+.sidebar.collapsed ul:not(:first-of-type) {
+    display: none;
+}
+
+.sidebar.collapsed .left {
+    transform: translate(4px, 0px);
+}
+
+#toggle-sidebar {
+    cursor: pointer;
+}
+
+#asideFilters,
+#asideProject {
+    max-height: 200px; 
+    opacity: 1;
+    overflow: hidden; 
+    
+    transition: max-height 0.4s ease-out, opacity 0.4s ease-out, margin 0.4s ease;
+}
+
+#asideFilters.collapsed,
+#asideProject.collapsed {
+    max-height: 0;
+    opacity: 0;
+    margin: 0; 
+}

@@ -1,0 +1,13 @@
+.app-footer {
+    position: fixed;
+    bottom: 0px;
+    width: 80%;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    text-align: center;
+    align-self: center;
+    border-top: 1px solid var(--border);
+    color: #888; 
+    font-size: 13px;
+    background-color: var(--bg-main); 
+}

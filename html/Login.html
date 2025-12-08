@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="cs">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NOTED – Login</title>
+    <title>Login</title>
     <link rel="stylesheet" href="../css/login.css">
-    <link rel="stylesheet" href="../css/test.css">
-
+    <link rel="stylesheet" href="../css/footer.css">
 </head>
-<body>
 
+<body>
     <div class="auth-container">
         <h1 class="title">NOTED</h1>
 
@@ -36,32 +36,32 @@
         </form>
 
     </div>
+        <footer class="app-footer">Jaroslav Špaček 1. semestr - Webové technologie</footer>
 
-<script>
-    const loginBtn = document.getElementById("loginBtn");
-    const registerBtn = document.getElementById("registerBtn");
+    <script>
+        const loginBtn = document.getElementById("loginBtn");
+        const registerBtn = document.getElementById("registerBtn");
 
-    const loginForm = document.getElementById("loginForm");
-    const registerForm = document.getElementById("registerForm");
+        const loginForm = document.getElementById("loginForm");
+        const registerForm = document.getElementById("registerForm");
 
-    loginBtn.onclick = () => {
-        loginBtn.classList.add("active");
-        registerBtn.classList.remove("active");
-        loginForm.classList.add("active");
-        registerForm.classList.remove("active");
-    };
+        loginBtn.onclick = () => {
+            loginBtn.classList.add("active");
+            registerBtn.classList.remove("active");
+            loginForm.classList.add("active");
+            registerForm.classList.remove("active");
+        };
 
-    registerBtn.onclick = () => {
-        registerBtn.classList.add("active");
-        loginBtn.classList.remove("active");
-        registerForm.classList.add("active");
-        loginForm.classList.remove("active");
-    };
+        registerBtn.onclick = () => {
+            registerBtn.classList.add("active");
+            loginBtn.classList.remove("active");
+            registerForm.classList.add("active");
+            loginForm.classList.remove("active");
+        };
 
-    function login(){
-        window.location.href = "Inbox.html";
-    }
-</script>
-
+        function login() {
+            window.location.href = "Inbox.html";
+        }
+    </script>
 </body>
 </html>

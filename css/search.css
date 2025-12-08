@@ -31,12 +31,12 @@
     color: #777;
 }
 
-
 .project-list {
     display: flex;
     flex-direction: column;
     gap: 20px;
 }
+
 .project-card {
     display: flex;
     gap: 2vh;
@@ -48,13 +48,15 @@
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     transition: background-color 0.3s;
 }
+
 .project-header {
     font-size: 16px;
     font-weight: bold;
     color: var(--text-primary);
     margin-bottom: 10px;
 }
-.project-card-img{
+
+.project-card-img {
     width: 7vh;
     height: 7vh;
 }
