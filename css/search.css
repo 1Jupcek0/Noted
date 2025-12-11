@@ -5,9 +5,10 @@
     border: 1px solid #333;
     padding: 8px 12px;
     border-radius: 6px;
-    width: 550px;
+    width: 75vh;
+    height: 6vh;
     color: #ccc;
-    margin-left: 30%;
+    align-self: center;
     margin-top: 5%;
     margin-bottom: 5vh;
 }
@@ -31,13 +32,13 @@
     color: #777;
 }
 
-.project-list {
+.search-list {
     display: flex;
     flex-direction: column;
     gap: 20px;
 }
 
-.project-card {
+.search-card {
     display: flex;
     gap: 2vh;
     background-color: var(--bg-card);
@@ -49,14 +50,48 @@
     transition: background-color 0.3s;
 }
 
-.project-header {
-    font-size: 16px;
+.search-header {
+    font-size: 15px;
     font-weight: bold;
     color: var(--text-primary);
     margin-bottom: 10px;
 }
 
-.project-card-img {
+.search-card-img {
     width: 7vh;
     height: 7vh;
+}
+
+.search-description{
+    font-size: 14px;
+}
+
+
+
+@media (max-width: 600px) {
+    .search-bar{
+        position: relative;
+        top: 7vh;
+        width: 80%;
+    }
+    .main-content {
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+        align-items: center;
+    }
+    .search-card{
+        width: 90%;
+    }
+    .search-list{
+        padding-top: 4vh;
+        width: 100%;
+    }
+}
+
+@media (max-width: 900px) {
+    .search-bar{
+        position: relative;
+        width: 70%;
+    }
 }

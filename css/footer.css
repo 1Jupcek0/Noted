@@ -11,3 +11,16 @@
     font-size: 13px;
     background-color: var(--bg-main); 
 }
+
+@media (max-width: 600px) {
+    .app-footer{
+        display: none;
+    }
+
+}
+
+@media (max-width: 900px) {
+    .app-footer{
+        display: none;
+    }
+}

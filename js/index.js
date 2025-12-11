@@ -84,11 +84,14 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // zavři projekt
-    closeBtn.addEventListener("click", () => {
-        projectPage.classList.add("hidden");
-        mainContent.style.display = "block";
-    });
+    if(closeBtn !== null){
+        console.log(closeBtn);
+        // zavři projekt
+        closeBtn.addEventListener("click", () => {
+            projectPage.classList.add("hidden");
+            mainContent.style.display = "block";
+        });
+    }
 
 
     // Odstranit
@@ -151,4 +154,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+
+const btn = document.getElementById('toggleBtn');
+const input = document.getElementById('numberInput');
+
+btn.addEventListener('click', () => {
+  btn.style.display = "none";        // skryje tlačítko
+  input.style.display = "inline";    // zobrazí input
+  input.focus();                     // kurzor rovnou do inputu
+});
 

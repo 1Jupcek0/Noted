@@ -7,6 +7,7 @@
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
+
 }
 
 .user-profile {
@@ -121,6 +122,7 @@
     flex-direction: column;
     gap: 15px;
     align-items: center;
+    padding-top: 15px;
 }
 
 .sidebar.collapsed .nav-btn .left {
@@ -139,7 +141,9 @@
 
 .sidebar.collapsed .count,
 .sidebar.collapsed .section-title,
-.sidebar.collapsed ul:not(:first-of-type) {
+.sidebar.collapsed ul:not(:first-of-type),
+.sidebar.collapsed #asideFilters,
+.sidebar.collapsed #asideProject {
     display: none;
 }
 
@@ -165,4 +169,62 @@
     max-height: 0;
     opacity: 0;
     margin: 0; 
+}
+
+
+@media (max-width: 600px) {
+
+    .sidebar, .sidebar.collapsed {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100% !important;        /* přes celou šířku */
+        padding: 10px 15px;             /* menší padding */
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        flex-direction: row;            /* horizontálně */
+        align-items: center;
+        gap: 15px;
+        overflow-x: auto;               /* scrolovatelná nahoře */
+        background: var(--bg-sidebar);
+        z-index: 5000;
+        justify-content: center;
+        height: 8vh;
+    }
+    .nav-links, .nav-item{
+        display: flex;
+        max-width: 100%;
+        flex-direction: row;
+    }
+    .left span{
+        display: none;
+    }
+
+    .sidebar .count,
+    .sidebar .section-title,
+    .sidebar ul:not(:first-of-type),
+    .sidebar #asideFilters,
+    .sidebar #asideProject,
+    .sidebar .user-profile {
+        display: none;
+    }
+    /* Board – sloupec přes celou šířku */
+    .board-container {
+        flex-direction: column;
+        gap: 10px;
+        overflow-x: visible;
+    }
+
+    /* Task card spacing */
+    .task-card {
+        margin: 0 5px;
+    }
+
+    /* Overlay fullscreen */
+    #project-overlay {
+        padding: 0;
+    }
+
+    
 }

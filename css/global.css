@@ -36,7 +36,6 @@ body {
     color: var(--text-primary);
     height: 100vh;
     display: flex;
-    overflow: hidden;
 }
 
 .hidden {
@@ -54,13 +53,21 @@ button {
 }
 
 .main-content {
+    width: 100%;
     flex-grow: 1;
     padding: 20px 40px;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    background-image: url("../assets/bg/main_bg.png");
+    background-size: cover;        /* roztáhne na celou obrazovku */
+    background-position: center;   /* zarovná doprostřed */
+    background-repeat: no-repeat;  /* žádné opakování */
+    background-attachment: fixed;  /* volitelné – parallax efekt */
 }
 
+.background-none{
+    background-image:none;
+}
 .content {
     flex: 1;
     padding: 40px;
@@ -73,7 +80,7 @@ h1 {
 }
 
 .bottom {
-    margin-top: 15px;
+    margin-bottom: 15px;
     display: flex;
     justify-content: space-between;
 }
@@ -97,4 +104,29 @@ h1 {
 .bottomBorder{
     padding-bottom: 7px;
     border-bottom: 1px solid var(--border);
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 25px;
+    border-bottom: 1px solid var(--border);
+}
+
+
+
+@media (max-width: 600px) {
+
+    .main-content {
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+        align-items: center;
+    }
+    .column{
+        max-width: 100%;
+    }
+    .board-container{
+        width: 80%;
+    }
 }

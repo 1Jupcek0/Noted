@@ -1,13 +1,17 @@
 .task-sub_task {
-    width: 96%;
+    width: 100%;
     padding: 12px;
-    height: 30px;
+    height: 2.5vh;
     font-size: 14px;
-    background: #111;
+    background: var(--bg-card);
     border: 1px solid #333;
     border-radius: 8px;
     color: white;
     resize: none;
+}
+
+.task-list{
+    padding: 15px;
 }
 
 .project-title-input {
@@ -22,32 +26,35 @@
 
 .project-info-input {
     font-weight: 600;
+    justify-content: center;
 }
 
 .project-description-input {
+    margin-top: 5px;
     display: inline-block;
     background: none;
     border-radius: 15px;
-    padding: 5px;
+    padding: 10px;
+    margin-top: 5px;
     color: white;
-    width: 85%;
+    width: 82.5%;
     height: 20vh;
     vertical-align: top;
     font-weight: 600;
     min-height: 10vh;
     border: 1px solid #7777773b;
     resize: vertical;
+    background-color: var(--bg-card);
 }
 
 .project-image {
-    border: none;
     display: inline-block;
-    width: 20vh;
+    width: 12.5%;
     height: 20vh;
     margin-left: 5vh;
     background-size: contain;
     background-repeat: no-repeat;
-    background-image: url("../assets/pics/ProjectHomeImg.jpg");
+    border-radius: 10px;;
 }
 
 .section-label {
@@ -70,6 +77,12 @@
     display: flex;
     gap: 25px;
     margin: 25px 0;
+    justify-content: center;
+}
+
+.info-group{
+    display: flex;
+    flex-direction: column;
 }
 
 .info-group label {
@@ -87,7 +100,8 @@
 }
 
 .category-title {
-    margin: 25px 0 10px;
+    padding-left: 25px;
+    padding-top: 15px;
     color: white;
     font-size: 19px;
 }
@@ -154,9 +168,8 @@
     display: none;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
 
-    background: #1c1c1c;
-    width: 500px;
-    height: 400px;
+    width: 65vh;
+    height: 50vh;
     position: relative;
 }
 
@@ -297,7 +310,6 @@
     display: flex;
     gap: 12px;
     align-items: center;
-
 }
 
 .checkbox {
@@ -373,4 +385,83 @@
 .spanRight{
     margin-left: auto;
     display: block;
+}
+
+.task-add_new-sub_task{
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.task-add_new-sub_task:hover{
+    color: var(--accent-red);
+}
+
+
+.task-date-input input[type="date"] {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+.task-date-input{
+    background-color: transparent;
+    border: none;
+    color: white;
+}
+
+.selectPicker {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background: transparent;
+  border: none;
+  color: white;
+  padding-right: 40px;
+}
+
+.selectPicker option {
+  background-color: var(--bg-card);
+  color: white;
+}
+
+#toggleBtn, #numberInput {
+  padding: 5px 5px;
+  font-size: 16px;
+  border-radius: 6px;
+}
+
+#toggleBtn {
+  cursor: pointer;
+  border: none;
+}
+
+#numberInput{
+    width: 7vh;
+    background-color: transparent;
+    border: none;
+    color: white;
+}
+
+.task-bottom-input{
+    margin-top: 45px;
+    display: flex;
+    justify-content: space-between;
+}
+.picker-project{
+    border: solid 5px black;
+    
+}
+
+@media (max-width: 600px) {
+
+    .nav-item, .column {
+        width: 100%;
+    }
+    .task-bottom-input{
+        display: flex;
+        justify-content: space-between;
+        margin: 0px;
+    }
 }

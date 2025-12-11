@@ -16,38 +16,57 @@
 
 <body>
     <div id="project-overlay" class="overlay hidden">
-        <div class="task-box" id="newTaskBox">
+            <div class="task-box" id="newTaskBox">
             <input type="text" class="task-title" placeholder="Název úkolu" id="task-add-title">
             <textarea class="task-desc" placeholder="Popis"></textarea>
 
-            <h4>Seznam podúkolů:</h2>
+            <h4 style="margin-top: 10px;">Seznam podúkolů:</h4>
                 <ul class="task-list" id="task-list">
-                    <label class="checkbox-wrapper">
-                        <input type="checkbox">
-                        <span class="custom-checkbox"></span>
-                    </label>
-                    <div><input class="task-sub_task" type="text" placeholder="Zde napište podúkol">
+                    <div class="task-main">
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox">
+                            <span class="custom-checkbox"></span>
+                        </label>
+                        <input class="task-sub_task" type="text" placeholder="Zde napište podúkol">
+                    </div>
+                    <div class="task-main">
+                        <button class="task-add_new-sub_task">Přidat další</button>
                     </div>
                 </ul>
                 <div class="task-options">
+                        <div class="task-option">
+                            <input type="date" class="task-date-input">
+                        </div>
+                        
 
-                    <div class="task-option selected">
-                        <span class="icon">📅</span> Dnes
-                        <span class="close">X</span>
+                    <div class="task-option">
+                        <span class="fa-regular fa-flag"></span>
+                        <select class="selectPicker">
+                            <option value="" disabled selected hidden>Priorita</option>
+                            <option>Standardní</option>
+                            <option>Akutní</option>
+                            <option>Druhotné</option>
+                        </select>
                     </div>
 
                     <div class="task-option">
-                        <span class="icon">⚑</span> Priorita
-                    </div>
-
-                    <div class="task-option">
-                        <span class="icon">⏰</span> Připomenutí
+                        <span class="fa fa-refresh"></span>
+                        <div class="container">
+                            <button id="toggleBtn">Opakování</button>
+                            <input id="numberInput" type="number" style="display:none;">
+                        </div>
                     </div>
                 </div>
 
-                <div class="bottom">
-                    <div class="left-select">Schránka ▼</div>
-
+                <div class="task-bottom-input">
+                    <div class="task-option">    
+                    <span class="fa-solid fa-chevron-down"></span>
+                        <select class="selectPicker">
+                            <option>Schránka</option>
+                            <option>Práce</option>
+                            <option>Domácnost</option>
+                        </select>
+                        </div>
                     <div class="btns">
                         <button class="cancel" id="calceBtn" onclick="addNewTaskCancle()">Zrušit</button>
                         <button class="add">Přidat úkol</button>
@@ -68,7 +87,8 @@
             <li class="nav-item">
                 <button class="nav-btn add-task-btn" onclick="addNewTaskFromSidebar()">
                     <span class="left">
-                        <i class="fa-solid fa-circle-plus"></i>Přidat úkol
+                        <i class="fa-solid fa-circle-plus"></i>
+                        <span>Přidat úkol</span>
                     </span>
                 </button>
             </li>
@@ -77,7 +97,7 @@
                 <button onclick="location.href='Search.html'" class="nav-btn">
                     <span class="left">
                         <i class="fa-solid fa-magnifying-glass"></i>
-                        Hledat
+                        <span>Hledat</span>
                     </span>
                 </button>
             </li>
@@ -86,7 +106,7 @@
                 <button onclick="location.href='Inbox.html'" class="nav-btn">
                     <span class="left">
                         <i class="fa-solid fa-inbox"></i>
-                        Schránka
+                        <span>Schránka</span>
                     </span>
                     <span class="count">6</span>
                 </button>
@@ -96,7 +116,7 @@
                 <button onclick="location.href='Project.html'" class="nav-btn">
                     <span class="left">
                         <i class="fa-solid fa-inbox"></i>
-                        Projekty
+                        <span>Projekty</span>
                     </span>
                     <span class="count">3</span>
                 </button>
@@ -106,7 +126,7 @@
                 <button onclick="location.href='Activity.html'" class="nav-btn">
                     <span class="left">
                         <i class="fa-regular fa-circle-check"></i>
-                        Aktivity
+                         <span>Aktivity</span>
                     </span>
                 </button>
             </li>
@@ -114,7 +134,7 @@
                 <button onclick="location.href='Calendar.html'" class="nav-btn">
                     <span class="left">
                         <i class="fa-regular fa-calendar"></i>
-                        Kalendář
+                       <span>Kalendář</span> 
                     </span>
                 </button>
             </li>
@@ -143,7 +163,7 @@
             <h1>Aktivity</h1>
         </header>
 
-        <div style="display:grid; grid-template-columns: repeat(2, minmax(750px, 1fr)); gap: 35px;">
+        <div style="display:grid; grid-template-columns: repeat(2, minmax(750px, 1fr)); gap: 35px; margin-top: 25px;">
             <div class="report-container">
                 <div class="report-header">
                     <input class="shadow-input titleSize" type="text" placeholder="Název kategorie" value="Všechny kategorie">

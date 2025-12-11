@@ -1,8 +1,4 @@
-.header {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 20px;
-}
+
 
 .board-container {
     display: flex;
@@ -35,4 +31,14 @@
 
 .column:hover .column-actions {
     opacity: 1;
+}
+
+/* ---------------------------- */
+/* 📲 TABLET  */
+/* ---------------------------- */
+@media (max-width: 900px) {
+    /* Menší mezery */
+    .board-container {
+        gap: 15px;
+    }
 }
