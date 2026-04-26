@@ -4,14 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vyhledat</title>
+    <title>Aktivity</title>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/sidebar.css">
-    <link rel="stylesheet" href="../css/search.css">
-    <link rel="stylesheet" href="../css/task.css">
-    <link rel="stylesheet" href="../css/global.css">
-    <link rel="stylesheet" href="../css/footer.css">
+    <link rel="stylesheet" href="/css/activity.css">
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <link rel="stylesheet" href="/css/task.css">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/footer.css">
 </head>
 
 <body>
@@ -93,7 +93,7 @@
                 </button>
             </li>
 
-            <li class="nav-item active">
+            <li class="nav-item">
                 <button onclick="location.href='Search.html'" class="nav-btn">
                     <span class="left">
                         <i class="fa-solid fa-magnifying-glass"></i>
@@ -122,7 +122,7 @@
                 </button>
             </li>
 
-            <li class="nav-item">
+            <li class="nav-item active">
                 <button onclick="location.href='Activity.html'" class="nav-btn">
                     <span class="left">
                         <i class="fa-regular fa-circle-check"></i>
@@ -159,51 +159,115 @@
     </aside>
 
     <main class="main-content">
-        <div class="search-bar">
-            <span class="search-icon fa-solid fa-magnifying-glass"></span>
-            <input type="text" placeholder="Vyhledejte nebo zadejte příkaz...">
-        </div>
-        
-        <div class="search-list">
-            <div class="search-card">
-                <label class="checkbox-wrapper">
-                    <input type="checkbox">
-                    <span class="custom-checkbox"></span>
-                </label>
-                <div>
-                    <div class="search-header">Úkol - Objednat se k zubaří</div>
-                    <p class="search-description">Potřeba zavolat na zubní. Tel. číslo: 778 983 290</p>
+        <header class="header">
+            <h1>Aktivity</h1>
+        </header>
+
+        <div style="display:grid; grid-template-columns: repeat(2, minmax(750px, 1fr)); gap: 35px; margin-top: 25px;">
+            <div class="report-container">
+                <div class="report-header">
+                    <input class="shadow-input titleSize" type="text" placeholder="Název kategorie" value="Všechny kategorie">
+                </div>
+
+                <div class="chart-content">
+                    <div class="chart-wrapper">
+                        <svg id="chart" width="300" height="300" viewBox="0 0 100 100"></svg>
+                        <div id="centerNumber"></div>
+                    </div>
+                    <div id="legend"></div>
                 </div>
             </div>
-            <div class="search-card">
-                <img class="search-card-img" src="../assets/pics/ProjectBooksImg.jpg">
-                <div>
-                    <div class="search-header">Projekt - Škola</div>
-                    <p class="search-description">Všechny věci týkající se školy UPCE.</p>
-                </div>
-            </div>
-            <div class="search-card">
-                <img class="search-card-img" src="../assets/pics/ProjectHomeImg.jpg">
-                <div>
-                    <div class="search-header">Projekt - Domácnost</div>
-                    <p class="search-description">Domácnost bude následovná</p>
-                    <p class="search-description">- Jirka: Zalévání kytek</p>
-                    <p class="search-description">- Pavel: Vysávání</p>
-                    <p class="search-description">- Monika: Praní prádla</p>
-                </div>
-            </div>
-            <div class="search-card">
-                <label class="checkbox-wrapper">
-                    <input type="checkbox" checked>
-                    <span class="custom-checkbox"></span>
-                </label>
-                <div>
-                    <div class="search-header">Úkol - Cvičení</div>
-                </div>
-            </div>
-        </div>
+            <script>
+
+                // --------------------------------------
+                //   🔧 EDITUJ TADY DATA
+                // --------------------------------------
+
+                const dataValues = [5, 3, 7];
+                const dataLabels = [
+                    "Nezačaté úkoly",
+                    "Rozpracované úkoly",
+                    "Dokončené úkoly"
+                ];
+
+                const colors = [
+                    "#f37b1f",
+                    "#f49827",
+                    "#fff38f"
+                ];
+
+                // --------------------------------------
+                //   ⚙️ NASTAVENÍ MEZERY
+                // --------------------------------------
+                const GAP_SIZE = 1.5;
+                const segmentCount = dataValues.length;
+                const totalGapLength = GAP_SIZE * segmentCount;
+
+                // --------------------------------------
+
+                const total = dataValues.reduce((a, b) => a + b, 0);
+                document.getElementById("centerNumber").textContent = total;
+
+                const radius = 40;
+                const cx = 50, cy = 50;
+                const circumference = 2 * Math.PI * radius;
+                const availableCircumference = circumference - totalGapLength;
+
+                let offset = 0;
+                const svg = document.getElementById("chart");
+
+                dataValues.forEach((value, i) => {
+
+                    const frac = value / total;
+                    const dash = frac * availableCircumference;
+                    const gap = GAP_SIZE;
+
+                    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    circle.setAttribute("r", radius);
+                    circle.setAttribute("cx", cx);
+                    circle.setAttribute("cy", cy);
+                    circle.setAttribute("fill", "none");
+                    circle.setAttribute("stroke", colors[i]);
+                    circle.setAttribute("stroke-width", "12");
+                    circle.setAttribute("stroke-dasharray", `${dash} ${circumference - dash}`);
+                    circle.setAttribute("stroke-dashoffset", -offset);
+                    circle.setAttribute("stroke-linecap", "butt");
+
+                    svg.appendChild(circle);
+
+                    offset += dash + gap;
+                });
+
+                // Vnitřní bílé kolečko pro vytvoření donut efektu
+                const inner = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                inner.setAttribute("r", 25);
+                inner.setAttribute("cx", cx);
+                inner.setAttribute("cy", cy);
+                inner.setAttribute("fill", "white");
+                svg.appendChild(inner);
+
+                // --------------------------------------
+                //   GENEROVÁNÍ LEGENDY
+                // --------------------------------------
+
+                const legend = document.getElementById("legend");
+
+                dataValues.forEach((num, i) => {
+                    const item = document.createElement("div");
+                    item.className = "legend-item";
+
+                    item.innerHTML = `
+                        <div class="legend-box" style="background:${colors[i]}">${num}</div>
+                        <span>${dataLabels[i]}</span>
+                    `;
+
+                    legend.appendChild(item);
+                });
+
+            </script>
         <footer class="app-footer">Jaroslav Špaček 1. semestr - Webové technologie</footer>
     </main>
-    <script src="../js/index.js"></script>
+    <script src="/js/index.js"></script>
 </body>
+
 </html>
