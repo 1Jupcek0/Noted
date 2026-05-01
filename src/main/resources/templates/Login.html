@@ -19,20 +19,18 @@
         </div>
 
         <!-- LOGIN FORM -->
-        <form id="loginForm" class="form active">
-            <input type="text" placeholder="E-mail" required>
-            <input type="password" placeholder="Heslo" required>
-            <button type="submit" class="submit-btn" onclick="login()">Přihlásit se</button>
+        <form id="loginForm" th:action="@{/Login}" method="post" class="form active">
+            <input type="text" name="username" placeholder="Uživatelské jméno" required>
+            <input type="password" name="password" placeholder="Heslo" required>
+            <button type="submit">Přihlásit se</button>
         </form>
 
         <!-- REGISTER FORM -->
-        <form id="registerForm" class="form">
-            <input type="text" placeholder="Jméno" required>
-            <input type="text" placeholder="Příjmení" required>
-            <input type="email" placeholder="E-mail" required>
-            <input type="password" placeholder="Heslo" required>
-            <input type="password" placeholder="Znovu heslo" required>
-            <button type="submit" class="submit-btn">Registrovat</button>
+        <form id="registerForm" th:action="@{/Register}" th:object="${uzivatel}" method="post" class="form">
+            <input type="text" th:field="*{uzivatelskeJmeno}" placeholder="Uživatelské jméno" required>
+            <input type="password" th:field="*{heslo}" placeholder="Heslo" required>
+            <input type="email" th:field="*{email}" placeholder="E-mail">
+            <button type="submit">Registrovat</button>
         </form>
 
     </div>
@@ -59,9 +57,6 @@
             loginForm.classList.remove("active");
         };
 
-        function login() {
-            window.location.href = "Inbox.html";
-        }
     </script>
 </body>
 </html>

@@ -75,7 +75,7 @@
     </div>
     <aside class="sidebar">
         <div class="user-profile">
-            <button onclick="location.href='Account.html'">Jaroslav</button>
+            <button th:onclick="|location.href='@{/Account}'|">Jaroslav</button>
             <div class="top-actions">
                 <i id="toggle-sidebar" class="fa-solid fa-table-columns"></i>
             </div>
@@ -93,7 +93,7 @@
             </li>
 
             <li class="nav-item">
-                <button onclick="location.href='Search.html'" class="nav-btn">
+                <button th:onclick="|location.href='@{/Search}'|" class="nav-btn">
                     <span class="left">
                         <i class="fa-solid fa-magnifying-glass"></i>
                         <span>Hledat</span>
@@ -102,7 +102,7 @@
             </li>
 
             <li class="nav-item">
-                <button onclick="location.href='Inbox.html'" class="nav-btn">
+                <button th:onclick="|location.href='@{/}'|" class="nav-btn">
                     <span class="left">
                         <i class="fa-solid fa-inbox"></i>
                         <span>Schránka</span>
@@ -112,7 +112,7 @@
             </li>
 
             <li class="nav-item">
-                <button onclick="location.href='Project.html'" class="nav-btn">
+                <button th:onclick="|location.href='@{/Project}'|" class="nav-btn">
                     <span class="left">
                         <i class="fa-solid fa-inbox"></i>
                         <span>Projekty</span>
@@ -122,7 +122,7 @@
             </li>
 
             <li class="nav-item">
-                <button onclick="location.href='Activity.html'" class="nav-btn">
+                <button th:onclick="|location.href='@{/Activity}'|" class="nav-btn">
                     <span class="left">
                         <i class="fa-regular fa-circle-check"></i>
                          <span>Aktivity</span>
@@ -130,7 +130,7 @@
                 </button>
             </li>
             <li class="nav-item active">
-                <button onclick="location.href='Calendar.html'" class="nav-btn">
+                <button th:onclick="|location.href='@{/Calendar}'|" class="nav-btn">
                     <span class="left">
                         <i class="fa-regular fa-calendar"></i>
                        <span>Kalendář</span> 
