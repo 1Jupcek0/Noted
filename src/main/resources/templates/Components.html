@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="cs" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<body>
+
+<!-- 1. KOMPONENTA: Formulář pro úkoly (Overlay) -->
+<div th:fragment="taskModal" id="project-overlay" class="overlay" style="display: none;">
+    <div class="task-box" id="newTaskBox">
+        <input type="hidden" id="task-id-input">
+        <input type="text" class="task-title" placeholder="Název úkolu" id="task-add-title">
+        <textarea class="task-desc" placeholder="Popis" id="task-desc-input"></textarea>
+
+        <div class="task-options" style="margin-top: 15px;">
+            <div class="task-option">
+                <span class="fa-regular fa-flag"></span>
+                <select class="selectPicker" id="task-priority-input">
+                    <option value="" disabled selected hidden>Priorita</option>
+                    <option th:each="prio : ${priorityList}"
+                            th:value="${prio.id}"
+                            th:text="${prio.nazev}"></option>
+                </select>
+            </div>
+            <div class="task-option">
+                <span class="fa-solid fa-list-check"></span>
+                <select class="selectPicker" id="task-type-input">
+                    <option value="JEDNORAZOVY_UKOL" selected>Jednorázový úkol</option>
+                    <option value="OPAKUJICI_UKOL">Opakující se úkol</option>
+                    <option value="UKOL_PROJEKTU">Úkol projektu</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="task-bottom-input">
+            <div class="task-option">
+                <span class="fa-solid fa-chevron-down"></span>
+                <select class="selectPicker" id="task-project-input">
+                    <option value="" disabled selected hidden>Projekt</option>
+                    <option th:each="proj : ${projectList}"
+                            th:value="${proj.id}"
+                            th:text="${proj.nazev}"></option>
+                </select>
+            </div>
+            <div class="btns">
+                <button class="cancel" id="calceBtn" onclick="closeTaskModal()">Zrušit</button>
+                <button class="add" onclick="saveTask()">Přidat úkol</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- 2. KOMPONENTA: Boční panel (Sidebar) -->
+<!-- Upravená hlavička fragmentu: Přijímá 3 parametry -->
+<aside th:fragment="sidebar(activeTab, inboxCount, projectsCount)" class="sidebar">
+    <div class="user-profile" sec:authorize="isAuthenticated()">
+        <button th:onclick="|location.href='@{/Account}'|" th:text="${user?.uzivatelskeJmeno}"></button>
+        <div class="top-actions">
+            <i id="toggle-sidebar" class="fa-solid fa-table-columns"></i>
+        </div>
+    </div>
+
+    <ul class="nav-links">
+        <li class="nav-item">
+            <button class="nav-btn add-task-btn" onclick="openNewTaskModal()">
+                <span class="left"><i class="fa-solid fa-circle-plus"></i><span>Přidat úkol</span></span>
+            </button>
+        </li>
+
+        <li class="nav-item" th:classappend="${activeTab == 'search'} ? 'active' : ''">
+            <button th:onclick="|location.href='@{/Search}'|" class="nav-btn">
+                <span class="left"><i class="fa-solid fa-magnifying-glass"></i><span>Hledat</span></span>
+            </button>
+        </li>
+
+        <li class="nav-item" th:classappend="${activeTab == 'inbox'} ? 'active' : ''">
+            <button th:onclick="|location.href='@{/}'|" class="nav-btn">
+                <span class="left"><i class="fa-solid fa-inbox"></i><span>Schránka</span></span>
+                <!-- Zobrazí počet pouze pokud je > 0 -->
+                <span class="count" th:if="${inboxCount != null and inboxCount > 0}" th:text="${inboxCount}">0</span>
+            </button>
+        </li>
+
+        <li class="nav-item" th:classappend="${activeTab == 'projects'} ? 'active' : ''">
+            <button th:onclick="|location.href='@{/Project}'|" class="nav-btn">
+                <span class="left"><i class="fa-solid fa-inbox"></i><span>Projekty</span></span>
+                <!-- Zobrazí počet pouze pokud je > 0 -->
+                <span class="count" th:if="${projectsCount != null and projectsCount > 0}" th:text="${projectsCount}">0</span>
+            </button>
+        </li>
+
+        <li class="nav-item" th:classappend="${activeTab == 'activity'} ? 'active' : ''">
+            <button th:onclick="|location.href='@{/Activity}'|" class="nav-btn">
+                <span class="left"><i class="fa-regular fa-circle-check"></i><span>Aktivity</span></span>
+            </button>
+        </li>
+
+        <li class="nav-item" th:classappend="${activeTab == 'calendar'} ? 'active' : ''">
+            <button th:onclick="|location.href='@{/Calendar}'|" class="nav-btn">
+                <span class="left"><i class="fa-regular fa-calendar"></i><span>Kalendář</span></span>
+            </button>
+        </li>
+    </ul>
+
+    <div class="section-title" id="filterToggle"><span>Filtrovat</span><i class="fa-solid fa-chevron-down"></i></div>
+    <div id="asideFilters">
+        <ul class="nav-links">
+            <li class="nav-item"><span style="color:#db4c3f;">#</span>Datum</li>
+            <li class="nav-item"><span style="color:#6b7bfb;">#</span>Ketegorie</li>
+        </ul>
+    </div>
+
+    <div class="section-title" id="projectToggle"><span>Moje projekty</span><i class="fa-solid fa-chevron-down"></i></div>
+    <div id="asideProject">
+        <ul class="nav-links">
+            <li class="nav-item projectItem">Práce</li>
+            <li class="nav-item projectItem">Škola</li>
+            <li class="nav-item projectItem">Domácnost</li>
+        </ul>
+    </div>
+</aside>
+
+
+<!-- 3. KOMPONENTA: Patička (Footer) -->
+<footer th:fragment="footer" class="app-footer">Jaroslav Špaček 1. semestr - Webové technologie</footer>
+
+</body>
+</html>

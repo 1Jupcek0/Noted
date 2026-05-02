@@ -6,34 +6,33 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class UkolProjektuService {
 
-    private final UkolProjektuRepository ukolProjektuRepository;
+    private final UkolProjektuRepository m_repository;
 
     public UkolProjektuService(UkolProjektuRepository ukolProjektuRepository) {
-        this.ukolProjektuRepository = ukolProjektuRepository;
+        this.m_repository = ukolProjektuRepository;
     }
 
     // Vráti všechny úkoly v databázi
     public List<UkolProjektu> getAllUkoly() {
-        return ukolProjektuRepository.findAll();
+        return m_repository.findAll();
     }
 
     // Vrátí úkol podle ID
     public UkolProjektu getUkolById(Long id) {
-        return ukolProjektuRepository.findById(id).orElse(null);
+        return m_repository.findById(id).orElse(null);
     }
 
     // Vrátí všechny úkoly, které patří k jednomu konkrétnímu projektu
     public List<UkolProjektu> getUkolyProProjekt(Long idProjektu) {
-        return ukolProjektuRepository.findByIdProjektu(idProjektu);
+        return m_repository.findByIdProjektu(idProjektu);
     }
 
     public List<UkolProjektu> getUkolyVeSchrance(Long idUzivatele) {
-        return ukolProjektuRepository.findUkolyVeSchrance(idUzivatele);
+        return m_repository.findUkolyVeSchrance(idUzivatele);
     }
 
     // Uložení nového nebo upraveného úkolu
@@ -44,11 +43,15 @@ public class UkolProjektuService {
         }
         ukol.setDatumPosledniZmeny(new Date());
 
-        return ukolProjektuRepository.save(ukol);
+        return m_repository.save(ukol);
     }
 
     // Smazání úkolu
     public void deleteUkol(Long id) {
-        ukolProjektuRepository.deleteById(id);
+        m_repository.deleteById(id);
+    }
+
+    public Long getCountOfUsersTasksAccept(String projectName, Long userId){
+        return m_repository.getCountOfUsersTasksAccept(projectName, userId);
     }
 }

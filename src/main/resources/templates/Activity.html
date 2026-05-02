@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="cs" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
@@ -15,259 +15,127 @@
 </head>
 
 <body>
-    <div id="project-overlay" class="overlay hidden">
-            <div class="task-box" id="newTaskBox">
-            <input type="text" class="task-title" placeholder="Název úkolu" id="task-add-title">
-            <textarea class="task-desc" placeholder="Popis"></textarea>
 
-            <h4 style="margin-top: 10px;">Seznam podúkolů:</h4>
-                <ul class="task-list" id="task-list">
-                    <div class="task-main">
-                        <label class="checkbox-wrapper">
-                            <input type="checkbox">
-                            <span class="custom-checkbox"></span>
-                        </label>
-                        <input class="task-sub_task" type="text" placeholder="Zde napište podúkol">
-                    </div>
-                    <div class="task-main">
-                        <button class="task-add_new-sub_task">Přidat další</button>
-                    </div>
-                </ul>
-                <div class="task-options">
-                        <div class="task-option">
-                            <input type="date" class="task-date-input">
-                        </div>
-                        
+<!-- VLOŽENÍ KOMPONENTY: Formulář pro úkoly (Overlay) -->
+<div th:replace="~{components :: taskModal}"></div>
 
-                    <div class="task-option">
-                        <span class="fa-regular fa-flag"></span>
-                        <select class="selectPicker">
-                            <option value="" disabled selected hidden>Priorita</option>
-                            <option>Standardní</option>
-                            <option>Akutní</option>
-                            <option>Druhotné</option>
-                        </select>
-                    </div>
+<!-- VLOŽENÍ KOMPONENTY: Boční panel -->
+<div th:replace="~{components :: sidebar('activity', ${inboxCount}, ${projectsCount})}"></div>
 
-                    <div class="task-option">
-                        <span class="fa fa-refresh"></span>
-                        <div class="container">
-                            <button id="toggleBtn">Opakování</button>
-                            <input id="numberInput" type="number" style="display:none;">
-                        </div>
-                    </div>
+<main class="main-content">
+    <header class="header">
+        <h1>Aktivity</h1>
+    </header>
+
+    <div style="display:grid; grid-template-columns: repeat(2, minmax(750px, 1fr)); gap: 35px; margin-top: 25px;">
+        <div class="report-container">
+            <div class="report-header">
+                <input class="shadow-input titleSize" type="text" placeholder="Název kategorie" value="Všechny kategorie">
+            </div>
+
+            <div class="chart-content">
+                <div class="chart-wrapper">
+                    <svg id="chart" width="300" height="300" viewBox="0 0 100 100"></svg>
+                    <div id="centerNumber"></div>
                 </div>
-
-                <div class="task-bottom-input">
-                    <div class="task-option">    
-                    <span class="fa-solid fa-chevron-down"></span>
-                        <select class="selectPicker">
-                            <option>Schránka</option>
-                            <option>Práce</option>
-                            <option>Domácnost</option>
-                        </select>
-                        </div>
-                    <div class="btns">
-                        <button class="cancel" id="calceBtn" onclick="addNewTaskCancle()">Zrušit</button>
-                        <button class="add">Přidat úkol</button>
-                    </div>
-                </div>
+                <div id="legend"></div>
+            </div>
         </div>
+
+        <script>
+            // --------------------------------------
+            //   🔧 EDITUJ TADY DATA
+            // --------------------------------------
+
+            const dataValues = [5, 3, 7];
+            const dataLabels = [
+                "Nezačaté úkoly",
+                "Rozpracované úkoly",
+                "Dokončené úkoly"
+            ];
+
+            const colors = [
+                "#f37b1f",
+                "#f49827",
+                "#fff38f"
+            ];
+
+            // --------------------------------------
+            //   ⚙️ NASTAVENÍ MEZERY
+            // --------------------------------------
+            const GAP_SIZE = 1.5;
+            const segmentCount = dataValues.length;
+            const totalGapLength = GAP_SIZE * segmentCount;
+
+            // --------------------------------------
+
+            const total = dataValues.reduce((a, b) => a + b, 0);
+            document.getElementById("centerNumber").textContent = total;
+
+            const radius = 40;
+            const cx = 50, cy = 50;
+            const circumference = 2 * Math.PI * radius;
+            const availableCircumference = circumference - totalGapLength;
+
+            let offset = 0;
+            const svg = document.getElementById("chart");
+
+            dataValues.forEach((value, i) => {
+
+                const frac = value / total;
+                const dash = frac * availableCircumference;
+                const gap = GAP_SIZE;
+
+                const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                circle.setAttribute("r", radius);
+                circle.setAttribute("cx", cx);
+                circle.setAttribute("cy", cy);
+                circle.setAttribute("fill", "none");
+                circle.setAttribute("stroke", colors[i]);
+                circle.setAttribute("stroke-width", "12");
+                circle.setAttribute("stroke-dasharray", `${dash} ${circumference - dash}`);
+                circle.setAttribute("stroke-dashoffset", -offset);
+                circle.setAttribute("stroke-linecap", "butt");
+
+                svg.appendChild(circle);
+
+                offset += dash + gap;
+            });
+
+            // Vnitřní bílé kolečko pro vytvoření donut efektu
+            const inner = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            inner.setAttribute("r", 25);
+            inner.setAttribute("cx", cx);
+            inner.setAttribute("cy", cy);
+            inner.setAttribute("fill", "white");
+            svg.appendChild(inner);
+
+            // --------------------------------------
+            //   GENEROVÁNÍ LEGENDY
+            // --------------------------------------
+
+            const legend = document.getElementById("legend");
+
+            dataValues.forEach((num, i) => {
+                const item = document.createElement("div");
+                item.className = "legend-item";
+
+                item.innerHTML = `
+                    <div class="legend-box" style="background:${colors[i]}">${num}</div>
+                    <span>${dataLabels[i]}</span>
+                `;
+
+                legend.appendChild(item);
+            });
+        </script>
     </div>
-    <aside class="sidebar">
-        <div class="user-profile">
-            <button th:onclick="|location.href='@{/Account}'|">Jaroslav</button>
-            <div class="top-actions">
-                <i id="toggle-sidebar" class="fa-solid fa-table-columns"></i>
-            </div>
-        </div>
 
-        <ul class="nav-links">
+    <!-- VLOŽENÍ KOMPONENTY: Patička -->
+    <footer th:replace="~{components :: footer}"></footer>
 
-            <li class="nav-item">
-                <button class="nav-btn add-task-btn" onclick="addNewTaskFromSidebar()">
-                    <span class="left">
-                        <i class="fa-solid fa-circle-plus"></i>
-                        <span>Přidat úkol</span>
-                    </span>
-                </button>
-            </li>
-
-            <li class="nav-item">
-                <button th:onclick="|location.href='@{/Search}'|" class="nav-btn">
-                    <span class="left">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <span>Hledat</span>
-                    </span>
-                </button>
-            </li>
-
-            <li class="nav-item">
-                <button th:onclick="|location.href='@{/}'|" class="nav-btn">
-                    <span class="left">
-                        <i class="fa-solid fa-inbox"></i>
-                        <span>Schránka</span>
-                    </span>
-                    <span class="count">6</span>
-                </button>
-            </li>
-
-            <li class="nav-item">
-                <button th:onclick="|location.href='@{/Project}'|" class="nav-btn">
-                    <span class="left">
-                        <i class="fa-solid fa-inbox"></i>
-                        <span>Projekty</span>
-                    </span>
-                    <span class="count">3</span>
-                </button>
-            </li>
-
-            <li class="nav-item active">
-                <button th:onclick="|location.href='@{/Activity}'|" class="nav-btn">
-                    <span class="left">
-                        <i class="fa-regular fa-circle-check"></i>
-                         <span>Aktivity</span>
-                    </span>
-                </button>
-            </li>
-            <li class="nav-item">
-                <button th:onclick="|location.href='@{/Calendar}'|" class="nav-btn">
-                    <span class="left">
-                        <i class="fa-regular fa-calendar"></i>
-                       <span>Kalendář</span> 
-                    </span>
-                </button>
-            </li>
-        </ul>
-
-        <div class="section-title" id="filterToggle"><span>Filtrovat</span><i class="fa-solid fa-chevron-down"></i></div>
-        <div id="asideFilters">
-            <ul class="nav-links">
-                <li class="nav-item"><span style="color:#db4c3f;">#</span>Datum</li>
-                <li class="nav-item"><span style="color:#6b7bfb;">#</span>Ketegorie</li>
-            </ul>
-        </div>
-
-        <div class="section-title" id="projectToggle"><span>Moje projekty</span><i class="fa-solid fa-chevron-down"></i></div>
-        <div id="asideProject">
-            <ul class="nav-links">
-                <li class="nav-item projectItem">Práce</li>
-                <li class="nav-item projectItem">Škola</li>
-                <li class="nav-item projectItem">Domácnost</li>
-            </ul>
-        </div>
-    </aside>
-
-    <main class="main-content">
-        <header class="header">
-            <h1>Aktivity</h1>
-        </header>
-
-        <div style="display:grid; grid-template-columns: repeat(2, minmax(750px, 1fr)); gap: 35px; margin-top: 25px;">
-            <div class="report-container">
-                <div class="report-header">
-                    <input class="shadow-input titleSize" type="text" placeholder="Název kategorie" value="Všechny kategorie">
-                </div>
-
-                <div class="chart-content">
-                    <div class="chart-wrapper">
-                        <svg id="chart" width="300" height="300" viewBox="0 0 100 100"></svg>
-                        <div id="centerNumber"></div>
-                    </div>
-                    <div id="legend"></div>
-                </div>
-            </div>
-            <script>
-
-                // --------------------------------------
-                //   🔧 EDITUJ TADY DATA
-                // --------------------------------------
-
-                const dataValues = [5, 3, 7];
-                const dataLabels = [
-                    "Nezačaté úkoly",
-                    "Rozpracované úkoly",
-                    "Dokončené úkoly"
-                ];
-
-                const colors = [
-                    "#f37b1f",
-                    "#f49827",
-                    "#fff38f"
-                ];
-
-                // --------------------------------------
-                //   ⚙️ NASTAVENÍ MEZERY
-                // --------------------------------------
-                const GAP_SIZE = 1.5;
-                const segmentCount = dataValues.length;
-                const totalGapLength = GAP_SIZE * segmentCount;
-
-                // --------------------------------------
-
-                const total = dataValues.reduce((a, b) => a + b, 0);
-                document.getElementById("centerNumber").textContent = total;
-
-                const radius = 40;
-                const cx = 50, cy = 50;
-                const circumference = 2 * Math.PI * radius;
-                const availableCircumference = circumference - totalGapLength;
-
-                let offset = 0;
-                const svg = document.getElementById("chart");
-
-                dataValues.forEach((value, i) => {
-
-                    const frac = value / total;
-                    const dash = frac * availableCircumference;
-                    const gap = GAP_SIZE;
-
-                    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                    circle.setAttribute("r", radius);
-                    circle.setAttribute("cx", cx);
-                    circle.setAttribute("cy", cy);
-                    circle.setAttribute("fill", "none");
-                    circle.setAttribute("stroke", colors[i]);
-                    circle.setAttribute("stroke-width", "12");
-                    circle.setAttribute("stroke-dasharray", `${dash} ${circumference - dash}`);
-                    circle.setAttribute("stroke-dashoffset", -offset);
-                    circle.setAttribute("stroke-linecap", "butt");
-
-                    svg.appendChild(circle);
-
-                    offset += dash + gap;
-                });
-
-                // Vnitřní bílé kolečko pro vytvoření donut efektu
-                const inner = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                inner.setAttribute("r", 25);
-                inner.setAttribute("cx", cx);
-                inner.setAttribute("cy", cy);
-                inner.setAttribute("fill", "white");
-                svg.appendChild(inner);
-
-                // --------------------------------------
-                //   GENEROVÁNÍ LEGENDY
-                // --------------------------------------
-
-                const legend = document.getElementById("legend");
-
-                dataValues.forEach((num, i) => {
-                    const item = document.createElement("div");
-                    item.className = "legend-item";
-
-                    item.innerHTML = `
-                        <div class="legend-box" style="background:${colors[i]}">${num}</div>
-                        <span>${dataLabels[i]}</span>
-                    `;
-
-                    legend.appendChild(item);
-                });
-
-            </script>
-        <footer class="app-footer">Jaroslav Špaček 1. semestr - Webové technologie</footer>
-    </main>
-    <script src="/js/index.js"></script>
+</main>
+<script src="/js/index.js"></script>
+<script src="/js/inbox.js"></script>
 </body>
 
 </html>

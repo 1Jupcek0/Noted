@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="cs" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
@@ -12,295 +12,159 @@
     <link rel="stylesheet" href="/css/projects.css">
     <link rel="stylesheet" href="/css/global.css">
     <link rel="stylesheet" href="/css/footer.css">
+    <link rel="stylesheet" href="/css/inbox.css">
 </head>
 
 <body>
-    <div id="project-overlay" class="overlay hidden">
-            <div class="task-box" id="newTaskBox">
-            <input type="text" class="task-title" placeholder="Název úkolu" id="task-add-title">
-            <textarea class="task-desc" placeholder="Popis"></textarea>
 
-            <h4 style="margin-top: 10px;">Seznam podúkolů:</h4>
-                <ul class="task-list" id="task-list">
+<!-- VLOŽENÍ KOMPONENTY: Formulář pro úkoly (Overlay) -->
+<div th:replace="~{components :: taskModal}"></div>
+
+<!-- VLOŽENÍ KOMPONENTY: Boční panel -->
+<div th:replace="~{components :: sidebar('projects', ${inboxCount}, ${projectsCount})}"></div>
+
+<!-- Tuto tvoji specifickou sekci pro detail projektu nechávám beze změny -->
+<div id="project-page" class="project-page hidden">
+    <div class="project-page-inner">
+        <div class="project-header">
+            <input id="project-title-input" class="project-title-input">
+            <button class="project-close-btn" style="font-size: 20px;">Uložit</button>
+            <button class="project-close-btn" id="closeBtn">&times;</button>
+        </div>
+
+        <div class="project-content">
+
+            <!-- POZOR: Zde máš uvnitř detailu projektu ještě jeden starý formulář na úkoly.
+                 Pravděpodobně ho budeš chtít časem smazat nebo propojit s naší novou komponentou. -->
+            <div class="task-box" id="project-inner-taskBox" style="display: none;">
+                <input type="hidden" id="project-inner-task-id">
+                <input type="text" class="task-title" placeholder="Název úkolu">
+                <textarea class="task-desc" placeholder="Popis"></textarea>
+
+                <div class="task-bottom-input">
+                    <div class="task-option">
+                        <span class="fa-solid fa-chevron-down"></span>
+                        <select class="selectPicker">
+                            <option>Schránka</option>
+                        </select>
+                    </div>
+                    <div class="btns">
+                        <button class="cancel" onclick="addNewTaskCancle()">Zrušit</button>
+                        <button class="add" onclick="saveTask()">Přidat úkol</button>
+                    </div>
+                </div>
+            </div>
+
+            <label class="section-label">Popis</label>
+            <textarea class="project-description-input" placeholder="Popis"></textarea>
+            <img class="project-image" src= "../static/assets/pics/ProjectHomeImg.jpg">
+
+            <div class="info-row">
+                <div class="info-group">
+                    <label>Kategorie</label>
+                    <input class="shadow-input project-info-input" placeholder="Kategorie">
+                </div>
+                <div class="info-group">
+                    <label>Datum založení</label>
+                    <input class="shadow-input project-info-input" placeholder="" value="07.12.2025" readonly>
+                </div>
+                <div class="info-group">
+                    <label>Datum dokončení</label>
+                    <input class="shadow-input project-info-input" placeholder="DD.MM.YYYY" value="2025.12.12">
+                </div>
+                <div class="info-group">
+                    <label>Založil</label>
+                    <input class="shadow-input project-info-input" placeholder="" value="Jaroslav" readonly>
+                </div>
+            </div>
+
+            <h2 class="bottomBorder">Úkoly</h2>
+
+            <!-- Kategorie 1 -->
+            <input class="category-title shadow-input project-info-input" value="Kytky">
+            <div class="category-box">
+                <article class="task-card completed" onclick="openNewTaskModal()">
+                    <div class="task-main">
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox" checked>
+                            <span class="custom-checkbox"></span>
+                        </label>
+                        <div class="task-content">Zasadit nové kytky</div>
+                    </div>
+                </article>
+
+                <article class="task-card" onclick="openNewTaskModal()">
                     <div class="task-main">
                         <label class="checkbox-wrapper">
                             <input type="checkbox">
                             <span class="custom-checkbox"></span>
                         </label>
-                        <input class="task-sub_task" type="text" placeholder="Zde napište podúkol">
+                        <div class="task-content">Zálet kytky v celém bytě</br></div>
                     </div>
+                    <div class="task-meta">
+                        <span class="text-red"><i class="fa-solid fa-tag"></i> Streak: 5</span>
+                        <span class="task-card-time">Každý den v 8:00</span>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Kategorie 2 -->
+            <input class="category-title shadow-input project-info-input" value="Úklid">
+            <div class="category-box">
+                <article class="task-card" onclick="openNewTaskModal()">
                     <div class="task-main">
-                        <button class="task-add_new-sub_task">Přidat další</button>
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox">
+                            <span class="custom-checkbox"></span>
+                        </label>
+                        <div class="task-content">Uklidit nádobí</br></div>
                     </div>
-                </ul>
-                <div class="task-options">
-                        <div class="task-option">
-                            <input type="date" class="task-date-input">
-                        </div>
-
-
-                    <div class="task-option">
-                        <span class="fa-regular fa-flag"></span>
-                        <select class="selectPicker">
-                            <option value="" disabled selected hidden>Priorita</option>
-                            <option>Standardní</option>
-                            <option>Akutní</option>
-                            <option>Druhotné</option>
-                        </select>
+                    <div class="task-meta">
+                        <span class="text-red"><i class="fa-solid fa-tag"></i> Streak: 0</span>
                     </div>
-
-                    <div class="task-option">
-                        <span class="fa fa-refresh"></span>
-                        <div class="container">
-                            <button id="toggleBtn">Opakování</button>
-                            <input id="numberInput" type="number" style="display:none;">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="task-bottom-input">
-                    <div class="task-option">
-                    <span class="fa-solid fa-chevron-down"></span>
-                        <select class="selectPicker">
-                            <option>Schránka</option>
-                            <option>Práce</option>
-                            <option>Domácnost</option>
-                        </select>
-                        </div>
-                    <div class="btns">
-                        <button class="cancel" id="calceBtn" onclick="addNewTaskCancle()">Zrušit</button>
-                        <button class="add">Přidat úkol</button>
-                    </div>
-                </div>
-        </div>
-    </div>
-    <aside class="sidebar">
-        <div class="user-profile">
-            <button th:onclick="|location.href='@{/Account}'|">Jaroslav</button>
-            <div class="top-actions">
-                <i id="toggle-sidebar" class="fa-solid fa-table-columns"></i>
-            </div>
-        </div>
-
-        <ul class="nav-links">
-
-            <li class="nav-item">
-                <button class="nav-btn add-task-btn" onclick="addNewTaskFromSidebar()">
-                    <span class="left">
-                        <i class="fa-solid fa-circle-plus"></i>
-                        <span>Přidat úkol</span>
-                    </span>
-                </button>
-            </li>
-
-            <li class="nav-item">
-                <button th:onclick="|location.href='@{/Search}'|" class="nav-btn">
-                    <span class="left">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <span>Hledat</span>
-                    </span>
-                </button>
-            </li>
-
-            <li class="nav-item">
-                <button th:onclick="|location.href='@{/}'|" class="nav-btn">
-                    <span class="left">
-                        <i class="fa-solid fa-inbox"></i>
-                        <span>Schránka</span>
-                    </span>
-                    <span class="count">6</span>
-                </button>
-            </li>
-
-            <li class="nav-item active">
-                <button th:onclick="|location.href='@{/Project}'|" class="nav-btn">
-                    <span class="left">
-                        <i class="fa-solid fa-inbox"></i>
-                        <span>Projekty</span>
-                    </span>
-                    <span class="count">3</span>
-                </button>
-            </li>
-
-            <li class="nav-item">
-                <button th:onclick="|location.href='@{/Activity}'|" class="nav-btn">
-                    <span class="left">
-                        <i class="fa-regular fa-circle-check"></i>
-                         <span>Aktivity</span>
-                    </span>
-                </button>
-            </li>
-            <li class="nav-item">
-                <button th:onclick="|location.href='@{/Calendar}'|" class="nav-btn">
-                    <span class="left">
-                        <i class="fa-regular fa-calendar"></i>
-                       <span>Kalendář</span> 
-                    </span>
-                </button>
-            </li>
-        </ul>
-
-        <div class="section-title" id="filterToggle"><span>Filtrovat</span><i class="fa-solid fa-chevron-down"></i></div>
-        <div id="asideFilters">
-            <ul class="nav-links">
-                <li class="nav-item"><span style="color:#db4c3f;">#</span>Datum</li>
-                <li class="nav-item"><span style="color:#6b7bfb;">#</span>Ketegorie</li>
-            </ul>
-        </div>
-
-        <div class="section-title" id="projectToggle"><span>Moje projekty</span><i class="fa-solid fa-chevron-down"></i></div>
-        <div id="asideProject">
-            <ul class="nav-links">
-                <li class="nav-item projectItem">Práce</li>
-                <li class="nav-item projectItem">Škola</li>
-                <li class="nav-item projectItem">Domácnost</li>
-            </ul>
-        </div>
-    </aside>
-
-    <div id="project-page" class="project-page hidden">
-        <div class="project-page-inner">
-            <div class="project-header">
-                <input id="project-title-input" class="project-title-input">
-                <button class="project-close-btn" style="font-size: 20px;">Uložit</button>
-                <button class="project-close-btn" id="closeBtn">&times;</button>
-            </div>
-
-            <div class="project-content">
-                <div class="task-box" id="newTaskBox" style="display: none;"> <!-- display: none, aby nebyl hned vidět -->
-
-                    <!-- NOVÉ: Skryté ID -->
-                    <input type="hidden" id="task-id-input">
-
-                    <input type="text" class="task-title" placeholder="Název úkolu" id="task-add-title">
-
-                    <!-- NOVÉ: Přidáno ID -->
-                    <textarea class="task-desc" placeholder="Popis" id="task-desc-input"></textarea>
-
-                    <!-- ... (Tvoje podúkoly, priority a další věci, na které teď nesaháme) ... -->
-
-                    <div class="task-bottom-input">
-                        <div class="task-option">
-                            <span class="fa-solid fa-chevron-down"></span>
-                            <select class="selectPicker">
-                                <option>Schránka</option>
-                            </select>
-                        </div>
-                        <div class="btns">
-                            <button class="cancel" id="calceBtn" onclick="addNewTaskCancle()">Zrušit</button>
-                            <!-- NOVÉ: onclick událost pro uložení -->
-                            <button class="add" onclick="saveTask()">Přidat úkol</button>
-                        </div>
-                    </div>
-                </div>
-                <label class="section-label">Popis</label>
-                <textarea class="project-description-input" placeholder="Popis"></textarea>
-                <img class="project-image" src= "../static/assets/pics/ProjectHomeImg.jpg">
-                <div class="info-row">
-                    <div class="info-group">
-                        <label>Kategorie</label>
-                        <input class="shadow-input project-info-input" placeholder="Kategorie">
-                    </div>
-
-                    <div class="info-group">
-                        <label>Datum založení</label>
-                        <input class="shadow-input project-info-input" placeholder="" value="07.12.2025" readonly>
-                    </div>
-
-                    <div class="info-group">
-                        <label>Datum dokončení</label>
-                        <input class="shadow-input project-info-input" placeholder="DD.MM.YYYY" value="2025.12.12">
-                    </div>
-
-                    <div class="info-group">
-                        <label>Založil</label>
-                        <input class="shadow-input project-info-input" placeholder="" value="Jaroslav" readonly>
-                    </div>
-                </div>
-
-                <h2 class="bottomBorder">Úkoly</h2>
-
-                <!-- Kategorie 1 -->
-                <input class="category-title shadow-input project-info-input" value="Kytky">
-                <div class="category-box">
-                    <article class="task-card completed" onclick="addNewTaskFromSidebar(event)">
-                        <div class="task-main">
-                            <label class="checkbox-wrapper">
-                                <input type="checkbox" checked>
-                                <span class="custom-checkbox"></span>
-                            </label>
-                            <div class="task-content">Zasadit nové kytky</div>
-                        </div>
-                    </article>
-
-                    <article class="task-card" onclick="addNewTaskFromSidebar(event)">
-                        <div class="task-main">
-                            <label class="checkbox-wrapper">
-                                <input type="checkbox">
-                                <span class="custom-checkbox"></span>
-                            </label>
-                            <div class="task-content">Zálet kytky v celém bytě</br></div>
-                        </div>
-                        <div class="task-meta">
-                            <span class="text-red"><i class="fa-solid fa-tag"></i> Streak: 5</span>
-                            <span class="task-card-time">Každý den v 8:00</span>
-                        </div>
-                    </article>
-                </div>
-                <!-- Kategorie 2 -->
-                <input class="category-title shadow-input project-info-input" value="Úklid">
-                <div class="category-box">
-                    <article class="task-card" onclick="addNewTaskFromSidebar(event)">
-                        <div class="task-main">
-                            <label class="checkbox-wrapper">
-                                <input type="checkbox">
-                                <span class="custom-checkbox"></span>
-                            </label>
-                            <div class="task-content">Uklidit nádobí</br></div>
-                        </div>
-                        <div class="task-meta">
-                            <span class="text-red"><i class="fa-solid fa-tag"></i> Streak: 0</span>
-                        </div>
-                    </article>
-                </div>
+                </article>
             </div>
         </div>
     </div>
+</div>
 
-    <main class="main-content">
-        <header class="header">
-            <h1>Projekty</h1>
-        </header>
+<main class="main-content">
+    <header class="header">
+        <h1>Projekty</h1>
+    </header>
 
+    <div class="board-container">
+        <div class="app-grid">
 
-        <div class="board-container">
-            <div class="app-grid">
+            <div th:href="@{/NovyProjekt}" class="app-item" style="text-decoration: none; color: inherit;">
+                <span class="add-project">+</span>
+                <div class="app-label">Přidat projekt</div>
+            </div>
 
-                <div th:href="@{/NovyProjekt}" class="app-item" style="text-decoration: none; color: inherit;">
-                    <span class="add-project">+</span>
-                    <div class="app-label">Přidat projekt</div>
-                </div>
+            <a th:each="projekt : ${projects}"
+               th:href="@{/DetailProjektu(id=${projekt.id})}"
+               class="app-item"
+               style="text-decoration: none; color: inherit;">
 
-                <a th:each="projekt : ${projects}"
-                   th:href="@{/DetailProjektu(id=${projekt.id})}"
-                   class="app-item"
-                   style="text-decoration: none; color: inherit;">
+                <span class="star-icon fa-solid fa-star"></span>
 
-                    <span class="star-icon fa-solid fa-star"></span>
-
-                    <div class="app-icon"
-                         th:style="${projekt.obrazekBase64 != null} ?
+                <div class="app-icon"
+                     th:style="${projekt.obrazekBase64 != null} ?
                    |background-image: url('data:image/jpeg;base64,${projekt.obrazekBase64}');| :
                    |background-image: url('/assets/pics/ProjectWorkImg.jpg');|">
-                    </div>
+                </div>
 
-                    <div class="app-label" th:text="${projekt.nazev}">Název z DB</div>
-                </a>
+                <div class="app-label" th:text="${projekt.nazev}">Název z DB</div>
+            </a>
 
-            </div>
         </div>
-        <footer class="app-footer">Jaroslav Špaček 1. semestr - Webové technologie</footer>
-    </main>
-    <script src="/js/index.js"></script>
+    </div>
+
+    <!-- VLOŽENÍ KOMPONENTY: Patička -->
+    <footer th:replace="~{components :: footer}"></footer>
+
+</main>
+<script src="/js/index.js"></script>
+<script src="/js/inbox.js"></script>
 </body>
 </html>

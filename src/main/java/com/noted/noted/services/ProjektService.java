@@ -2,11 +2,9 @@ package com.noted.noted.services;
 
 import com.noted.noted.models.Projekt;
 import com.noted.noted.repositories.ProjektRepository;
-import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ProjektService {
@@ -30,5 +28,9 @@ public class ProjektService {
 
     public List<Projekt> najdiProjektyPodleUzivatele(Long idUzivatele) {
         return m_repository.najdiProjektyPodleUzivatele(idUzivatele);
+    }
+
+    public Long getCountUsersProjectsAccept(String projectName, Long userId){
+        return m_repository.getCountUsersProjectsAccept(projectName, userId);
     }
 }

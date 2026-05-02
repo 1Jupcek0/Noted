@@ -10,7 +10,6 @@ import org.springframework.ui.Model;
 
 import java.security.Principal;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Controller
 public class WebController {
@@ -42,6 +41,7 @@ public class WebController {
         if (principal == null) {
             return "redirect:/login"; // Přesměruje nepřihlášeného uživatele na login
         }
+        addCountToSidebar(model, principal);
 
         Uzivatel prihlaseny = m_UzivatelService.getUserByUsername(principal.getName());
 
@@ -79,6 +79,8 @@ public class WebController {
     public String getProjectPage(Model model, Principal principal) {
         Uzivatel prihlaseny = m_UzivatelService.getUserByUsername(principal.getName());
 
+        addCountToSidebar(model, principal);
+
         List<Projekt> allProjects = m_ProjektService.getProjectsForUserWOInbox(prihlaseny.getId());
 
         model.addAttribute("projects", allProjects);
@@ -88,21 +90,40 @@ public class WebController {
 
     @GetMapping("/Account")
     public String getAccountPage() {
+
         return "Account";
     }
 
     @GetMapping("/Calendar")
-    public String getCalendarPage() {
+    public String getCalendarPage(Model model, Principal principal) {
+        addCountToSidebar(model, principal);
+
         return "Calendar";
     }
 
     @GetMapping("/Search")
-    public String getSearchPage() {
+    public String getSearchPage(Model model, Principal principal) {
+        addCountToSidebar(model, principal);
+
         return "Search";
     }
 
     @GetMapping("/Activity")
-    public String getActivityPage() {
+    public String getActivityPage(Model model, Principal principal) {
+        addCountToSidebar(model, principal);
+
         return "Activity";
+    }
+
+    private void addCountToSidebar(Model model, Principal principal) {
+        Uzivatel logedUser = m_UzivatelService.getUserByUsername(principal.getName());
+
+        Long userId = logedUser.getId();
+
+        long inboxCount = m_UkolProjektuService.getCountOfUsersTasksAccept("Schránka", userId);
+        long projectsCount = m_ProjektService.getCountUsersProjectsAccept("Schránka", userId);
+
+        model.addAttribute("inboxCount", inboxCount);
+        model.addAttribute("projectsCount", projectsCount);
     }
 }

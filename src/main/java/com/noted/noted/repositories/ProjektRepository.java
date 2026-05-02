@@ -17,4 +17,9 @@ public interface ProjektRepository extends JpaRepository<Projekt, Long> {
 
     @Query("SELECT p FROM Projekt p WHERE p.idUzivatele = :id")
     List<Projekt> najdiProjektyPodleUzivatele(@Param("id") Long id);
+
+    @Query(value = "SELECT COUNT(id_projektu) FROM PROJEKTY " +
+            "WHERE nazev != :vyloucenyNazev " +
+            "AND UZIVATEL_id_uzivatele = :idUzivatele", nativeQuery = true)
+    long getCountUsersProjectsAccept(@Param("vyloucenyNazev") String vyloucenyNazev, @Param("idUzivatele") Long idUzivatele);
 }
