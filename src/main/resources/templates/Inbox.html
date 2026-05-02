@@ -19,65 +19,54 @@
 </head>
 
 <body>
-    <div id="project-overlay" class="overlay hidden">
-            <div class="task-box" id="newTaskBox">
-            <input type="text" class="task-title" placeholder="Název úkolu" id="task-add-title">
-            <textarea class="task-desc" placeholder="Popis"></textarea>
+<div id="project-overlay" class="overlay" style="display: none;">
+    <div class="task-box" id="newTaskBox">
 
-            <h4 style="margin-top: 10px;">Seznam podúkolů:</h4>
-                <ul class="task-list" id="task-list">
-                    <div class="task-main">
-                        <label class="checkbox-wrapper">
-                            <input type="checkbox">
-                            <span class="custom-checkbox"></span>
-                        </label>
-                        <input class="task-sub_task" type="text" placeholder="Zde napište podúkol">
-                    </div>
-                    <div class="task-main">
-                        <button class="task-add_new-sub_task">Přidat další</button>
-                    </div>
-                </ul>
-                <div class="task-options">
-                        <div class="task-option">
-                            <input type="date" class="task-date-input">
-                        </div>
-                        
+        <input type="hidden" id="task-id-input">
+        <input type="text" class="task-title" placeholder="Název úkolu" id="task-add-title">
+        <textarea class="task-desc" placeholder="Popis" id="task-desc-input"></textarea>
 
-                    <div class="task-option">
-                        <span class="fa-regular fa-flag"></span>
-                        <select class="selectPicker">
-                            <option value="" disabled selected hidden>Priorita</option>
-                            <option>Standardní</option>
-                            <option>Akutní</option>
-                            <option>Druhotné</option>
-                        </select>
-                    </div>
+        <!-- TOTO TI TAM CHYBĚLO: Select pro prioritu s ID 'task-priority-input' -->
+        <div class="task-options" style="margin-top: 15px;">
+            <div class="task-option">
+                <span class="fa-regular fa-flag"></span>
+                <select class="selectPicker" id="task-priority-input">
+                    <option value="" disabled selected hidden>Priorita</option>
+                    <!-- Options injected by Thymeleaf -->
+                    <option th:each="prio : ${priorityList}"
+                            th:value="${prio.id}"
+                            th:text="${prio.nazev}"></option>
+                </select>
+            </div>
+            <div class="task-option">
+                <span class="fa-solid fa-list-check"></span>
+                <select class="selectPicker" id="task-type-input">
+                    <!-- Value přesně odpovídá databázi (bez mezer, velká písmena) -->
+                    <option value="JEDNORAZOVY_UKOL" selected>Jednorázový úkol</option>
+                    <option value="OPAKUJICI_UKOL">Opakující se úkol</option>
+                    <option value="UKOL_PROJEKTU">Úkol projektu</option>
+                </select>
+            </div>
+        </div>
 
-                    <div class="task-option">
-                        <span class="fa fa-refresh"></span>
-                        <div class="container">
-                            <button id="toggleBtn">Opakování</button>
-                            <input id="numberInput" type="number" style="display:none;">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="task-bottom-input">
-                    <div class="task-option">    
-                    <span class="fa-solid fa-chevron-down"></span>
-                        <select class="selectPicker">
-                            <option>Schránka</option>
-                            <option>Práce</option>
-                            <option>Domácnost</option>
-                        </select>
-                        </div>
-                    <div class="btns">
-                        <button class="cancel" id="calceBtn" onclick="addNewTaskCancle()">Zrušit</button>
-                        <button class="add">Přidat úkol</button>
-                    </div>
-                </div>
+        <div class="task-bottom-input">
+            <div class="task-option">
+                <span class="fa-solid fa-chevron-down"></span>
+                <select class="selectPicker" id="task-project-input">
+                    <option value="" disabled selected hidden>Projekt</option>
+                    <!-- Options injected by Thymeleaf -->
+                    <option th:each="proj : ${projectList}"
+                            th:value="${proj.id}"
+                            th:text="${proj.nazev}"></option>
+                </select>
+            </div>
+            <div class="btns">
+                <button class="cancel" id="calceBtn" onclick="closeTaskModal()">Zrušit</button>
+                <button class="add" onclick="saveTask()">Přidat úkol</button>
+            </div>
         </div>
     </div>
+</div>
     <aside class="sidebar">
         <div class="user-profile" sec:authorize="isAuthenticated()">
             <button th:onclick="|location.href='@{/Account}'|" th:text="${user?.uzivatelskeJmeno}"></button>
@@ -89,7 +78,7 @@
         <ul class="nav-links">
 
             <li class="nav-item">
-                <button class="nav-btn add-task-btn" onclick="addNewTaskFromSidebar()">
+                <button class="nav-btn add-task-btn" onclick="openNewTaskModal()">
                     <span class="left">
                         <i class="fa-solid fa-circle-plus"></i>
                         <span>Přidat úkol</span>
@@ -183,7 +172,7 @@
                     <article class="task-card" th:each="ukol : ${entry.value}"
                              th:data-id="${ukol.id}"
                              th:classappend="${ukol.splneno == 'A'} ? 'completed' : ''"
-                             onclick="addNewTaskFromSidebar(event)">
+                             th:onclick="'editTask(' + ${ukol.id} + ')'">
 
                         <div class="task-main">
                             <label class="checkbox-wrapper">
@@ -197,10 +186,15 @@
                 </div> <!-- End of drop zone -->
 
                 <!-- The ADD button is identical for every column -->
-                <div class="add-task-inline" onclick="addNewTaskFromSidebar();">
+                <div class="add-task-inline" onclick="openNewTaskModal();">
                     <i class="fa-solid fa-plus"></i>Přidat úkol
                 </div>
 
+            </div>
+            <div class="add-column-wrapper" style="min-width: 250px; margin-left: 10px; display: flex; align-items: start;">
+                <button onclick="createNewColumn()" style="width: 100%; padding: 10px; background: transparent; border: 2px dashed #ccc; border-radius: 8px; cursor: pointer; color: #666; font-weight: bold;">
+                    <i class="fa-solid fa-plus"></i> Přidat sloupec
+                </button>
             </div>
         </div>
         <footer class="app-footer">Jaroslav Špaček 1. semestr - Webové technologie</footer>

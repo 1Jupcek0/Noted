@@ -14,4 +14,7 @@ public interface ProjektRepository extends JpaRepository<Projekt, Long> {
 
     @Query("SELECT p FROM Projekt p WHERE p.idUzivatele = :id AND p.nazev <> 'Schránka'")
     List<Projekt> getProjectsForUserWOInbox(@Param("id") Long idUzivatele);
+
+    @Query("SELECT p FROM Projekt p WHERE p.idUzivatele = :id")
+    List<Projekt> najdiProjektyPodleUzivatele(@Param("id") Long id);
 }

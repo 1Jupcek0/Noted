@@ -58,4 +58,75 @@ public class TaskApiController {
             this.taskIds = taskIds;
         }
     }
+
+    // 1. ENDPOINT PRO ZÍSKÁNÍ DAT ÚKOLU (Pro editaci)
+    @GetMapping("/{id}")
+    public ResponseEntity<UkolProjektu> getTaskDetails(@PathVariable Long id) {
+        UkolProjektu task = taskService.getUkolById(id);
+        if (task != null) {
+            return ResponseEntity.ok(task);
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @PostMapping("/save")
+    public ResponseEntity<?> saveOrUpdateTask(@RequestBody TaskSaveRequest request) {
+        UkolProjektu task;
+
+        if (request.getId() != null) {
+            task = taskService.getUkolById(request.getId());
+            if (task == null) return ResponseEntity.notFound().build();
+        } else {
+            task = new UkolProjektu();
+            task.setSplneno("N"); // SPLNENO nesmí být null podle obrázku ř. 4
+            task.setSwimline("Nezatříděné");
+        }
+
+        task.setNazev(request.getTitle());
+        task.setPopis(request.getDescription());
+
+        // NOVÉ: Nastavení TYP_UKOLU z formuláře
+        // (Pokud by z nějakého důvodu přišel null, dáme výchozí hodnotu povolenou databází)
+        String typ = request.getTaskType() != null ? request.getTaskType() : "JEDNORAZOVY_UKOL";
+        task.setTypUkolu(typ);
+
+        // NOVÉ: Ošetření omezení UKOLY_PROJEKTU_EXDEP z obrázku!
+        // Pokud je úkol jednorázový nebo projektový, počet opakování MUSÍ být zahozen (NULL).
+        if ("JEDNORAZOVY_UKOL".equals(typ) || "UKOL_PROJEKTU".equals(typ)) {
+            task.setPocetOpakovani(null);
+        }
+
+        task.setIdPriority(request.getPriorityId() != null ? request.getPriorityId() : 1L);
+        task.setIdProjektu(request.getProjectId());
+
+        taskService.saveUkol(task);
+
+        return ResponseEntity.ok().build();
+    }
+
+    public static class TaskSaveRequest {
+        private Long id;
+        private String title;
+        private String description;
+        private Long priorityId; // NEW
+        private Long projectId;  // NEW
+
+        private String taskType;
+
+        public Long getId() { return id; }
+        public void setId(Long id) { this.id = id; }
+        public String getTitle() { return title; }
+        public void setTitle(String title) { this.title = title; }
+        public String getDescription() { return description; }
+        public void setDescription(String description) { this.description = description; }
+
+        public String getTaskType() { return taskType; }
+        public void setTaskType(String taskType) { this.taskType = taskType; }
+
+        // NEW Getters and Setters
+        public Long getPriorityId() { return priorityId; }
+        public void setPriorityId(Long priorityId) { this.priorityId = priorityId; }
+        public Long getProjectId() { return projectId; }
+        public void setProjectId(Long projectId) { this.projectId = projectId; }
+    }
 }

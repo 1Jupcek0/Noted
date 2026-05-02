@@ -1,6 +1,7 @@
 package com.noted.noted.controllers;
 
 import com.noted.noted.models.*;
+import com.noted.noted.repositories.PriorityRepository;
 import com.noted.noted.services.*;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,11 +18,14 @@ public class WebController {
     private final UzivatelService m_UzivatelService;
     private final ProjektService m_ProjektService;
     private final UkolProjektuService m_UkolProjektuService;
+    private final PriorityRepository m_PriorityRepository;
 
-    public WebController(UzivatelService uzivatelService, ProjektService projektService, UkolProjektuService ukolProjektuService) {
+    public WebController(UzivatelService uzivatelService, ProjektService projektService, UkolProjektuService ukolProjektuService,
+                         PriorityRepository priorityRepository) {
         this.m_UzivatelService = uzivatelService;
         this.m_ProjektService = projektService;
         this.m_UkolProjektuService = ukolProjektuService;
+        this.m_PriorityRepository = priorityRepository;
     }
 
     @ModelAttribute("user")
@@ -35,6 +39,10 @@ public class WebController {
 
     @GetMapping("/")
     public String getInboxPage(Model model, Principal principal) {
+        if (principal == null) {
+            return "redirect:/login"; // Přesměruje nepřihlášeného uživatele na login
+        }
+
         Uzivatel prihlaseny = m_UzivatelService.getUserByUsername(principal.getName());
 
         List<UkolProjektu> allTasks = m_UkolProjektuService.getUkolyVeSchrance(prihlaseny.getId());
@@ -53,9 +61,16 @@ public class WebController {
             // If the column doesn't exist yet (e.g., "Práce"), create it. Then add the task.
             kanbanColumns.computeIfAbsent(swimlaneName, k -> new ArrayList<>()).add(task);
         }
+        // 1. Fetch lookup dictionaries from DB
+        List<Priority> allPriorities = m_PriorityRepository.findAll();
+        List<Projekt> userProjects = m_ProjektService.najdiProjektyPodleUzivatele(prihlaseny.getId());
 
+        // 2. Send them to Thymeleaf
+        model.addAttribute("priorityList", allPriorities);
+        model.addAttribute("projectList", userProjects);
         // 3. Send to Thymeleaf
         model.addAttribute("sloupceSUkoly", kanbanColumns);
+        model.addAttribute("user", prihlaseny);
 
         return "Inbox";
     }

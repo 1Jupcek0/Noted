@@ -14,9 +14,9 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/Login", "/Register", "/css/**", "/js/**").permitAll()
+        http.authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/css/**", "/js/**", "/login", "/register").permitAll() // Veřejné cesty
+                        .requestMatchers("/Inbox", "/api/tasks/**").authenticated() // TYTO CESTY VYŽADUJÍ PŘIHLÁŠENÍ
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form

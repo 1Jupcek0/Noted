@@ -37,7 +37,7 @@
                         <div class="task-option">
                             <input type="date" class="task-date-input">
                         </div>
-                        
+
 
                     <div class="task-option">
                         <span class="fa-regular fa-flag"></span>
@@ -59,7 +59,7 @@
                 </div>
 
                 <div class="task-bottom-input">
-                    <div class="task-option">    
+                    <div class="task-option">
                     <span class="fa-solid fa-chevron-down"></span>
                         <select class="selectPicker">
                             <option>Schránka</option>
@@ -167,41 +167,31 @@
             </div>
 
             <div class="project-content">
-                <div class="task-box" id="newTaskBox">
+                <div class="task-box" id="newTaskBox" style="display: none;"> <!-- display: none, aby nebyl hned vidět -->
+
+                    <!-- NOVÉ: Skryté ID -->
+                    <input type="hidden" id="task-id-input">
+
                     <input type="text" class="task-title" placeholder="Název úkolu" id="task-add-title">
-                    <textarea class="task-desc" placeholder="Popis"></textarea>
 
-                    <h4>Seznam podúkolů:</h2>
-                        <ul class="task-list" id="task-list">
-                            <label class="checkbox-wrapper">
-                                <input type="checkbox">
-                                <span class="custom-checkbox"></span>
-                            </label>
-                            <div><input class="task-sub_task" type="text" placeholder="Zde napište podúkol">
-                            </div>
-                        </ul>
-                        <div class="task-options">
-                            <div class="task-option selected">
-                                <span class="icon">📅</span> Dnes
-                                <span class="close">X</span>
-                            </div>
+                    <!-- NOVÉ: Přidáno ID -->
+                    <textarea class="task-desc" placeholder="Popis" id="task-desc-input"></textarea>
 
-                            <div class="task-option">
-                                <span class="icon">⚑</span> Priorita
-                            </div>
+                    <!-- ... (Tvoje podúkoly, priority a další věci, na které teď nesaháme) ... -->
 
-                            <div class="task-option">
-                                <span class="icon">⏰</span> Připomenutí
-                            </div>
+                    <div class="task-bottom-input">
+                        <div class="task-option">
+                            <span class="fa-solid fa-chevron-down"></span>
+                            <select class="selectPicker">
+                                <option>Schránka</option>
+                            </select>
                         </div>
-                        <div class="bottom">
-                            <div class="left-select">Schránka ▼</div>
-
-                            <div class="btns">
-                                <button class="cancel" onclick="addNewTaskCancle()">Zrušit</button>
-                                <button class="add">Přidat úkol</button>
-                            </div>
+                        <div class="btns">
+                            <button class="cancel" id="calceBtn" onclick="addNewTaskCancle()">Zrušit</button>
+                            <!-- NOVÉ: onclick událost pro uložení -->
+                            <button class="add" onclick="saveTask()">Přidat úkol</button>
                         </div>
+                    </div>
                 </div>
                 <label class="section-label">Popis</label>
                 <textarea class="project-description-input" placeholder="Popis"></textarea>

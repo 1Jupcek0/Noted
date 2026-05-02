@@ -27,4 +27,8 @@ public class ProjektService {
     public List<Projekt> getProjectsForUserWOInbox(Long userId){
         return m_repository.getProjectsForUserWOInbox(userId);
     }
+
+    public List<Projekt> najdiProjektyPodleUzivatele(Long idUzivatele) {
+        return m_repository.najdiProjektyPodleUzivatele(idUzivatele);
+    }
 }
