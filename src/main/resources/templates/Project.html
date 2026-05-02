@@ -28,7 +28,7 @@
     <div class="project-page-inner">
         <div class="project-header">
             <input id="project-title-input" class="project-title-input">
-            <button class="project-close-btn" style="font-size: 20px;">Uložit</button>
+            <button id="saveProjectBtn" class="project-close-btn" style="font-size: 20px;">Uložit</button>
             <button class="project-close-btn" id="closeBtn">&times;</button>
         </div>
 
@@ -56,25 +56,37 @@
             </div>
 
             <label class="section-label">Popis</label>
-            <textarea class="project-description-input" placeholder="Popis"></textarea>
-            <img class="project-image" src= "../static/assets/pics/ProjectHomeImg.jpg">
+            <textarea id="detail-desc" class="project-description-input" placeholder="Popis"></textarea>
+            <img id="detail-image" class="project-image" src="../static/assets/pics/ProjectHomeImg.jpg">
 
             <div class="info-row">
                 <div class="info-group">
                     <label>Kategorie</label>
-                    <input class="shadow-input project-info-input" placeholder="Kategorie">
+                    <select id="detail-category" class="shadow-input project-info-input">
+                        <option value="">Vyberte kategorii...</option>
+                        <!-- Zbytek se načte automaticky z DB -->
+                    </select>
                 </div>
+
+                <div class="info-group">
+                    <label>Priorita</label>
+                    <select id="detail-priority" class="shadow-input project-info-input">
+                        <option value="">Vyberte prioritu...</option>
+                        <!-- Zbytek se načte automaticky z DB -->
+                    </select>
+                </div>
+
                 <div class="info-group">
                     <label>Datum založení</label>
-                    <input class="shadow-input project-info-input" placeholder="" value="07.12.2025" readonly>
+                    <input id="detail-created" class="shadow-input project-info-input" readonly>
                 </div>
                 <div class="info-group">
                     <label>Datum dokončení</label>
-                    <input class="shadow-input project-info-input" placeholder="DD.MM.YYYY" value="2025.12.12">
+                    <input id="detail-deadline" class="shadow-input project-info-input" placeholder="DD.MM.YYYY">
                 </div>
                 <div class="info-group">
                     <label>Založil</label>
-                    <input class="shadow-input project-info-input" placeholder="" value="Jaroslav" readonly>
+                    <input id="detail-owner" class="shadow-input project-info-input" readonly>
                 </div>
             </div>
 
@@ -136,26 +148,26 @@
     <div class="board-container">
         <div class="app-grid">
 
-            <div th:href="@{/NovyProjekt}" class="app-item" style="text-decoration: none; color: inherit;">
+            <div onclick="openNewProjectModal()" class="app-item" style="cursor: pointer;">
                 <span class="add-project">+</span>
                 <div class="app-label">Přidat projekt</div>
             </div>
 
-            <a th:each="projekt : ${projects}"
-               th:href="@{/DetailProjektu(id=${projekt.id})}"
-               class="app-item"
-               style="text-decoration: none; color: inherit;">
+            <div th:each="projekt : ${projects}"
+                 th:onclick="'openProjectDetail(' + ${projekt.id} + ')'"
+                 class="app-item"
+                 style="cursor: pointer;">
 
                 <span class="star-icon fa-solid fa-star"></span>
 
                 <div class="app-icon"
                      th:style="${projekt.obrazekBase64 != null} ?
-                   |background-image: url('data:image/jpeg;base64,${projekt.obrazekBase64}');| :
-                   |background-image: url('/assets/pics/ProjectWorkImg.jpg');|">
+               |background-image: url('data:image/jpeg;base64,${projekt.obrazekBase64}');| :
+               |background-image: url('/assets/pics/ProjectWorkImg.jpg');|">
                 </div>
 
                 <div class="app-label" th:text="${projekt.nazev}">Název z DB</div>
-            </a>
+            </div>
 
         </div>
     </div>
@@ -165,6 +177,7 @@
 
 </main>
 <script src="/js/index.js"></script>
-<script src="/js/inbox.js"></script>
+<script src="/js/Inbox.js"></script>
+<script src="/js/Project.js"></script>
 </body>
 </html>

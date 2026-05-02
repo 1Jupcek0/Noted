@@ -24,6 +24,24 @@
     font-weight: 600;
 }
 
+/* Tmavý vzhled pro samotný box dropdownu */
+select.project-info-input {
+    background-color: #2b2b2b; /* Tmavě šedé pozadí - kód barvy si můžeš upravit */
+    color: #ffffff;            /* Bílý text */
+    border: 1px solid #444;    /* Jemný tmavý okraj */
+}
+
+/* Tmavý vzhled pro rozbalenou nabídku (jednotlivé položky uvnitř) */
+select.project-info-input option {
+    background-color: #2b2b2b;
+    color: #ffffff;
+}
+
+/* Volitelné: Změna barvy po najetí myší na select */
+select.project-info-input:hover {
+    border-color: #666;
+}
+
 .project-info-input {
     font-weight: 600;
     justify-content: center;
