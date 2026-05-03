@@ -1,6 +1,7 @@
 package com.noted.noted.controllers;
 
 import com.noted.noted.models.Projekt;
+import com.noted.noted.models.UkolProjektu;
 import com.noted.noted.models.Uzivatel;
 import com.noted.noted.repositories.*;
 import com.noted.noted.services.UzivatelService;
@@ -10,10 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @RestController
 @RequestMapping("/api/projects")
@@ -27,6 +25,9 @@ public class ProjectApiController {
 
     @Autowired
     private KategorieRepository kategorieRepository;
+
+    @Autowired
+    private UkolProjektuRepository ukolRepository;
 
     @Autowired
     private StavRepository stavRepository;
@@ -153,5 +154,35 @@ public class ProjectApiController {
             e.printStackTrace();
             return ResponseEntity.badRequest().body("Chyba při aktualizaci: " + e.getMessage());
         }
+    }
+
+    @GetMapping("/{id}/tasks")
+    public ResponseEntity<Map<String, List<UkolProjektu>>> getProjectTasks(@PathVariable Long id) {
+
+        // 1. Vytáhneme všechny úkoly, které patří k tomuto projektu.
+        // POZOR: Tuto metodu (např. findByIdProjektu) si možná budeš muset přidat do UkolRepository!
+        List<UkolProjektu> projectTasks = ukolRepository.findByIdProjektu(id);
+
+        // 2. Připravíme prázdnou Mapu (Klíč = Název sloupce, Hodnota = Seznam úkolů)
+        Map<String, List<UkolProjektu>> groupedTasks = new HashMap<>();
+
+        // 3. Rozdělíme úkoly do sloupců
+        for (UkolProjektu ukol : projectTasks) {
+
+            // Zkontroluj si, jak se ve tvé entitě Ukol jmenuje metoda pro sloupec (např. getSwimlane() nebo getSloupec())
+            String sloupec = ukol.getSwimline();
+
+            if (sloupec == null || sloupec.trim().isEmpty()) {
+                sloupec = "K vyřízení"; // Výchozí sloupec, pokud úkol žádný nemá
+            }
+
+            if (!groupedTasks.containsKey(sloupec)) {
+                groupedTasks.put(sloupec, new ArrayList<>());
+            }
+            groupedTasks.get(sloupec).add(ukol);
+        }
+
+        // 4. Vrátíme JSON ve formátu: { "To Do": [ukol1], "Hotovo": [ukol2, ukol3] }
+        return ResponseEntity.ok(groupedTasks);
     }
 }

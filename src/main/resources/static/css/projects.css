@@ -129,10 +129,6 @@
     margin: auto;
 }
 
-
-
-
-
 @media (max-width: 1500px) {
     .app-grid{
         grid-template-columns: 1fr 1fr 1fr;
@@ -175,16 +171,14 @@
     cursor: pointer;
     border: 2px dashed transparent;
     transition: all 0.3s ease;
-    border-radius: 8px; /* Uprav podle designu tvého webu */
+    border-radius: 8px;
 }
 
-/* Zelený rámeček, když zrovna "držíš a táhneš" fotku nad zónou */
 .image-upload-container.drag-over {
     border-color: #4CAF50;
     opacity: 0.8;
 }
 
-/* Tmavý filter a text s ikonkou */
 .image-overlay {
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
@@ -194,13 +188,12 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    opacity: 0; /* Ve výchozím stavu neviditelné */
+    opacity: 0;
     transition: opacity 0.3s ease;
     font-size: 14px;
     text-align: center;
 }
 
-/* Ukaž filter, když najedu myší */
 .image-upload-container:hover .image-overlay {
     opacity: 1;
 }
@@ -208,4 +201,85 @@
 .image-overlay i {
     font-size: 28px;
     margin-bottom: 8px;
+}
+
+/* Modal s úkolem (ten s fadem z Inboxu) musí vyskočit NAD modalem projektu */
+#project-overlay {
+    z-index: 9999 !important;
+}
+
+#newTaskBox {
+    z-index: 10000 !important;
+}
+
+/* =========================================
+   VERTIKÁLNÍ SWIMLINES (POD SEBOU)
+   ========================================= */
+
+#project-board-container {
+    display: flex !important;
+    flex-direction: column !important; /* Bloky jdou pod sebe */
+    gap: 30px !important;
+    width: 100% !important;
+    padding-bottom: 40px !important;
+}
+
+#project-board-container .column {
+    width: 100% !important;
+    background: rgba(25, 27, 33, 0.6) !important;
+    border: 1px solid #333;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    min-height: 120px;
+}
+
+.column-header {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    width: 100%;
+    outline: none;
+    padding: 5px;
+    border-bottom: 1px solid #444;
+}
+
+.column-header:hover, .column-header:focus {
+    border-bottom: 1px solid #6366f1; /* Tvoje modro-fialová accent barva */
+}
+
+/* Úkoly uvnitř bloku se skládají do mřížky vedle sebe */
+.task-list-container {
+    display: flex !important;
+    flex-direction: row !important; /* Úkoly půjdou zleva doprava */
+    flex-wrap: wrap !important;     /* Jakmile narazí na okraj, skočí na další řádek */
+    gap: 15px !important;           /* Mezera mezi úkoly */
+    align-items: flex-start;
+}
+
+/* Samotná kartička úkolu uvnitř projektového boardu */
+#project-board-container .task-card {
+    width: 280px !important;       /* Nastav si šířku kartičky, jak ti vyhovuje */
+    flex: 0 0 280px !important;    /* Zabrání tomu, aby se kartička natáhla na 100 % */
+    margin-bottom: 0 !important;   /* Zrušíme staré odsazení, máme tu teď "gap" */
+    height: max-content;
+}
+
+.add-task-inline {
+    margin-top: 20px;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #bbb;
+    display: inline-block;
+    width: max-content;
+}
+
+.add-task-inline:hover {
+    color: white;
+    background: rgba(255, 255, 255, 0.05);
 }

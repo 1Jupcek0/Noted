@@ -199,7 +199,21 @@ function saveTask() {
     })
     .then(response => {
         if (response.ok) {
-            window.location.reload();
+            closeTaskModal();
+            // 2. Podíváme se, jestli je zrovna otevřený velký modal projektu
+            const projectPage = document.getElementById('project-page');
+            const isProjectOpen = projectPage && !projectPage.classList.contains('hidden');
+
+            if (isProjectOpen) {
+                // JSME V PROJEKTU: Neobnovujeme stránku! Jen potichu překreslíme sloupce.
+                const currentProjectId = projectPage.dataset.currentProjectId;
+                if (currentProjectId) {
+                    loadProjectBoard(currentProjectId);
+                }
+            } else {
+                // JSME V INBOXU: Zde tvrdý refresh zatím necháme (nebo si ho časem taky můžeš předělat na potichý)
+                window.location.reload();
+            }
         } else {
             alert("Nastala chyba při ukládání úkolu. Zkontrolujte vyplněná data.");
             console.error("Server vrátil chybu při ukládání.");

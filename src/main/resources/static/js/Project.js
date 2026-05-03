@@ -16,19 +16,15 @@ function formatDate(dateString) {
     return `${day}.${month}.${year}`;
 }
 
-// Nová funkce speciálně pro rozbalovací seznamy (selecty)
 function safelySetSelectValue(elementId, idValue, textValue) {
     const select = document.getElementById(elementId);
     if (!select) return;
 
-    // 1. Pokus: Nastavit podle ID (např. 2)
     if (idValue) {
         select.value = idValue;
-        // Pokud se výběr chytil (není prázdný), končíme
         if (select.value == idValue) return;
     }
 
-    // 2. Pokus (Fallback): Pokud Java posílá text (např. "Úklid"), najdeme ho a vybereme
     if (textValue) {
         for (let i = 0; i < select.options.length; i++) {
             if (select.options[i].text === textValue) {
@@ -38,7 +34,6 @@ function safelySetSelectValue(elementId, idValue, textValue) {
         }
     }
 
-    // Pokud se nepovedlo ani jedno, necháme tam "Vyberte..."
     select.value = "";
 }
 
@@ -57,7 +52,7 @@ function safelySetImage(elementId, base64Data) {
         if (base64Data) {
             imgEl.src = 'data:image/jpeg;base64,' + base64Data;
         } else {
-            imgEl.src = '/assets/pics/ProjectWorkImg.jpg'; // Výchozí obrázek
+            imgEl.src = '/assets/pics/ProjectWorkImg.jpg';
         }
     }
 }
@@ -94,9 +89,7 @@ function openProjectDetail(projectId) {
 
     projectPage.dataset.currentProjectId = projectId;
 
-    // NEJDŘÍV NAČTEME ČÍSELNÍKY...
     loadDropdowns().then(() => {
-        // ...A AŽ PAK STÁHNEME DATA PROJEKTU
         fetch(`/api/projects/${projectId}`)
             .then(response => {
                 if (!response.ok) throw new Error(`Server vrátil chybu ${response.status}`);
@@ -112,6 +105,8 @@ function openProjectDetail(projectId) {
 
                 safelySetSelectValue('detail-category', data.categoryId, data.category);
                 safelySetSelectValue('detail-state', data.stateId, data.state);
+
+                loadProjectBoard(projectId);
             })
             .catch(error => {
                 console.error("Chyba při stahování detailu projektu:", error);
@@ -125,7 +120,6 @@ function openNewProjectModal() {
         clearProjectFields();
         safelySetInputValue('detail-created', formatDate(new Date().toISOString()));
 
-        // Zde prostě jen načteme číselníky, aby byly roletky připravené na výběr
         loadDropdowns().then(() => {
             projectPage.classList.remove('hidden');
         });
@@ -142,20 +136,17 @@ function closeProjectDetail() {
 
 // --- 3. EVENT LISTENERY (KLIKÁNÍ A KLÁVESNICE) ---
 
-// Zavření přes křížek
 const closeBtn = document.getElementById('closeBtn');
 if (closeBtn) {
     closeBtn.addEventListener('click', closeProjectDetail);
 }
 
-// Zavření přes klávesu Escape
 document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
         closeProjectDetail();
     }
 });
 
-// Ukládání projektu (Nový i Editace)
 const saveProjectBtn = document.getElementById('saveProjectBtn');
 if (saveProjectBtn) {
     saveProjectBtn.addEventListener('click', () => {
@@ -179,24 +170,20 @@ if (saveProjectBtn) {
         const method = projectId ? 'PUT' : 'POST';
         const url = projectId ? `/api/projects/${projectId}` : `/api/projects`;
 
-        // 1. Vytáhneme CSRF token z HTML hlavičky
         const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
         const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
 
-        // 2. Připravíme hlavičky
         const requestHeaders = {
             'Content-Type': 'application/json'
         };
 
-        // 3. Pokud token existuje, přidáme ho do hlaviček
         if (csrfToken && csrfHeader) {
             requestHeaders[csrfHeader] = csrfToken;
         }
 
-        // 4. Odešleme s tokenem
         fetch(url, {
             method: method,
-            headers: requestHeaders, // Použijeme naše nové hlavičky
+            headers: requestHeaders,
             body: JSON.stringify(payload)
         })
         .then(response => {
@@ -215,49 +202,6 @@ if (saveProjectBtn) {
     });
 }
 
-// --- 4. FUNKCE PRO VNITŘNÍ ÚKOLY (TASK LOGIC) ---
-
-function openNewTaskModal() {
-    const taskBox = document.getElementById('project-inner-taskBox');
-    if (taskBox) {
-        taskBox.style.display = 'block';
-    }
-}
-
-function addNewTaskCancle() {
-    const taskBox = document.getElementById('project-inner-taskBox');
-    if (taskBox) {
-        taskBox.style.display = 'none';
-        const titleInput = taskBox.querySelector('.task-title');
-        const descInput = taskBox.querySelector('.task-desc');
-        if (titleInput) titleInput.value = '';
-        if (descInput) descInput.value = '';
-    }
-}
-
-function saveTask() {
-    const taskBox = document.getElementById('project-inner-taskBox');
-    if (!taskBox) return;
-
-    const titleInput = taskBox.querySelector('.task-title');
-    const descInput = taskBox.querySelector('.task-desc');
-
-    if (titleInput && titleInput.value.trim() === '') {
-        alert("Task title cannot be empty!");
-        return;
-    }
-
-    console.log("Saving new task:", {
-        title: titleInput ? titleInput.value : '',
-        description: descInput ? descInput.value : ''
-    });
-
-    // TODO: Zde pak bude fetch pro uložení úkolu do DB
-
-    addNewTaskCancle();
-    alert("Úkol byl zpracován (zatím jen ve frontendu).");
-}
-
 // --- FUNKCE PRO NAČTENÍ ČÍSELNÍKŮ ---
 function loadDropdowns() {
     const categorySelect = document.getElementById('detail-category');
@@ -267,7 +211,6 @@ function loadDropdowns() {
         return Promise.resolve();
     }
 
-    // Stáhneme kategorie
     const fetchCategories = fetch('/api/projects/categories')
         .then(res => res.json())
         .then(data => {
@@ -281,7 +224,6 @@ function loadDropdowns() {
             }
         });
 
-    // OPRAVENO: Stáhneme stavy (ne priority) z endpointu /states
     const fetchStates = fetch('/api/projects/states')
         .then(res => res.json())
         .then(data => {
@@ -295,10 +237,10 @@ function loadDropdowns() {
             }
         });
 
-    // OPRAVENO: Vrátíme slib (Promise) pro kategorie a stavy
     return Promise.all([fetchCategories, fetchStates]);
 }
 
+// --- ZPRACOVÁNÍ OBRÁZKŮ ---
 function processImageFile(file) {
     if (!file.type.startsWith('image/')) {
         alert('Prosím vyberte pouze obrázek.');
@@ -307,13 +249,9 @@ function processImageFile(file) {
     const reader = new FileReader();
     reader.onload = function(e) {
         const dataUrl = e.target.result;
-        // Uřízneme hlavičku "data:image/jpeg;base64," protože backend chce jen čistý Base64 kód
         const base64Data = dataUrl.split(',')[1];
 
-        // Okamžitě zobrazíme obrázek uživateli
         document.getElementById('detail-image').src = dataUrl;
-
-        // Uložíme Base64 do paměti stránky, aby si ho vyzvedlo tlačítko "Uložit"
         document.getElementById('project-page').dataset.imageBase64 = base64Data;
     };
     reader.readAsDataURL(file);
@@ -323,17 +261,14 @@ const uploadZone = document.getElementById('image-upload-zone');
 const fileInput = document.getElementById('image-file-input');
 
 if (uploadZone && fileInput) {
-    // Po kliknutí na zónu simulujeme kliknutí na skrytý input
     uploadZone.addEventListener('click', () => fileInput.click());
 
-    // Pokud uživatel vybere soubor přes dialog
     fileInput.addEventListener('change', (e) => {
         if (e.target.files.length > 0) processImageFile(e.target.files[0]);
     });
 
-    // Eventy pro Drag & Drop
     uploadZone.addEventListener('dragover', (e) => {
-        e.preventDefault(); // Nutné povolit drop
+        e.preventDefault();
         uploadZone.classList.add('drag-over');
     });
 
@@ -349,4 +284,122 @@ if (uploadZone && fileInput) {
             processImageFile(e.dataTransfer.files[0]);
         }
     });
+}
+
+// ==========================================
+// KANBAN BOARD V DETAILU PROJEKTU
+// ==========================================
+
+function loadProjectBoard(projectId) {
+    const boardContainer = document.getElementById('project-board-container');
+    const addBtnWrapper = boardContainer.querySelector('.add-column-wrapper');
+
+    // Vyčistíme staré sloupce (kromě tlačítka na přidání sloupce)
+    Array.from(boardContainer.querySelectorAll('.column')).forEach(col => col.remove());
+
+    fetch(`/api/projects/${projectId}/tasks`)
+        .then(res => {
+            if(!res.ok) throw new Error("Chyba načítání z backendu");
+            return res.json();
+        })
+        .then(sloupceSUkoly => {
+            let dataToIterate = sloupceSUkoly;
+            if (!dataToIterate || Object.keys(dataToIterate).length === 0) {
+                dataToIterate = { "K vyřízení": [] };
+            }
+
+            for (const [nazevSloupce, ukoly] of Object.entries(dataToIterate)) {
+
+                const newColumn = document.createElement('div');
+                newColumn.className = 'column';
+                newColumn.dataset.swimline = nazevSloupce;
+
+                let tasksHtml = '';
+                if (Array.isArray(ukoly)) {
+                    ukoly.forEach(ukol => {
+                        const isCompleted = ukol.splneno === 'A';
+                        tasksHtml += `
+                            <article class="task-card ${isCompleted ? 'completed' : ''}"
+                                     data-id="${ukol.id}"
+                                     onclick="editTask(${ukol.id})">
+                                <div class="task-main">
+                                    <label class="checkbox-wrapper">
+                                        <input type="checkbox" ${isCompleted ? 'checked' : ''} onclick="event.stopPropagation(); toggleTaskCompletion(${ukol.id})">
+                                        <span class="custom-checkbox"></span>
+                                    </label>
+                                    <div class="task-content">${ukol.nazev}</div>
+                                </div>
+                            </article>
+                        `;
+                    });
+                }
+
+                newColumn.innerHTML = `
+                    <input class="column-header shadow-input" value="${nazevSloupce}" placeholder="(Nepojmenovaný sloupec)">
+                    <div class="task-list-container" style="min-height: 60px; padding-bottom: 10px;">
+                        ${tasksHtml}
+                    </div>
+                    <div class="add-task-inline" onclick="openNewTaskModalWithProject(${projectId}, '${nazevSloupce}')">
+                        <i class="fa-solid fa-plus"></i>Přidat úkol
+                    </div>
+                `;
+
+                boardContainer.insertBefore(newColumn, addBtnWrapper);
+
+                const containerForDrop = newColumn.querySelector('.task-list-container');
+                if (typeof initializeSortable === "function") {
+                    initializeSortable(containerForDrop);
+                }
+            }
+        })
+        .catch(err => console.error("Nelze načíst board:", err));
+}
+
+function createNewProjectColumn() {
+    const boardContainer = document.getElementById('project-board-container');
+    const addBtnWrapper = boardContainer.querySelector('.add-column-wrapper');
+
+    const newColumn = document.createElement('div');
+    newColumn.className = 'column';
+
+    const projectPage = document.getElementById('project-page');
+    const currentProjectId = projectPage ? projectPage.dataset.currentProjectId : null;
+
+    newColumn.innerHTML = `
+        <input class="column-header shadow-input" value="Nový sloupec" placeholder="Zadejte název sloupce...">
+        <div class="task-list-container" style="min-height: 60px; padding-bottom: 10px;"></div>
+        <div class="add-task-inline" onclick="openNewTaskModalWithProject(${currentProjectId}, 'Nový sloupec')">
+            <i class="fa-solid fa-plus"></i>Přidat úkol
+        </div>
+    `;
+
+    boardContainer.insertBefore(newColumn, addBtnWrapper);
+
+    if (typeof initializeSortable === "function") {
+        initializeSortable(newColumn.querySelector('.task-list-container'));
+    }
+
+    const headerInput = newColumn.querySelector('.column-header');
+    if(headerInput) {
+        headerInput.focus();
+        headerInput.select();
+    }
+}
+
+function openNewTaskModalWithProject(projectId, swimlaneName) {
+    openNewTaskModal();
+
+    const projInput = document.getElementById('task-project-input');
+
+    if (projInput) {
+        let optionExists = Array.from(projInput.options).some(opt => opt.value == projectId);
+
+        if (!optionExists) {
+            const title = document.getElementById('project-title-input').value || "Tento projekt";
+            const newOption = new Option(title, projectId);
+            projInput.add(newOption);
+        }
+
+        projInput.value = projectId;
+    }
 }

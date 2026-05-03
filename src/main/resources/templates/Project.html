@@ -9,6 +9,8 @@
     <meta name="_csrf" th:content="${_csrf?.token}"/>
     <meta name="_csrf_header" th:content="${_csrf?.headerName}"/>
 
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/sidebar.css">
     <link rel="stylesheet" href="/css/task.css">
@@ -36,28 +38,6 @@
         </div>
 
         <div class="project-content">
-
-            <!-- POZOR: Zde máš uvnitř detailu projektu ještě jeden starý formulář na úkoly.
-                 Pravděpodobně ho budeš chtít časem smazat nebo propojit s naší novou komponentou. -->
-            <div class="task-box" id="project-inner-taskBox" style="display: none;">
-                <input type="hidden" id="project-inner-task-id">
-                <input type="text" class="task-title" placeholder="Název úkolu">
-                <textarea class="task-desc" placeholder="Popis"></textarea>
-
-                <div class="task-bottom-input">
-                    <div class="task-option">
-                        <span class="fa-solid fa-chevron-down"></span>
-                        <select class="selectPicker">
-                            <option>Schránka</option>
-                        </select>
-                    </div>
-                    <div class="btns">
-                        <button class="cancel" onclick="addNewTaskCancle()">Zrušit</button>
-                        <button class="add" onclick="saveTask()">Přidat úkol</button>
-                    </div>
-                </div>
-            </div>
-
             <label class="section-label">Popis</label>
             <textarea id="detail-desc" class="project-description-input" placeholder="Popis"></textarea>
             <div id="image-upload-zone" class="image-upload-container project-image">
@@ -103,51 +83,18 @@
                 </div>
             </div>
 
-            <h2 class="bottomBorder">Úkoly</h2>
+            <h2 class="bottomBorder" style="margin-top: 30px;">Úkoly v projektu</h2>
 
-            <!-- Kategorie 1 -->
-            <input class="category-title shadow-input project-info-input" value="Kytky">
-            <div class="category-box">
-                <article class="task-card completed" onclick="openNewTaskModal()">
-                    <div class="task-main">
-                        <label class="checkbox-wrapper">
-                            <input type="checkbox" checked>
-                            <span class="custom-checkbox"></span>
-                        </label>
-                        <div class="task-content">Zasadit nové kytky</div>
-                    </div>
-                </article>
+            <!-- Krásně čistý kontejner -->
+            <div id="project-board-container" class="board-container">
 
-                <article class="task-card" onclick="openNewTaskModal()">
-                    <div class="task-main">
-                        <label class="checkbox-wrapper">
-                            <input type="checkbox">
-                            <span class="custom-checkbox"></span>
-                        </label>
-                        <div class="task-content">Zálet kytky v celém bytě</br></div>
-                    </div>
-                    <div class="task-meta">
-                        <span class="text-red"><i class="fa-solid fa-tag"></i> Streak: 5</span>
-                        <span class="task-card-time">Každý den v 8:00</span>
-                    </div>
-                </article>
-            </div>
+                <!-- Wrapper pro tlačítko "Přidat sloupec" -->
+                <div class="add-column-wrapper">
+                    <button onclick="createNewProjectColumn()" style="width: 100%; padding: 10px; background: transparent; border: 2px dashed #ccc; border-radius: 8px; cursor: pointer; color: #666; font-weight: bold;">
+                        <i class="fa-solid fa-plus"></i> Přidat sloupec
+                    </button>
+                </div>
 
-            <!-- Kategorie 2 -->
-            <input class="category-title shadow-input project-info-input" value="Úklid">
-            <div class="category-box">
-                <article class="task-card" onclick="openNewTaskModal()">
-                    <div class="task-main">
-                        <label class="checkbox-wrapper">
-                            <input type="checkbox">
-                            <span class="custom-checkbox"></span>
-                        </label>
-                        <div class="task-content">Uklidit nádobí</br></div>
-                    </div>
-                    <div class="task-meta">
-                        <span class="text-red"><i class="fa-solid fa-tag"></i> Streak: 0</span>
-                    </div>
-                </article>
             </div>
         </div>
     </div>

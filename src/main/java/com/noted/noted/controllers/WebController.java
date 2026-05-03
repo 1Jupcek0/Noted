@@ -85,6 +85,11 @@ public class WebController {
 
         model.addAttribute("projects", allProjects);
 
+        List<Priority> allPriorities = m_PriorityRepository.findAll();
+        List<Projekt> userProjects = m_ProjektService.najdiProjektyPodleUzivatele(prihlaseny.getId());
+        model.addAttribute("priorityList", allPriorities);
+        model.addAttribute("projectList", userProjects);
+
         return "Project";
     }
 
