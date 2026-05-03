@@ -126,4 +126,16 @@ public class Projekt {
     public void setObrazekBase64(String pic){
         this.setObrazek(Base64.getDecoder().decode(pic));
     }
+
+    @Column(name = "OBLIBENE")
+    private boolean oblibene = false;
+
+    // Getter a Setter
+    public boolean isOblibene() {
+        return oblibene;
+    }
+
+    public void setOblibene(boolean oblibene) {
+        this.oblibene = oblibene;
+    }
 }

@@ -283,3 +283,27 @@
     color: white;
     background: rgba(255, 255, 255, 0.05);
 }
+
+.project-page {
+    position: fixed;
+    top: 0;
+    left: 260px;
+    width: calc(100% - 260px);
+    height: 100vh;
+    padding: 40px;
+    color: white;
+    overflow-y: auto;
+    z-index: 50;
+
+    /* --- TADY JE TEN FIX --- */
+    /* Dej tomu pevnou tmavou barvu, která překryje ten zmatek dole */
+    background-color: #121418; /* Můžeš použít vlastní tmavou hex barvu nebo var(--tvoje-barva) */
+
+    /* Tenhle obrázek tam klidně nech.
+       Díky barvě nad tím už ale nebudou prosvítat texty z hlavní stránky. */
+    background-image: url("../assets/bg/main_bg.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}

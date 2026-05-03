@@ -108,12 +108,31 @@
         </ul>
     </div>
 
-    <div class="section-title" id="projectToggle"><span>Moje projekty</span><i class="fa-solid fa-chevron-down"></i></div>
+    <div class="section-title" id="projectToggle">
+        <span>Moje projekty</span>
+        <i class="fa-solid fa-chevron-down"></i>
+    </div>
     <div id="asideProject">
-        <ul class="nav-links">
-            <li class="nav-item projectItem">Práce</li>
-            <li class="nav-item projectItem">Škola</li>
-            <li class="nav-item projectItem">Domácnost</li>
+        <ul class="nav-links" id="sidebar-fav-list">
+
+            <!-- PŘIDÁNO: th:id="'sidebar-fav-' + ${fav.id}" -->
+            <li class="nav-item projectItem"
+                th:each="fav : ${favoriteProjects}"
+                th:if="${fav != null}"
+                th:id="'sidebar-fav-' + ${fav.id}"
+                th:onclick="'goToFavoriteProject(' + ${fav.id} + ')'"
+                style="cursor: pointer;">
+
+                <i class="fa-solid fa-star" style="color: gold; margin-right: 8px; font-size: 12px;"></i>
+                <span th:text="${fav.nazev}">Název projektu</span>
+            </li>
+
+            <!-- PŘIDÁNO: id="empty-fav-msg" -->
+            <li class="nav-item" id="empty-fav-msg"
+                th:if="${favoriteProjects == null || #lists.isEmpty(favoriteProjects)}"
+                style="color: #666; font-style: italic; font-size: 14px; padding-left: 20px;">
+                Žádné oblíbené projekty
+            </li>
         </ul>
     </div>
 </aside>

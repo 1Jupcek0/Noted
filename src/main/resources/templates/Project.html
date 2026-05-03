@@ -113,20 +113,16 @@
                 <div class="app-label">Přidat projekt</div>
             </div>
 
-            <div th:each="projekt : ${projects}"
-                 th:onclick="'openProjectDetail(' + ${projekt.id} + ')'"
-                 class="app-item"
-                 style="cursor: pointer;">
+            <div class="app-item" th:each="p : ${projekty}" th:if="${p != null}" th:onclick="'openProjectDetail(' + ${p.id} + ')'">
 
-                <span class="star-icon fa-solid fa-star"></span>
+                <i class="fa-solid fa-star star-icon"
+                   th:classappend="${p.oblibene} ? 'favorite' : ''"
+                   th:onclick="'toggleFavorite(event, ' + ${p.id} + ')'">
+                </i>
 
-                <div class="app-icon"
-                     th:style="${projekt.obrazekBase64 != null} ?
-               |background-image: url('data:image/jpeg;base64,${projekt.obrazekBase64}');| :
-               |background-image: url('/assets/pics/ProjectWorkImg.jpg');|">
-                </div>
+                <div class="app-icon" th:style="'background-image: url(data:image/jpeg;base64,' + ${p.obrazekBase64} + ');'"></div>
+                <div class="app-label" th:text="${p.nazev}">Název projektu</div>
 
-                <div class="app-label" th:text="${projekt.nazev}">Název z DB</div>
             </div>
 
         </div>
@@ -139,5 +135,6 @@
 <script src="/js/index.js"></script>
 <script src="/js/Inbox.js"></script>
 <script src="/js/Project.js"></script>
+<script src="/js/Global.js"></script>
 </body>
 </html>

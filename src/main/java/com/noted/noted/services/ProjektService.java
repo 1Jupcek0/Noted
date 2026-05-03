@@ -33,4 +33,5 @@ public class ProjektService {
     public Long getCountUsersProjectsAccept(String projectName, Long userId){
         return m_repository.getCountUsersProjectsAccept(projectName, userId);
     }
+
 }

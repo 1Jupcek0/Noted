@@ -403,3 +403,93 @@ function openNewTaskModalWithProject(projectId, swimlaneName) {
         projInput.value = projectId;
     }
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Přečteme parametry z URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const projectIdToOpen = urlParams.get('open');
+
+    if (projectIdToOpen) {
+        // Zavoláme tvoji otevírací funkci
+        openProjectDetail(projectIdToOpen);
+
+        // Vizuální "fígl" - vyčistíme to ID z URL lišty prohlížeče,
+        // aby to vypadalo hezky čistě (např. jen /projects) a neotevíralo se to znovu při F5
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
+});
+function toggleFavorite(event, projectId) {
+    event.stopPropagation();
+
+    const starIcon = event.currentTarget;
+    const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
+
+    fetch(`/api/projects/${projectId}/favorite`, {
+        method: 'POST',
+        headers: {
+            [csrfHeader]: csrfToken
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.isFavorite) {
+            starIcon.classList.add('favorite');
+            // ZMĚNA: Přidáme projekt do sidebaru!
+            addProjectToSidebar(data.id, data.nazev);
+        } else {
+            starIcon.classList.remove('favorite');
+            // ZMĚNA: Smažeme projekt ze sidebaru!
+            removeProjectFromSidebar(data.id);
+        }
+    })
+    .catch(error => console.error("Chyba při ukládání oblíbeného projektu:", error));
+}
+
+// --- NOVÉ POMOCNÉ FUNKCE PRO SIDEBAR ---
+
+function addProjectToSidebar(id, nazev) {
+    const ul = document.getElementById('sidebar-fav-list');
+    if (!ul) return;
+
+    // Pokud už tam je, neděláme nic
+    if (document.getElementById('sidebar-fav-' + id)) return;
+
+    // Schováme/Smažeme hlášku "Žádné oblíbené projekty"
+    const emptyMsg = document.getElementById('empty-fav-msg');
+    if (emptyMsg) emptyMsg.style.display = 'none';
+
+    // Vytvoříme nové HTML pro položku v sidebaru
+    const li = document.createElement('li');
+    li.className = 'nav-item projectItem';
+    li.id = 'sidebar-fav-' + id;
+    li.style.cursor = 'pointer';
+    li.onclick = () => goToFavoriteProject(id); // Použije tu tvou chytrou navigaci
+
+    li.innerHTML = `
+        <i class="fa-solid fa-star" style="color: gold; margin-right: 8px; font-size: 12px;"></i>
+        <span>${nazev}</span>
+    `;
+
+    ul.appendChild(li);
+}
+
+function removeProjectFromSidebar(id) {
+    // Najdeme projekt v sidebaru a smazeme ho
+    const li = document.getElementById('sidebar-fav-' + id);
+    if (li) {
+        li.remove();
+    }
+
+    // Pokud to byl poslední projekt a seznam je teď prázdný, vrátíme hlášku
+    const ul = document.getElementById('sidebar-fav-list');
+    if (ul && ul.querySelectorAll('.projectItem').length === 0) {
+        let emptyMsg = document.getElementById('empty-fav-msg');
+        if (emptyMsg) {
+            emptyMsg.style.display = 'block'; // Znovu ukážeme skrytou hlášku
+        } else {
+            // Nebo ji vytvoříme, pokud úplně chybí
+            ul.innerHTML = `<li class="nav-item" id="empty-fav-msg" style="color: #666; font-style: italic; font-size: 14px; padding-left: 20px;">Žádné oblíbené projekty</li>`;
+        }
+    }
+}

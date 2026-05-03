@@ -185,4 +185,23 @@ public class ProjectApiController {
         // 4. Vrátíme JSON ve formátu: { "To Do": [ukol1], "Hotovo": [ukol2, ukol3] }
         return ResponseEntity.ok(groupedTasks);
     }
+
+    @PostMapping("/{id}/favorite")
+    public ResponseEntity<?> toggleFavorite(@PathVariable Long id) {
+        Optional<Projekt> projektOpt = projektRepository.findById(id);
+        if (projektOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Projekt projekt = projektOpt.get();
+        // Přepneme hodnotu (true -> false / false -> true)
+        projekt.setOblibene(!projekt.isOblibene());
+        projektRepository.save(projekt);
+
+        return ResponseEntity.ok(Map.of(
+                "isFavorite", projekt.isOblibene(),
+                "id", projekt.getId(),
+                "nazev", projekt.getNazev()
+        ));
+    }
 }

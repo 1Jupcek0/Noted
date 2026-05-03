@@ -2,6 +2,7 @@ package com.noted.noted.controllers;
 
 import com.noted.noted.models.*;
 import com.noted.noted.repositories.PriorityRepository;
+import com.noted.noted.repositories.ProjektRepository;
 import com.noted.noted.services.*;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,12 +20,15 @@ public class WebController {
     private final UkolProjektuService m_UkolProjektuService;
     private final PriorityRepository m_PriorityRepository;
 
+    private final ProjektRepository m_projektRepository;
+
     public WebController(UzivatelService uzivatelService, ProjektService projektService, UkolProjektuService ukolProjektuService,
-                         PriorityRepository priorityRepository) {
+                         PriorityRepository priorityRepository, ProjektRepository projektRepository) {
         this.m_UzivatelService = uzivatelService;
         this.m_ProjektService = projektService;
         this.m_UkolProjektuService = ukolProjektuService;
         this.m_PriorityRepository = priorityRepository;
+        this.m_projektRepository = projektRepository;
     }
 
     @ModelAttribute("user")
@@ -72,6 +76,8 @@ public class WebController {
         model.addAttribute("sloupceSUkoly", kanbanColumns);
         model.addAttribute("user", prihlaseny);
 
+        model.addAttribute("favoriteProjects", m_projektRepository.findByIdUzivateleAndOblibeneTrue(prihlaseny.getId()));
+
         return "Inbox";
     }
 
@@ -83,12 +89,15 @@ public class WebController {
 
         List<Projekt> allProjects = m_ProjektService.getProjectsForUserWOInbox(prihlaseny.getId());
 
-        model.addAttribute("projects", allProjects);
+        model.addAttribute("projekty", allProjects);
 
         List<Priority> allPriorities = m_PriorityRepository.findAll();
         List<Projekt> userProjects = m_ProjektService.najdiProjektyPodleUzivatele(prihlaseny.getId());
         model.addAttribute("priorityList", allPriorities);
         model.addAttribute("projectList", userProjects);
+
+        model.addAttribute("favoriteProjects", m_projektRepository.findByIdUzivateleAndOblibeneTrue(prihlaseny.getId()));
+
 
         return "Project";
     }
@@ -101,21 +110,28 @@ public class WebController {
 
     @GetMapping("/Calendar")
     public String getCalendarPage(Model model, Principal principal) {
-        addCountToSidebar(model, principal);
+        Uzivatel logedUser = m_UzivatelService.getUserByUsername(principal.getName());
 
+        addCountToSidebar(model, principal);
+        model.addAttribute("favoriteProjects", m_projektRepository.findByIdUzivateleAndOblibeneTrue(logedUser.getId()));
         return "Calendar";
     }
 
     @GetMapping("/Search")
     public String getSearchPage(Model model, Principal principal) {
-        addCountToSidebar(model, principal);
+        Uzivatel logedUser = m_UzivatelService.getUserByUsername(principal.getName());
 
+        addCountToSidebar(model, principal);
+        model.addAttribute("favoriteProjects", m_projektRepository.findByIdUzivateleAndOblibeneTrue(logedUser.getId()));
         return "Search";
     }
 
     @GetMapping("/Activity")
     public String getActivityPage(Model model, Principal principal) {
+        Uzivatel logedUser = m_UzivatelService.getUserByUsername(principal.getName());
+
         addCountToSidebar(model, principal);
+        model.addAttribute("favoriteProjects", m_projektRepository.findByIdUzivateleAndOblibeneTrue(logedUser.getId()));
 
         return "Activity";
     }
