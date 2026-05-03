@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/tasks")
@@ -99,6 +100,27 @@ public class TaskApiController {
         task.setIdPriority(request.getPriorityId() != null ? request.getPriorityId() : 1L);
         task.setIdProjektu(request.getProjectId());
 
+        taskService.saveUkol(task);
+
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/{id}/toggle")
+    public ResponseEntity<?> toggleTaskStatus(@PathVariable Long id, @RequestBody Map<String, Boolean> payload) {
+        // Získáme úkol z databáze
+        UkolProjektu task = taskService.getUkolById(id);
+
+        if (task == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        // Zjistíme, jestli nám JS poslal true (zaškrtnuto) nebo false (odškrtnuto)
+        Boolean isCompleted = payload.getOrDefault("completed", false);
+
+        // U tebe v kódu používáš pro splněno "A" (Ano) a "N" (Ne)
+        task.setSplneno(isCompleted ? "A" : "N");
+
+        // Uložíme do databáze
         taskService.saveUkol(task);
 
         return ResponseEntity.ok().build();

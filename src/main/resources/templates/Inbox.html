@@ -43,10 +43,14 @@
                          th:onclick="'editTask(' + ${ukol.id} + ')'">
 
                     <div class="task-main">
-                        <label class="checkbox-wrapper">
-                            <input type="checkbox" th:checked="${ukol.splneno == 'A'}">
+                        <!-- ZDE JE TA ZMĚNA: Přidáno zastavení kliknutí a volání funkce přes th:onchange -->
+                        <label class="checkbox-wrapper" onclick="event.stopPropagation()">
+                            <input type="checkbox"
+                                   th:checked="${ukol.splneno == 'A'}"
+                                   th:onchange="'toggleTaskStatus(' + ${ukol.id} + ', this.checked)'">
                             <span class="custom-checkbox"></span>
                         </label>
+
                         <div class="task-content" th:text="${ukol.nazev}">Název úkolu z DB</div>
                     </div>
                 </article>

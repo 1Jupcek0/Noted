@@ -45,8 +45,6 @@ public class WebController {
         if (principal == null) {
             return "redirect:/login"; // Přesměruje nepřihlášeného uživatele na login
         }
-        addCountToSidebar(model, principal);
-
         Uzivatel prihlaseny = m_UzivatelService.getUserByUsername(principal.getName());
 
         List<UkolProjektu> allTasks = m_UkolProjektuService.getUkolyVeSchrance(prihlaseny.getId());
@@ -65,18 +63,11 @@ public class WebController {
             // If the column doesn't exist yet (e.g., "Práce"), create it. Then add the task.
             kanbanColumns.computeIfAbsent(swimlaneName, k -> new ArrayList<>()).add(task);
         }
-        // 1. Fetch lookup dictionaries from DB
-        List<Priority> allPriorities = m_PriorityRepository.findAll();
-        List<Projekt> userProjects = m_ProjektService.najdiProjektyPodleUzivatele(prihlaseny.getId());
-
-        // 2. Send them to Thymeleaf
-        model.addAttribute("priorityList", allPriorities);
-        model.addAttribute("projectList", userProjects);
         // 3. Send to Thymeleaf
         model.addAttribute("sloupceSUkoly", kanbanColumns);
         model.addAttribute("user", prihlaseny);
 
-        model.addAttribute("favoriteProjects", m_projektRepository.findByIdUzivateleAndOblibeneTrue(prihlaseny.getId()));
+        addCommonDataToPage(model, principal);
 
         return "Inbox";
     }
@@ -85,7 +76,6 @@ public class WebController {
     public String getProjectPage(Model model, Principal principal) {
         Uzivatel prihlaseny = m_UzivatelService.getUserByUsername(principal.getName());
 
-        addCountToSidebar(model, principal);
 
         List<Projekt> allProjects = m_ProjektService.getProjectsForUserWOInbox(prihlaseny.getId());
 
@@ -96,7 +86,7 @@ public class WebController {
         model.addAttribute("priorityList", allPriorities);
         model.addAttribute("projectList", userProjects);
 
-        model.addAttribute("favoriteProjects", m_projektRepository.findByIdUzivateleAndOblibeneTrue(prihlaseny.getId()));
+        addCommonDataToPage(model, principal);
 
 
         return "Project";
@@ -110,28 +100,19 @@ public class WebController {
 
     @GetMapping("/Calendar")
     public String getCalendarPage(Model model, Principal principal) {
-        Uzivatel logedUser = m_UzivatelService.getUserByUsername(principal.getName());
-
-        addCountToSidebar(model, principal);
-        model.addAttribute("favoriteProjects", m_projektRepository.findByIdUzivateleAndOblibeneTrue(logedUser.getId()));
+        addCommonDataToPage(model, principal);
         return "Calendar";
     }
 
     @GetMapping("/Search")
     public String getSearchPage(Model model, Principal principal) {
-        Uzivatel logedUser = m_UzivatelService.getUserByUsername(principal.getName());
-
-        addCountToSidebar(model, principal);
-        model.addAttribute("favoriteProjects", m_projektRepository.findByIdUzivateleAndOblibeneTrue(logedUser.getId()));
+        addCommonDataToPage(model, principal);
         return "Search";
     }
 
     @GetMapping("/Activity")
     public String getActivityPage(Model model, Principal principal) {
-        Uzivatel logedUser = m_UzivatelService.getUserByUsername(principal.getName());
-
-        addCountToSidebar(model, principal);
-        model.addAttribute("favoriteProjects", m_projektRepository.findByIdUzivateleAndOblibeneTrue(logedUser.getId()));
+        addCommonDataToPage(model, principal);
 
         return "Activity";
     }
@@ -146,5 +127,19 @@ public class WebController {
 
         model.addAttribute("inboxCount", inboxCount);
         model.addAttribute("projectsCount", projectsCount);
+    }
+
+    private void addCommonDataToPage(Model model, Principal principal){
+        addCountToSidebar(model, principal);
+
+        Uzivatel logedUser = m_UzivatelService.getUserByUsername(principal.getName());
+
+        model.addAttribute("favoriteProjects", m_projektRepository.findByIdUzivateleAndOblibeneTrue(logedUser.getId()));
+
+        List<Priority> allPriorities = m_PriorityRepository.findAll();
+        List<Projekt> userProjects = m_ProjektService.najdiProjektyPodleUzivatele(logedUser.getId());
+
+        model.addAttribute("priorityList", allPriorities);
+        model.addAttribute("projectList", userProjects);
     }
 }

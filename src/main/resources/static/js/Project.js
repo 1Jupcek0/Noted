@@ -324,7 +324,7 @@ function loadProjectBoard(projectId) {
                                      onclick="editTask(${ukol.id})">
                                 <div class="task-main">
                                     <label class="checkbox-wrapper">
-                                        <input type="checkbox" ${isCompleted ? 'checked' : ''} onclick="event.stopPropagation(); toggleTaskCompletion(${ukol.id})">
+                                        <input type="checkbox" ${isCompleted ? 'checked' : ''} onclick="event.stopPropagation(); toggleTaskStatus(${ukol.id})">
                                         <span class="custom-checkbox"></span>
                                     </label>
                                     <div class="task-content">${ukol.nazev}</div>

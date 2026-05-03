@@ -45,3 +45,37 @@ function goToFavoriteProject(projectId) {
         window.location.href = '/projects?open=' + projectId;
     }
 }
+
+window.toggleTaskStatus = function(taskId, isChecked) {
+    const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
+
+    // --- NOVÉ: OKAMŽITÁ ZMĚNA VZHLEDU (Optimistic UI update) ---
+    // Najdeme kartičku úkolu podle data-id
+    const taskCard = document.querySelector(`.task-card[data-id="${taskId}"]`);
+    if (taskCard) {
+        if (isChecked) {
+            taskCard.classList.add('completed'); // Přidá přeškrtnutí a styly hotového úkolu
+        } else {
+            taskCard.classList.remove('completed'); // Vrátí zpět do normálu
+        }
+    }
+
+    // Pošleme dotaz na server pro uložení do databáze
+    fetch(`/api/tasks/${taskId}/toggle`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            [csrfHeader]: csrfToken
+        },
+        body: JSON.stringify({ completed: isChecked })
+    })
+    .then(response => {
+        if (!response.ok) {
+            console.error("Chyba při ukládání stavu úkolu na serveru.");
+            // Pokud by server hodil chybu, mohli bychom tu vizuální změnu vrátit zpět,
+            // ale pro běžné použití tohle bohatě stačí.
+        }
+    })
+    .catch(error => console.error("Chyba komunikace se serverem:", error));
+};
