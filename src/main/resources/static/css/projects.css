@@ -167,3 +167,45 @@
         max-width: 100%;
     }
 }
+
+/* Kontejner obrázku */
+.image-upload-container {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    border: 2px dashed transparent;
+    transition: all 0.3s ease;
+    border-radius: 8px; /* Uprav podle designu tvého webu */
+}
+
+/* Zelený rámeček, když zrovna "držíš a táhneš" fotku nad zónou */
+.image-upload-container.drag-over {
+    border-color: #4CAF50;
+    opacity: 0.8;
+}
+
+/* Tmavý filter a text s ikonkou */
+.image-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    opacity: 0; /* Ve výchozím stavu neviditelné */
+    transition: opacity 0.3s ease;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* Ukaž filter, když najedu myší */
+.image-upload-container:hover .image-overlay {
+    opacity: 1;
+}
+
+.image-overlay i {
+    font-size: 28px;
+    margin-bottom: 8px;
+}

@@ -6,6 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Projekty</title>
 
+    <meta name="_csrf" th:content="${_csrf?.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}"/>
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/sidebar.css">
     <link rel="stylesheet" href="/css/task.css">
@@ -57,8 +60,18 @@
 
             <label class="section-label">Popis</label>
             <textarea id="detail-desc" class="project-description-input" placeholder="Popis"></textarea>
-            <img id="detail-image" class="project-image" src="../static/assets/pics/ProjectHomeImg.jpg">
+            <div id="image-upload-zone" class="image-upload-container project-image">
+                <img id="detail-image" src="/assets/pics/ProjectWorkImg.jpg" style="width: 100%; height: 100%; object-fit: cover;">
 
+                <!-- Vrstva, která se ukáže při najetí myší -->
+                <div class="image-overlay">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>Nahrát fotku (nebo přetáhnout myší)</span>
+                </div>
+
+                <!-- Skrytý input pro samotné nahrání -->
+                <input type="file" id="image-file-input" accept="image/*" style="display: none;">
+            </div>
             <div class="info-row">
                 <div class="info-group">
                     <label>Kategorie</label>
@@ -69,10 +82,10 @@
                 </div>
 
                 <div class="info-group">
-                    <label>Priorita</label>
-                    <select id="detail-priority" class="shadow-input project-info-input">
-                        <option value="">Vyberte prioritu...</option>
-                        <!-- Zbytek se načte automaticky z DB -->
+                    <label>Stav</label>
+                    <select id="detail-state" class="shadow-input project-info-input">
+                        <option value="">Vyberte stav...</option>
+                        <!-- Načte se z DB -->
                     </select>
                 </div>
 

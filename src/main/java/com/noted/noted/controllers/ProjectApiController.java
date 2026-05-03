@@ -2,14 +2,13 @@ package com.noted.noted.controllers;
 
 import com.noted.noted.models.Projekt;
 import com.noted.noted.models.Uzivatel;
-import com.noted.noted.repositories.KategorieRepository;
-import com.noted.noted.repositories.PriorityRepository;
-import com.noted.noted.repositories.ProjektRepository;
-import com.noted.noted.repositories.UzivatelRepository;
+import com.noted.noted.repositories.*;
+import com.noted.noted.services.UzivatelService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
@@ -30,7 +29,10 @@ public class ProjectApiController {
     private KategorieRepository kategorieRepository;
 
     @Autowired
-    private PriorityRepository priorityRepository;
+    private StavRepository stavRepository;
+
+    @Autowired
+    private UzivatelService uzivatelService;
 
     // NOVÉ: Endpoint pro stažení všech kategorií
     @GetMapping("/categories")
@@ -39,14 +41,13 @@ public class ProjectApiController {
     }
 
     // NOVÉ: Endpoint pro stažení všech priorit
-    @GetMapping("/priorities")
-    public ResponseEntity<?> getAllPriorities() {
-        return ResponseEntity.ok(priorityRepository.findAll());
+    @GetMapping("/states")
+    public ResponseEntity<?> getAllStates() {
+        return ResponseEntity.ok(stavRepository.findAll());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Map<String, Object>> getProjectById(@PathVariable Long id) {
-
         Optional<Projekt> optionalProject = projektRepository.findById(id);
 
         if (optionalProject.isEmpty()) {
@@ -61,45 +62,50 @@ public class ProjectApiController {
         response.put("title", project.getNazev());
         response.put("description", project.getPopis());
 
-        // Handle dates safely (convert to String or formatted string)
         response.put("createdAt", project.getDatumZalozeni() != null ? project.getDatumZalozeni().toString() : "");
         response.put("deadline", project.getDatumPosledniZmeny() != null ? project.getDatumPosledniZmeny().toString() : "");
 
-        // Include Base64 image directly so JS can render it
         response.put("imageBase64", project.getObrazekBase64());
 
-        // Handle relations (Owner & Category) securely
-        // Replace with your View properties if you used a DB View
         response.put("owner", uzivatelRepository.getReferenceById(project.getIdUzivatele()).getUzivatelskeJmeno());
         response.put("category", kategorieRepository.getReferenceById(project.getIdKategorie()).getNazev());
+        response.put("state", stavRepository.getReferenceById(project.getIdStavu()).getNazev());
 
         return ResponseEntity.ok(response);
     }
 
     @PostMapping
-    public ResponseEntity<?> createNewProject(@RequestBody Map<String, String> payload) {
+    public ResponseEntity<?> createNewProject(@RequestBody Map<String, String> payload, Principal principal) {
         try {
             Projekt novyProjekt = new Projekt();
             novyProjekt.setNazev(payload.get("title"));
             novyProjekt.setPopis(payload.get("description"));
 
-            // Datum založení a poslední změny na teď
+            // Datum založení
             novyProjekt.setDatumZalozeni(new Date());
 
-            // Zpracování deadlinu (z formátu DD.MM.YYYY do Date)
+            // 1. ULOŽENÍ KATEGORIE
+            Long catId = Long.parseLong(payload.get("category"));
+            novyProjekt.setIdKategorie(catId);
+
+            Long stateId = Long.parseLong(payload.get("state"));
+            novyProjekt.setIdStavu(stateId);
+
+            // 3. DEADLINE
             String deadlineStr = payload.get("deadline");
             if (deadlineStr != null && !deadlineStr.isEmpty()) {
                 SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy");
                 novyProjekt.setDatumPosledniZmeny(sdf.parse(deadlineStr));
             } else {
-                novyProjekt.setDatumPosledniZmeny(new Date()); // Fallback
+                novyProjekt.setDatumPosledniZmeny(new Date());
             }
 
-            // TADY SI MUSÍŠ PŘIDAT SVOJI LOGIKU PRO NASTAVENÍ KATEGORIE A UŽIVATELE.
-            // Např. natvrdo pro testování:
-            // novyProjekt.setIdStavu(1L);
-            // Uzivatel u = uzivatelRepository.getReferenceById(1L);
-            // novyProjekt.setUzivatel(u);
+            Uzivatel prihlaseny = uzivatelService.getUserByUsername(principal.getName());
+
+            novyProjekt.setIdUzivatele(prihlaseny.getId());
+
+            String imageBase64 = payload.get("imageBase64");
+            novyProjekt.setObrazekBase64(imageBase64);
 
             projektRepository.save(novyProjekt);
 
@@ -107,6 +113,45 @@ public class ProjectApiController {
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.badRequest().body("Chyba při ukládání: " + e.getMessage());
+        }
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateProject(@PathVariable Long id, @RequestBody Map<String, String> payload) {
+        try {
+            Optional<Projekt> existingProjectOpt = projektRepository.findById(id);
+
+            if (existingProjectOpt.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+
+            Projekt existujiciProjekt = existingProjectOpt.get();
+
+            existujiciProjekt.setNazev(payload.get("title"));
+            existujiciProjekt.setPopis(payload.get("description"));
+
+            Long catId = Long.parseLong(payload.get("category"));
+            existujiciProjekt.setIdKategorie(catId);
+
+
+            existujiciProjekt.setIdStavu(Long.parseLong(payload.get("state")));
+
+            // 3. UPDATE DEADLINE
+            String deadlineStr = payload.get("deadline");
+            if (deadlineStr != null && !deadlineStr.isEmpty()) {
+                SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy");
+                existujiciProjekt.setDatumPosledniZmeny(sdf.parse(deadlineStr));
+            }
+
+            String imageBase64 = payload.get("imageBase64");
+            existujiciProjekt.setObrazekBase64(imageBase64);
+
+            projektRepository.save(existujiciProjekt);
+
+            return ResponseEntity.ok(Map.of("message", "Projekt úspěšně aktualizován", "id", existujiciProjekt.getId()));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.badRequest().body("Chyba při aktualizaci: " + e.getMessage());
         }
     }
 }

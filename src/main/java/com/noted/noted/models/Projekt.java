@@ -1,6 +1,7 @@
 package com.noted.noted.models;
 
 import jakarta.persistence.*;
+import tools.jackson.core.ObjectReadContext;
 
 import java.util.Base64;
 import java.util.Date;
@@ -120,5 +121,9 @@ public class Projekt {
             return Base64.getEncoder().encodeToString(this.obrazek);
         }
         return null;
+    }
+
+    public void setObrazekBase64(String pic){
+        this.setObrazek(Base64.getDecoder().decode(pic));
     }
 }

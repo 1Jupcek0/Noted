@@ -66,11 +66,13 @@ function clearProjectFields() {
     safelySetInputValue('project-title-input', '');
     safelySetInputValue('detail-desc', '');
     safelySetInputValue('detail-category', '');
-    safelySetInputValue('detail-priority', ''); // OPRAVENO: Přidáno čištění priority
+    safelySetInputValue('detail-state', '');
     safelySetInputValue('detail-created', '');
     safelySetInputValue('detail-deadline', '');
     safelySetInputValue('detail-owner', '');
     safelySetImage('detail-image', null);
+
+    document.getElementById('project-page').dataset.imageBase64 = '';
 
     const projectPage = document.getElementById('project-page');
     if (projectPage) {
@@ -108,9 +110,8 @@ function openProjectDetail(projectId) {
                 safelySetInputValue('detail-deadline', formatDate(data.deadline));
                 safelySetImage('detail-image', data.imageBase64);
 
-                // OPRAVENO: Doplněny chybějící fallback textové argumenty
                 safelySetSelectValue('detail-category', data.categoryId, data.category);
-                safelySetSelectValue('detail-priority', data.priorityId, data.priority);
+                safelySetSelectValue('detail-state', data.stateId, data.state);
             })
             .catch(error => {
                 console.error("Chyba při stahování detailu projektu:", error);
@@ -161,13 +162,13 @@ if (saveProjectBtn) {
         const projectPage = document.getElementById('project-page');
         const projectId = projectPage.dataset.currentProjectId;
 
-        // OPRAVENO: Přidána priorita do payloadu, který se odesílá do Javy
         const payload = {
             title: document.getElementById('project-title-input')?.value || '',
             description: document.getElementById('detail-desc')?.value || '',
             category: document.getElementById('detail-category')?.value || '',
-            priority: document.getElementById('detail-priority')?.value || '',
-            deadline: document.getElementById('detail-deadline')?.value || ''
+            state: document.getElementById('detail-state')?.value || '',
+            deadline: document.getElementById('detail-deadline')?.value || '',
+            imageBase64: projectPage.dataset.imageBase64 || ''
         };
 
         if (!payload.title) {
@@ -178,21 +179,34 @@ if (saveProjectBtn) {
         const method = projectId ? 'PUT' : 'POST';
         const url = projectId ? `/api/projects/${projectId}` : `/api/projects`;
 
+        // 1. Vytáhneme CSRF token z HTML hlavičky
+        const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
+
+        // 2. Připravíme hlavičky
+        const requestHeaders = {
+            'Content-Type': 'application/json'
+        };
+
+        // 3. Pokud token existuje, přidáme ho do hlaviček
+        if (csrfToken && csrfHeader) {
+            requestHeaders[csrfHeader] = csrfToken;
+        }
+
+        // 4. Odešleme s tokenem
         fetch(url, {
             method: method,
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            headers: requestHeaders, // Použijeme naše nové hlavičky
             body: JSON.stringify(payload)
         })
         .then(response => {
-            if (!response.ok) throw new Error("Chyba při ukládání");
+            if (!response.ok) throw new Error("Chyba při ukládání: " + response.status);
             return response.json();
         })
         .then(data => {
-            // Zavřeme panel a obnovíme stránku
-            closeProjectDetail();
-            window.location.reload();
+            if (data && data.id) {
+                document.getElementById('project-page').dataset.currentProjectId = data.id;
+            }
         })
         .catch(error => {
             console.error("Chyba:", error);
@@ -247,9 +261,8 @@ function saveTask() {
 // --- FUNKCE PRO NAČTENÍ ČÍSELNÍKŮ ---
 function loadDropdowns() {
     const categorySelect = document.getElementById('detail-category');
-    const prioritySelect = document.getElementById('detail-priority');
+    const stateSelect = document.getElementById('detail-state');
 
-    // Pokud už v selectech něco máme (víc než jen výchozí "Vyberte..."), nestahujeme to znovu
     if (categorySelect && categorySelect.options.length > 1) {
         return Promise.resolve();
     }
@@ -268,20 +281,72 @@ function loadDropdowns() {
             }
         });
 
-    // Stáhneme priority
-    const fetchPriorities = fetch('/api/projects/priorities')
+    // OPRAVENO: Stáhneme stavy (ne priority) z endpointu /states
+    const fetchStates = fetch('/api/projects/states')
         .then(res => res.json())
         .then(data => {
-            if (prioritySelect) {
-                data.forEach(prio => {
+            if (stateSelect) {
+                data.forEach(state => {
                     const option = document.createElement('option');
-                    option.value = prio.id;
-                    option.textContent = prio.nazev;
-                    prioritySelect.appendChild(option);
+                    option.value = state.id;
+                    option.textContent = state.nazev;
+                    stateSelect.appendChild(option);
                 });
             }
         });
 
-    // Vrátíme slib (Promise), že se obě věci stáhly
-    return Promise.all([fetchCategories, fetchPriorities]);
+    // OPRAVENO: Vrátíme slib (Promise) pro kategorie a stavy
+    return Promise.all([fetchCategories, fetchStates]);
+}
+
+function processImageFile(file) {
+    if (!file.type.startsWith('image/')) {
+        alert('Prosím vyberte pouze obrázek.');
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        // Uřízneme hlavičku "data:image/jpeg;base64," protože backend chce jen čistý Base64 kód
+        const base64Data = dataUrl.split(',')[1];
+
+        // Okamžitě zobrazíme obrázek uživateli
+        document.getElementById('detail-image').src = dataUrl;
+
+        // Uložíme Base64 do paměti stránky, aby si ho vyzvedlo tlačítko "Uložit"
+        document.getElementById('project-page').dataset.imageBase64 = base64Data;
+    };
+    reader.readAsDataURL(file);
+}
+
+const uploadZone = document.getElementById('image-upload-zone');
+const fileInput = document.getElementById('image-file-input');
+
+if (uploadZone && fileInput) {
+    // Po kliknutí na zónu simulujeme kliknutí na skrytý input
+    uploadZone.addEventListener('click', () => fileInput.click());
+
+    // Pokud uživatel vybere soubor přes dialog
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) processImageFile(e.target.files[0]);
+    });
+
+    // Eventy pro Drag & Drop
+    uploadZone.addEventListener('dragover', (e) => {
+        e.preventDefault(); // Nutné povolit drop
+        uploadZone.classList.add('drag-over');
+    });
+
+    uploadZone.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove('drag-over');
+    });
+
+    uploadZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove('drag-over');
+        if (e.dataTransfer.files.length > 0) {
+            processImageFile(e.dataTransfer.files[0]);
+        }
+    });
 }
