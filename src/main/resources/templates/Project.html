@@ -33,7 +33,9 @@
     <div class="project-page-inner">
         <div class="project-header">
             <input id="project-title-input" class="column-header project-title-input" placeholder="Zadejte název projektu...">
-
+            <button id="project-delete-btn" class="project-close-btn" style="color: #db4c3f; margin-right: 15px; font-size: 18px;" onclick="promptDeleteProject()">
+                <i class="fa-solid fa-trash"></i>
+            </button>
             <button id="saveProjectBtn" class="project-close-btn" style="font-size: 20px;">Uložit</button>
             <button class="project-close-btn" id="closeBtn">&times;</button>
         </div>
@@ -129,11 +131,12 @@
 
         </div>
     </div>
-
     <!-- VLOŽENÍ KOMPONENTY: Patička -->
     <footer th:replace="~{components :: footer}"></footer>
 
 </main>
+<div th:replace="~{components :: confirmDialog}"></div>
+
 <script src="/js/index.js"></script>
 <script src="/js/Inbox.js"></script>
 <script src="/js/Project.js"></script>

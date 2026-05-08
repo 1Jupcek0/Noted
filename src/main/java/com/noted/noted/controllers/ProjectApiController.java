@@ -204,4 +204,14 @@ public class ProjectApiController {
                 "nazev", projekt.getNazev()
         ));
     }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteProject(@PathVariable Long id) {
+        // Smazání projektu.
+        // POZOR: Pokud máš v DB úkoly spojené s projektem (Foreign Key),
+        // ujisti se, že máš v DB nastaveno "ON DELETE CASCADE", jinak ti
+        // to tady může hodit ConstraintViolationException. Případně před
+        // smazáním projektu smaž jeho úkoly pomocí repozitáře úkolů.
+        projektRepository.deleteById(id);
+        return ResponseEntity.ok().build();
+    }
 }

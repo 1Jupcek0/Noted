@@ -42,7 +42,10 @@
                             th:text="${proj.nazev}"></option>
                 </select>
             </div>
-            <div class="btns">
+            <div class="btns" style="display: flex; gap: 10px; align-items: center;">
+                <button id="task-delete-btn" class="cancel" style="color: #db4c3f; border: 1px solid #db4c3f; display: none;" onclick="promptDeleteTask()">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
                 <button class="cancel" id="calceBtn" onclick="closeTaskModal()">Zrušit</button>
                 <button class="add" onclick="saveTask()">Přidat úkol</button>
             </div>
@@ -138,6 +141,22 @@
 <footer th:fragment="footer" class="app-footer">
     Jaroslav Špaček 2. semestr - Webové technologie
 </footer>
+
+<div th:fragment="confirmDialog" id="custom-confirm-overlay" class="overlay hidden"
+     style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.8); z-index: 2000000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+
+    <div class="task-box" style="display: block; background: var(--bg-card, #2c2d33); max-width: 400px; width: 90%; text-align: center; padding: 30px; border-radius: 15px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border: 1px solid var(--border);">
+
+        <i class="fa-solid fa-triangle-exclamation" style="font-size: 50px; color: #db4c3f; margin-bottom: 20px;"></i>
+        <h3 id="confirm-title" style="color: var(--text-primary); margin-bottom: 15px; font-size: 22px;">Opravdu smazat?</h3>
+        <p id="confirm-text" style="color: var(--text-secondary); margin-bottom: 30px; font-size: 15px; line-height: 1.5;">Tuto akci nelze vrátit zpět.</p>
+
+        <div class="btns" style="display: flex; justify-content: center; gap: 15px;">
+            <button class="cancel" onclick="closeConfirmDialog()" style="padding: 12px 25px;">Ne, zrušit</button>
+            <button class="add" style="background: #db4c3f; padding: 12px 25px;" onclick="executeConfirmAction()">Ano, smazat</button>
+        </div>
+    </div>
+</div>
 
 </body>
 </html>

@@ -161,4 +161,11 @@ public class TaskApiController {
         public Long getProjectId() { return projectId; }
         public void setProjectId(Long projectId) { this.projectId = projectId; }
     }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteTask(@PathVariable Long id) {
+        // Pokud máš service, použij ho. Např.: taskService.deleteUkol(id);
+        // Pokud máš rovnou repository: ukolRepository.deleteById(id);
+        taskService.deleteUkol(id);
+        return ResponseEntity.ok().build();
+    }
 }

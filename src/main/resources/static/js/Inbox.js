@@ -141,6 +141,7 @@ function setSelectByText(selectId, textToFind) {
 // PŘÍPRAVA FORMULÁŘE PRO NOVÝ ÚKOL
 // ==========================================
 function openNewTaskModal(buttonElement) {
+    document.getElementById('task-delete-btn').style.display = 'none';
     // 1. Vyčištění předchozích textů
     document.getElementById('task-id-input').value = '';
     document.getElementById('task-add-title').value = '';
@@ -179,6 +180,7 @@ function openNewTaskModal(buttonElement) {
 // PŘÍPRAVA FORMULÁŘE PRO ÚPRAVU (EDITACI) EXISTUJÍCÍHO ÚKOLU
 // ==========================================
 function editTask(taskId) {
+    document.getElementById('task-delete-btn').style.display = 'block';
     fetch(`/api/tasks/${taskId}`)
         .then(response => response.json())
         .then(task => {

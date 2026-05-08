@@ -112,3 +112,68 @@ window.showSuccessFeedback = function() {
         overlay.classList.add('hidden');
     }, 1000);
 }
+
+// ==========================================
+// UNIVERZÁLNÍ POTVRZOVACÍ DIALOG
+// ==========================================
+let currentConfirmAction = null;
+
+window.showConfirmDialog = function(title, text, actionCallback) {
+    document.getElementById('confirm-title').innerText = title;
+    document.getElementById('confirm-text').innerText = text;
+    currentConfirmAction = actionCallback;
+
+    const overlay = document.getElementById('custom-confirm-overlay');
+    // ZMĚNA: Použijeme 'flex', aby fungovalo vycentrování uprostřed obrazovky
+    overlay.style.setProperty('display', 'flex', 'important');
+    overlay.classList.remove('hidden');
+};
+
+window.closeConfirmDialog = function() {
+    const overlay = document.getElementById('custom-confirm-overlay');
+    overlay.style.setProperty('display', 'none', 'important');
+    overlay.classList.add('hidden');
+    currentConfirmAction = null;
+};
+
+window.executeConfirmAction = function() {
+    if (currentConfirmAction) {
+        currentConfirmAction();
+    }
+    closeConfirmDialog();
+};
+
+// ==========================================
+// MAZÁNÍ ÚKOLU
+// ==========================================
+window.promptDeleteTask = function() {
+    const taskId = document.getElementById('task-id-input').value;
+    if (!taskId) return;
+
+    showConfirmDialog(
+        "Smazat úkol?",
+        "Opravdu chcete tento úkol smazat? Zmizí ze všech nástěnek a akce je nevratná.",
+        function() {
+            // Callback, který se spustí po kliknutí na "Ano"
+            const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+            const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
+
+            fetch(`/api/tasks/${taskId}`, {
+                method: 'DELETE',
+                headers: {
+                    [csrfHeader]: csrfToken
+                }
+            })
+            .then(res => {
+                if (res.ok) {
+                    closeTaskModal();
+                    showSuccessFeedback();
+                    // Malé zpoždění, abychom viděli fajfku
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    alert("Chyba při mazání úkolu.");
+                }
+            });
+        }
+    );
+};

@@ -527,3 +527,35 @@ function removeProjectFromSidebar(id) {
         }
     }
 }
+
+window.promptDeleteProject = function() {
+    const projectPage = document.getElementById('project-page');
+    const projectId = projectPage ? projectPage.dataset.currentProjectId : null;
+
+    if (!projectId) return;
+
+    showConfirmDialog(
+        "Smazat projekt?",
+        "Opravdu chcete smazat tento projekt? Všechny úkoly v něm budou rovněž ztraceny!",
+        function() {
+            const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+            const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
+
+            fetch(`/api/projects/${projectId}`, {
+                method: 'DELETE',
+                headers: {
+                    [csrfHeader]: csrfToken
+                }
+            })
+            .then(res => {
+                if (res.ok) {
+                    closeProjectDetail();
+                    showSuccessFeedback();
+                    setTimeout(() => window.location.href = '/Project', 1000); // Návrat na seznam projektů
+                } else {
+                    alert("Projekt se nepodařilo smazat.");
+                }
+            });
+        }
+    );
+};
