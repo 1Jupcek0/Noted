@@ -120,6 +120,14 @@ function openNewProjectModal() {
         clearProjectFields();
         safelySetInputValue('detail-created', formatDate(new Date().toISOString()));
 
+        const currentUserName = document.getElementById('current-user-full-name')?.value;
+        safelySetInputValue('detail-owner', currentUserName || 'Nepřihlášený uživatel');
+
+        setTimeout(() => {
+            const titleInput = document.getElementById('project-title-input');
+            if (titleInput) titleInput.value = '';
+        }, 10);
+
         loadDropdowns().then(() => {
             projectPage.classList.remove('hidden');
         });
@@ -188,6 +196,8 @@ if (saveProjectBtn) {
         })
         .then(response => {
             if (!response.ok) throw new Error("Chyba při ukládání: " + response.status);
+            showSuccessFeedback();
+
             return response.json();
         })
         .then(data => {

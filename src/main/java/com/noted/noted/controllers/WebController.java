@@ -87,7 +87,7 @@ public class WebController {
     @GetMapping("/Project")
     public String getProjectPage(Model model, Principal principal) {
         Uzivatel prihlaseny = m_UzivatelService.getUserByUsername(principal.getName());
-
+        model.addAttribute("user", prihlaseny);
 
         List<Projekt> allProjects = m_ProjektService.getProjectsForUserWOInbox(prihlaseny.getId());
 

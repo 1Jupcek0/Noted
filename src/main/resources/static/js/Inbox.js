@@ -19,7 +19,7 @@ function initializeSortable(container) {
         onEnd: function (evt) {
             const newColumn = evt.to.closest('.column');
 
-            // VYLEPŠENÍ: Čteme název sloupce přímo z toho inputu, kam uživatel píše!
+            // Čteme název sloupce přímo z toho inputu, kam uživatel píše!
             const headerInput = newColumn.querySelector('.column-header');
             let newSwimlaneName = headerInput ? headerInput.value.trim() : "";
 
@@ -34,8 +34,8 @@ function initializeSortable(container) {
 
             console.log(`Aktualizuji sloupec: ${newSwimlaneName} s novým pořadím:`, orderedTaskIds);
 
-            const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
-            const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
+            const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+            const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
 
             // Pošleme nové pořadí a nový název sloupce do Spring Boot API
             fetch('/api/tasks/reorder', {
@@ -61,7 +61,6 @@ function initializeSortable(container) {
     });
 }
 
-
 // ==========================================
 // VYTVÁŘENÍ NOVÝCH SLOUPCŮ (SWIMLANES)
 // ==========================================
@@ -73,8 +72,8 @@ function createNewColumn() {
     const newColumn = document.createElement('div');
     newColumn.className = 'column';
 
-    // 2. Naplníme ho HTML strukturou - ZDE JE ZMĚNA VE value=""
-       newColumn.innerHTML = `
+    // 2. Naplníme ho HTML strukturou - ZMĚNA: onclick="openNewTaskModal(this)"
+    newColumn.innerHTML = `
         <input class="column-header shadow-input" value="Nepojmenovaný sloupec" placeholder="Zadejte název sloupce...">
         <div class="task-list-container" style="min-height: 60px; padding-bottom: 10px;">
             </div>
@@ -88,47 +87,71 @@ function createNewColumn() {
 
     // 4. Zaktivujeme drag & drop pro tento nový, prázdný sloupec
     const newDropZone = newColumn.querySelector('.task-list-container');
-    initializeSortable(newDropZone);
+    if (typeof initializeSortable === "function") {
+        initializeSortable(newDropZone);
+    }
 
     // 5. Automaticky zaostříme (focus) na ten nový input a označíme text,
     // aby ho uživatel mohl rovnou přepsat!
     const headerInput = newColumn.querySelector('.column-header');
-    headerInput.focus();
-    headerInput.select(); // Označí text "Nepojmenovaný sloupec", takže hned jak uživatel začne psát, text se přemaže
+    if(headerInput) {
+        headerInput.focus();
+        headerInput.select();
+    }
 }
+
 // ==========================================
-// ZOBRAZENÍ / SKRYTÍ FORMULÁŘE
+// ZOBRAZENÍ / SKRYTÍ FORMULÁŘE (MODALU)
 // ==========================================
 
 function showTaskModal() {
     const overlay = document.getElementById('project-overlay');
-    overlay.style.display = 'flex';
-    document.getElementById('newTaskBox').style.display = 'block';
+    if(overlay) overlay.style.display = 'flex';
+    const box = document.getElementById('newTaskBox');
+    if(box) box.style.display = 'block';
 }
 
 function closeTaskModal() {
-    document.getElementById('project-overlay').style.display = 'none';
-    document.getElementById('newTaskBox').style.display = 'none';
+    const overlay = document.getElementById('project-overlay');
+    if(overlay) overlay.style.display = 'none';
+    const box = document.getElementById('newTaskBox');
+    if(box) box.style.display = 'none';
 }
 
 function addNewTaskCancle() {
     closeTaskModal();
 }
 
+// ==========================================
+// POMOCNÁ FUNKCE PRO NASTAVENÍ SELECTU PODLE TEXTU
+// ==========================================
+function setSelectByText(selectId, textToFind) {
+    const select = document.getElementById(selectId);
+    if (!select) return;
+
+    for (let i = 0; i < select.options.length; i++) {
+        if (select.options[i].text.trim().toLowerCase() === textToFind.trim().toLowerCase()) {
+            select.selectedIndex = i;
+            return;
+        }
+    }
+}
 
 // ==========================================
-// PŘÍPRAVA FORMULÁŘE PRO NOVÝ/EXISTUJÍCÍ ÚKOL
+// PŘÍPRAVA FORMULÁŘE PRO NOVÝ ÚKOL
 // ==========================================
 function openNewTaskModal(buttonElement) {
+    // 1. Vyčištění předchozích textů
     document.getElementById('task-id-input').value = '';
     document.getElementById('task-add-title').value = '';
     document.getElementById('task-desc-input').value = '';
 
-    document.getElementById('task-priority-input').value = '';
-    document.getElementById('task-project-input').value = '';
+    // 2. Nastavení VÝCHOZÍCH HODNOT
     document.getElementById('task-type-input').value = 'JEDNORAZOVY_UKOL';
+    setSelectByText('task-priority-input', 'Základní');
+    setSelectByText('task-project-input', 'Schránka');
 
-    // --- NOVÉ: Získání názvu sloupce (funguje v Inboxu i Projektech) ---
+    // 3. Dynamické získání názvu sloupce (funguje z Inboxu i nově vytvořeného sloupce)
     let swimlaneName = "Nezatříděné";
     if (typeof buttonElement === 'string') {
         swimlaneName = buttonElement;
@@ -142,15 +165,19 @@ function openNewTaskModal(buttonElement) {
         }
     }
 
-    // Uložíme název sloupce do nového skrytého inputu
+    // Uložíme název sloupce do skrytého inputu
     const swimInput = document.getElementById('task-swimline-input');
     if (swimInput) swimInput.value = swimlaneName;
-    // ------------------------------------
 
-    document.querySelector('.task-bottom-input .add').textContent = 'Přidat úkol';
+    const submitBtn = document.querySelector('.task-bottom-input .add');
+    if (submitBtn) submitBtn.textContent = 'Přidat úkol';
+
     showTaskModal();
 }
 
+// ==========================================
+// PŘÍPRAVA FORMULÁŘE PRO ÚPRAVU (EDITACI) EXISTUJÍCÍHO ÚKOLU
+// ==========================================
 function editTask(taskId) {
     fetch(`/api/tasks/${taskId}`)
         .then(response => response.json())
@@ -163,17 +190,21 @@ function editTask(taskId) {
             document.getElementById('task-project-input').value = task.idProjektu || '';
             document.getElementById('task-type-input').value = task.typUkolu || 'JEDNORAZOVY_UKOL';
 
-            document.querySelector('.task-bottom-input .add').textContent = 'Uložit změny';
+            // DŮLEŽITÉ: Při editaci zachováme aktuální sloupec úkolu
+            const swimInput = document.getElementById('task-swimline-input');
+            if (swimInput) swimInput.value = task.swimline || 'Nezatříděné';
+
+            const submitBtn = document.querySelector('.task-bottom-input .add');
+            if(submitBtn) submitBtn.textContent = 'Uložit změny';
+
             showTaskModal();
         })
         .catch(error => console.error("Chyba při stahování dat úkolu:", error));
 }
 
-
 // ==========================================
 // ULOŽENÍ ÚKOLU DO DATABÁZE
 // ==========================================
-
 function saveTask() {
     const id = document.getElementById('task-id-input').value;
     const title = document.getElementById('task-add-title').value;
@@ -182,7 +213,7 @@ function saveTask() {
     const projectId = document.getElementById('task-project-input').value;
     const taskType = document.getElementById('task-type-input').value;
 
-    // --- NOVÉ: Přečteme název sloupce z HTML ---
+    // Přečteme název sloupce z nového skrytého HTML inputu
     const swimlane = document.getElementById('task-swimline-input')?.value || 'Nezatříděné';
 
     if (!title.trim()) {
@@ -195,8 +226,8 @@ function saveTask() {
         return;
     }
 
-    const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
-    const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
+    const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
 
     const payload = {
         id: id ? parseInt(id) : null,
@@ -205,7 +236,7 @@ function saveTask() {
         priorityId: priorityId ? parseInt(priorityId) : null,
         projectId: projectId ? parseInt(projectId) : null,
         taskType: taskType,
-        swimlane: swimlane // --- NOVÉ: Přidáno do payloadu pro backend! ---
+        swimlane: swimlane
     };
 
     fetch('/api/tasks/save', {
@@ -219,18 +250,18 @@ function saveTask() {
     .then(response => {
         if (response.ok) {
             closeTaskModal();
-            // 2. Podíváme se, jestli je zrovna otevřený velký modal projektu
+            // Podíváme se, jestli je zrovna otevřený velký modal projektu
             const projectPage = document.getElementById('project-page');
             const isProjectOpen = projectPage && !projectPage.classList.contains('hidden');
 
             if (isProjectOpen) {
-                // JSME V PROJEKTU: Neobnovujeme stránku! Jen potichu překreslíme sloupce.
+                // JSME V PROJEKTU: Neobnovujeme celou stránku! Jen překreslíme sloupce.
                 const currentProjectId = projectPage.dataset.currentProjectId;
-                if (currentProjectId) {
+                if (currentProjectId && typeof loadProjectBoard === 'function') {
                     loadProjectBoard(currentProjectId);
                 }
             } else {
-                // JSME V INBOXU: Zde tvrdý refresh zatím necháme (nebo si ho časem taky můžeš předělat na potichý)
+                // JSME V INBOXU: Zde tvrdý refresh stránky
                 window.location.reload();
             }
         } else {

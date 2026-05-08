@@ -21,6 +21,9 @@ function saveProfile() {
         if (!res.ok) {
             alert("Chyba při ukládání profilu.");
         }
+        else{
+            showSuccessFeedback();
+        }
     })
     .catch(error => console.error("Chyba:", error));
 }
@@ -48,6 +51,9 @@ function savePreferences() {
     .then(res => {
         if (!res.ok) {
             alert("Chyba při ukládání předvoleb.");
+        }
+        else{
+            showSuccessFeedback();
         }
     })
     .catch(error => console.error("Chyba:", error));

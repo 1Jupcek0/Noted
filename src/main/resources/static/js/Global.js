@@ -79,3 +79,36 @@ window.toggleTaskStatus = function(taskId, isChecked) {
     })
     .catch(error => console.error("Chyba komunikace se serverem:", error));
 };
+
+window.showSuccessFeedback = function() {
+    let overlay = document.getElementById('success-feedback-overlay');
+
+    // Pokud element na stránce ještě není, vygenerujeme ho dynamicky do <body>
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'success-feedback-overlay';
+        overlay.className = 'success-feedback-overlay hidden';
+        overlay.innerHTML = `
+            <div class="success-checkmark-wrapper">
+                <div class="check-icon">
+                    <span class="icon-line line-tip"></span>
+                    <span class="icon-line line-long"></span>
+                    <div class="icon-circle"></div>
+                    <div class="icon-fix"></div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+    }
+
+    // Malý trik, aby prohlížeč zaregistroval přidání do DOMu před spuštěním animace
+    void overlay.offsetWidth;
+
+    // Zobrazíme fajfku
+    overlay.classList.remove('hidden');
+
+    // Za 1 vteřinu (1000 ms) ji opět skryjeme
+    setTimeout(() => {
+        overlay.classList.add('hidden');
+    }, 1000);
+}

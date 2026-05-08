@@ -296,3 +296,7 @@
     background-repeat: no-repeat;
     background-attachment: fixed;
 }
+
+#saveProjectBtn{
+    color: var(--accent-red) !important;
+}

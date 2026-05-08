@@ -32,7 +32,8 @@
 <div id="project-page" class="project-page hidden">
     <div class="project-page-inner">
         <div class="project-header">
-            <input id="project-title-input" class="column-header project-title-input">
+            <input id="project-title-input" class="column-header project-title-input" placeholder="Zadejte název projektu...">
+
             <button id="saveProjectBtn" class="project-close-btn" style="font-size: 20px;">Uložit</button>
             <button class="project-close-btn" id="closeBtn">&times;</button>
         </div>
@@ -71,7 +72,7 @@
 
                 <div class="info-group">
                     <label>Datum založení</label>
-                    <input id="detail-created" class="column-header shadow-input" readonly>
+                    <input id="detail-created" class="column-header shadow-input" readonly style="cursor: not-allowed;">
                 </div>
                 <div class="info-group">
                     <label>Datum dokončení</label>
@@ -79,8 +80,9 @@
                 </div>
                 <div class="info-group">
                     <label>Založil</label>
-                    <input id="detail-owner" class="column-header shadow-input" readonly>
+                    <input id="detail-owner" class="column-header shadow-input" readonly style="cursor: not-allowed;">
                 </div>
+                <input type="hidden" id="current-user-full-name" th:value="${user?.uzivatelskeJmeno}">
             </div>
 
             <h2 class="bottomBorder" style="margin-top: 30px;">Úkoly v projektu</h2>

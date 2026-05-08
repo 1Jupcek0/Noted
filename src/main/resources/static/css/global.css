@@ -142,3 +142,135 @@ h1 {
 .column-header:hover, .column-header:focus {
     border-bottom: 1px solid #6366f1; /* Tvoje modro-fialová accent barva */
 }
+
+
+
+/* 2. TOHLE JE NEJDŮLEŽITĚJŠÍ: Obarvení vyskakovací nabídky (možností) */
+select option {
+    background-color: var(--bg-sidebar, #1f2024);
+    color: #ffffff;
+    padding: 10px; /* Větší mezery, ať se na to lépe kliká */
+}
+
+/* Malý detail: Když uživatel na nějakou možnost najede myší,
+   prohlížeče si to barví sami (často modře), ale tohle zajistí,
+   že text zůstane vždy čitelný. */
+select:focus {
+    border-color: #6a5acd; /* Tvoje fialová (nebo jiná accent barva) */
+}
+
+/* --- Globální Styl pro Úspěšnou Zpětnou Vazbu (Fajfka) --- */
+
+/* Překryvná vrstva přes celou obrazovku */
+.success-feedback-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7); /* Poloprůhledné tmavé pozadí */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999; /* Aby to bylo nad vším ostatním (i modaly) */
+    opacity: 1;
+    transition: opacity 0.3s ease;
+}
+
+/* Skrytý stav překryvné vrstvy */
+.success-feedback-overlay.hidden {
+    opacity: 0;
+    pointer-events: none; /* Aby se dalo klikat skrz skrytý element */
+}
+
+/* Obal pro samotnou ikonu (tmavý kruh) */
+.success-checkmark-wrapper {
+    background-color: var(--bg-sidebar, #1f2024); /* Tmavé pozadí kruhu */
+    padding: 40px;
+    border-radius: 50%;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    /* Zelený pulzující efekt inspirovaný obrázkem */
+    animation: pulse-green 0.75s infinite;
+}
+
+/* --- Konstrukce animované CSS fajfky --- */
+.check-icon {
+    width: 80px;
+    height: 80px;
+    position: relative;
+    border-radius: 50%;
+    box-sizing: content-box;
+    border: 4px solid var(--accent-green, #4caf50); /* Tvoje zelená barva */
+    z-index: 9999;
+}
+
+.icon-line {
+    height: 5px;
+    background-color: var(--accent-green, #4caf50);
+    display: block;
+    border-radius: 2px;
+    position: absolute;
+    z-index: 10;
+}
+
+.icon-line.line-tip {
+    width: 25px;
+    left: 14px;
+    top: 46px;
+    transform: rotate(45deg);
+    animation: icon-line-tip 0.35s;
+}
+
+.icon-line.line-long {
+    width: 47px;
+    right: 8px;
+    top: 38px;
+    transform: rotate(-45deg);
+    animation: icon-line-long 0.35s;
+}
+
+.icon-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 4px solid rgba(76, 175, 80, 0.5);
+    position: absolute;
+    left: -4px;
+    top: -4px;
+    z-index: 10;
+    box-sizing: content-box;
+}
+
+.icon-fix {
+    width: 5px;
+    height: 90px;
+    background-color: var(--bg-sidebar, #1f2024);
+    position: absolute;
+    left: 28px;
+    top: 5px;
+    z-index: 1;
+    transform: rotate(-45deg);
+}
+
+/* --- Definice Animací --- */
+@keyframes icon-line-tip {
+    0% { width: 0; left: 1px; top: 19px; }
+    54% { width: 0; left: 1px; top: 19px; }
+    70% { width: 50px; left: -8px; top: 37px; }
+    84% { width: 17px; left: 21px; top: 48px; }
+    100% { width: 25px; left: 14px; top: 46px; }
+}
+
+@keyframes icon-line-long {
+    0% { width: 0; right: 46px; top: 54px; }
+    65% { width: 0; right: 46px; top: 54px; }
+    84% { width: 55px; right: 0px; top: 35px; }
+    100% { width: 47px; right: 8px; top: 38px; }
+}
+
+/* Pulzující efekt */
+@keyframes pulse-green {
+    0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7); }
+    70% { box-shadow: 0 0 0 20px rgba(76, 175, 80, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+}
