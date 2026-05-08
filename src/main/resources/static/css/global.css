@@ -92,6 +92,14 @@ h1 {
     width: 100%;
 }
 
+.shadow-input-lightColor{
+    background-color: #373739;
+    height: 20px;
+    border-radius: 20px;
+    padding-left: 5px;
+    padding-bottom: 2px;
+}
+
 .hidden {
     display: none;
 }
@@ -129,4 +137,8 @@ h1 {
     .board-container{
         width: 80%;
     }
+}
+
+.column-header:hover, .column-header:focus {
+    border-bottom: 1px solid #6366f1; /* Tvoje modro-fialová accent barva */
 }

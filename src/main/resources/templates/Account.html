@@ -1,15 +1,166 @@
-<html lang="en">
+<!DOCTYPE html>
+<html lang="cs" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Můj Účet</title>
 
+    <meta name="_csrf" th:content="${_csrf?.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}"/>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/footer.css">
+    <link rel="stylesheet" href="/css/account.css">
+    <link rel="stylesheet" href="/css/task.css">
+    <link rel="stylesheet" href="/css/inbox.css">
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <link rel="stylesheet" href="/css/global.css">
 </head>
-<body style="background-color: black;">
-    <main>
 
-        <footer class="app-footer">Jaroslav Špaček 1. semestr - Webové technologie</footer>
-    </main>
+<body>
+
+<!-- VLOŽENÍ KOMPONENTY: Formulář pro úkoly (Overlay) -->
+<div th:replace="~{components :: taskModal}"></div>
+
+<!-- VLOŽENÍ KOMPONENTY: Boční panel -->
+<div th:replace="~{components :: sidebar('account', ${inboxCount}, ${projectsCount})}"></div>
+
+<main class="main-content">
+    <header class="header">
+        <h1>Nastavení účtu</h1>
+    </header>
+
+    <div class="account-container">
+
+        <!-- LEVÁ STRANA: Osobní údaje (Tabulka UZIVATELE) -->
+        <section class="account-section">
+            <h2 class="section-title">Osobní údaje</h2>
+
+            <div class="profile-header">
+
+                <!-- UPRAVENÝ avatar-wrapper -->
+                <div class="avatar-wrapper" onclick="document.getElementById('avatarInput').click()">
+                    <!-- Skrytý input pro výběr souboru -->
+                    <input type="file" id="avatarInput" style="display:none" accept="image/*" onchange="uploadAvatar(this)">
+
+                    <div class="avatar-circle">
+                        <!-- Zobrazení fotky z DB pomocí předpřipraveného Base64 textu z Controlleru -->
+                        <img id="profileImage" th:if="${avatarBase64 != null}"
+                             th:src="'data:image/png;base64,' + ${avatarBase64}"
+                             style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;">
+
+                        <!-- Výchozí ikona, pokud fotka v DB není -->
+                        <i id="userIcon" th:if="${avatarBase64 == null}" class="fa-solid fa-user"></i>
+                    </div>
+
+                    <div class="avatar-overlay">
+                        <i class="fa-solid fa-camera"></i>
+                    </div>
+                </div>
+                <!-- KONEC avatar-wrapper -->
+
+                <div class="profile-title-info">
+                    <h3 th:text="${user?.uzivatelskeJmeno}">Username</h3>
+                    <p class="role-text">Uživatel</p>
+                </div>
+            </div>
+
+            <form id="profile-form" class="account-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Jméno</label>
+                        <input type="text" id="jmeno" class="column-header shadow-input" th:value="${user?.jmeno}">
+                    </div>
+                    <div class="form-group">
+                        <label>Příjmení</label>
+                        <input type="text" id="prijmeni" class="column-header shadow-input" th:value="${user?.prijmeni}">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>E-mailová adresa</label>
+                    <input type="email" id="email" class="column-header shadow-input" th:value="${user?.email}">
+                </div>
+
+                <div class="form-group">
+                    <label>Uživatelské jméno</label>
+                    <input type="text" id="username" class="column-header shadow-input" th:value="${user?.uzivatelskeJmeno}" readonly style="opacity: 0.7; cursor: not-allowed;" title="Uživatelské jméno nelze změnit">
+                </div>
+
+                <!-- TADY JE ZMĚNA: Přidán onclick -->
+                <button type="button" class="btn-save" onclick="saveProfile()">Uložit profil</button>
+            </form>
+        </section>
+
+        <!-- PRAVÁ STRANA: Předvolby (Tabulka PREFERENCE) -->
+        <section class="account-section">
+            <h2 class="section-title">Předvolby aplikace</h2>
+
+            <form id="preferences-form" class="account-form">
+
+                <!-- Tmavý vzhled (tmavy_vzhled) -->
+                <div class="form-group toggle-group">
+                    <div>
+                        <label style="margin-bottom: 2px;">Tmavý vzhled</label>
+                        <p class="sub-label">Přepne rozhraní do tmavých barev.</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="darkTheme" th:checked="${preference?.tmavyVzhled == 'A'}">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <!-- Preferovaný jazyk z databáze -->
+                <div class="form-group">
+                    <label>Jazyk aplikace</label>
+                    <select id="language" class="column-header shadow-input select-input">
+                        <option th:each="lang : ${jazyky}"
+                                th:value="${lang.id}"
+                                th:text="${lang.nazev}"
+                                th:selected="${preference?.idJazyka == lang.id}">
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Časová zóna z databáze -->
+                <div class="form-group">
+                    <label>Časová zóna</label>
+                    <select id="timezone" class="column-header shadow-input select-input">
+                        <option th:each="zona : ${casoveZony}"
+                                th:value="${zona.id}"
+                                th:text="${zona.nazev}"
+                                th:selected="${preference?.idCasoveZony == zona.id}">
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Formát času z databáze -->
+                <div class="form-group">
+                    <label>Formát času</label>
+                    <select id="timeformat" class="column-header shadow-input select-input">
+                        <option th:each="format : ${formatyCasu}"
+                                th:value="${format.id}"
+                                th:text="${format.format}"
+                                th:selected="${preference?.idFormatuCasu == format.id}">
+                        </option>
+                    </select>
+                </div>
+
+                <!-- TADY JE ZMĚNA: Přidán onclick -->
+                <button type="button" class="btn-save" style="margin-top: 15px;" onclick="savePreferences()">Uložit předvolby</button>
+            </form>
+        </section>
+
+    </div>
+
+    <!-- VLOŽENÍ KOMPONENTY: Patička -->
+    <footer th:replace="~{components :: footer}"></footer>
+</main>
+
+<script src="/js/index.js"></script>
+<script src="/js/Global.js"></script>
+<script src="/js/Account.js"></script>
+<script src="/js/Inbox.js"></script>
 </body>
 </html>

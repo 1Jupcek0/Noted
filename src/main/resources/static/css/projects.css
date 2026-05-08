@@ -8,10 +8,11 @@
 */
 .app-grid{
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr;
-    gap: 2rem;
+    grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+    gap: 1.5rem;
     justify-self: center;
     padding-top: 2rem;
+    height: fit-content
 }
 .app-item {
     background-color: var(--bg-card);
@@ -224,6 +225,11 @@
     padding-bottom: 40px !important;
 }
 
+.column {
+    min-width: none;
+    max-width: none;
+}
+
 #project-board-container .column {
     width: 100% !important;
     background: rgba(25, 27, 33, 0.6) !important;
@@ -235,30 +241,13 @@
     min-height: 120px;
 }
 
-.column-header {
-    background: transparent;
-    border: none;
-    color: white;
-    font-size: 20px;
-    font-weight: 600;
-    margin-bottom: 20px;
-    width: 100%;
-    outline: none;
-    padding: 5px;
-    border-bottom: 1px solid #444;
-}
-
-.column-header:hover, .column-header:focus {
-    border-bottom: 1px solid #6366f1; /* Tvoje modro-fialová accent barva */
-}
-
 /* Úkoly uvnitř bloku se skládají do mřížky vedle sebe */
 .task-list-container {
     display: flex !important;
     flex-direction: row !important; /* Úkoly půjdou zleva doprava */
-    flex-wrap: wrap !important;     /* Jakmile narazí na okraj, skočí na další řádek */
     gap: 15px !important;           /* Mezera mezi úkoly */
     align-items: flex-start;
+    flex-wrap: wrap;
 }
 
 /* Samotná kartička úkolu uvnitř projektového boardu */
@@ -270,7 +259,7 @@
 }
 
 .add-task-inline {
-    margin-top: 20px;
+    margin-top: 10px;
     padding: 10px;
     border-radius: 8px;
     cursor: pointer;

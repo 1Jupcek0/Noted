@@ -1,9 +1,9 @@
 package com.noted.noted.controllers;
 
 import com.noted.noted.models.*;
-import com.noted.noted.repositories.PriorityRepository;
-import com.noted.noted.repositories.ProjektRepository;
+import com.noted.noted.repositories.*;
 import com.noted.noted.services.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -21,6 +21,18 @@ public class WebController {
     private final PriorityRepository m_PriorityRepository;
 
     private final ProjektRepository m_projektRepository;
+
+    @Autowired
+    private JazykRepository m_JazykRepository;
+
+    @Autowired
+    private CasovaZonaRepository m_CasovaZonaRepository;
+
+    @Autowired
+    private FormatCasuRepository m_FormatCasuRepository;
+
+    @Autowired
+    private PreferenceRepository m_PreferenceRepository;
 
     public WebController(UzivatelService uzivatelService, ProjektService projektService, UkolProjektuService ukolProjektuService,
                          PriorityRepository priorityRepository, ProjektRepository projektRepository) {
@@ -93,7 +105,28 @@ public class WebController {
     }
 
     @GetMapping("/Account")
-    public String getAccountPage() {
+    public String getAccountPage(Model model, Principal principal) {
+        // 1. Najdeme aktuálně přihlášeného uživatele a pošleme ho do HTML (kvůli Jménu, Emailu atd.)
+        Uzivatel prihlaseny = m_UzivatelService.getUserByUsername(principal.getName());
+        model.addAttribute("user", prihlaseny);
+
+        if (prihlaseny.getProfilovyObrazek() != null) {
+            String base64Image = java.util.Base64.getEncoder().encodeToString(prihlaseny.getProfilovyObrazek());
+            model.addAttribute("avatarBase64", base64Image);
+        }
+
+        // 2. Tahání preferencí uživatele (pokud už nějaké má uložené)
+        // Předpokládám, že máš v modelu Uzivatel nastavené getPreferenceId()
+        if (prihlaseny.getIdPreference() != null) {
+            model.addAttribute("preference", m_PreferenceRepository.findById(prihlaseny.getIdPreference()).orElse(null));
+        }
+
+        // 3. TAHÁNÍ ČÍSELNÍKŮ - Tady to pošleme do těch select roletek!
+        model.addAttribute("jazyky", m_JazykRepository.findAll());
+        model.addAttribute("casoveZony", m_CasovaZonaRepository.findAll());
+        model.addAttribute("formatyCasu", m_FormatCasuRepository.findAll());
+
+        addCommonDataToPage(model, principal);
 
         return "Account";
     }

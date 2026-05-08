@@ -36,6 +36,18 @@ public class Uzivatel {
     @Column(name = "PREFERENCE_id_preference")
     private Long idPreference;
 
+    public byte[] getProfilovyObrazek() {
+        return profilovyObrazek;
+    }
+
+    public void setProfilovyObrazek(byte[] profilovyObrazek) {
+        this.profilovyObrazek = profilovyObrazek;
+    }
+
+    @Lob
+    @Column(name = "profilovy_obrazek", nullable = true)
+    private byte[] profilovyObrazek;
+
     public Uzivatel() {}
 
 

@@ -338,9 +338,9 @@ function loadProjectBoard(projectId) {
                     <input class="column-header shadow-input" value="${nazevSloupce}" placeholder="(Nepojmenovaný sloupec)">
                     <div class="task-list-container" style="min-height: 60px; padding-bottom: 10px;">
                         ${tasksHtml}
-                    </div>
-                    <div class="add-task-inline" onclick="openNewTaskModalWithProject(${projectId}, '${nazevSloupce}')">
-                        <i class="fa-solid fa-plus"></i>Přidat úkol
+                        <div class="add-task-inline" onclick="openNewTaskModalWithProject(${projectId}, this)">
+                            <i class="fa-solid fa-plus"></i>Přidat úkol
+                        </div>
                     </div>
                 `;
 
@@ -368,7 +368,7 @@ function createNewProjectColumn() {
     newColumn.innerHTML = `
         <input class="column-header shadow-input" value="Nový sloupec" placeholder="Zadejte název sloupce...">
         <div class="task-list-container" style="min-height: 60px; padding-bottom: 10px;"></div>
-        <div class="add-task-inline" onclick="openNewTaskModalWithProject(${currentProjectId}, 'Nový sloupec')">
+        <div class="add-task-inline" onclick="openNewTaskModalWithProject(${currentProjectId}, this)">
             <i class="fa-solid fa-plus"></i>Přidat úkol
         </div>
     `;
@@ -386,11 +386,26 @@ function createNewProjectColumn() {
     }
 }
 
-function openNewTaskModalWithProject(projectId, swimlaneName) {
+function openNewTaskModalWithProject(projectId, buttonElement) {
     openNewTaskModal();
 
-    const projInput = document.getElementById('task-project-input');
+    // 1. DYNAMICKÉ ZÍSKÁNÍ NÁZVU SLOUPCE (podle toho, co uživatel reálně napsal)
+    let swimlaneName = "";
+    if (typeof buttonElement === 'string') {
+        swimlaneName = buttonElement;
+    } else if (buttonElement && buttonElement.closest) {
+        // Najdeme nejbližší sloupec a z něj vytáhneme aktuální hodnotu inputu
+        const column = buttonElement.closest('.column');
+        if (column) {
+            const headerInput = column.querySelector('.column-header');
+            if (headerInput && headerInput.value.trim() !== '') {
+                swimlaneName = headerInput.value.trim();
+            }
+        }
+    }
 
+    // 2. NASTAVENÍ PROJEKTU V MODALU
+    const projInput = document.getElementById('task-project-input');
     if (projInput) {
         let optionExists = Array.from(projInput.options).some(opt => opt.value == projectId);
 
@@ -401,6 +416,14 @@ function openNewTaskModalWithProject(projectId, swimlaneName) {
         }
 
         projInput.value = projectId;
+    }
+
+    // 3. NASTAVENÍ SLOUPCE V MODALU
+    const swimlineInput = document.getElementById('task-swimline-input') || document.getElementById('task-swimlane-input');
+    if (swimlineInput) {
+        swimlineInput.value = swimlaneName;
+    } else {
+        console.warn("Nenalezen input pro swimline (sloupec) v modalu pro vytvoření úkolu!");
     }
 }
 
@@ -418,6 +441,7 @@ document.addEventListener('DOMContentLoaded', () => {
         window.history.replaceState({}, document.title, window.location.pathname);
     }
 });
+
 function toggleFavorite(event, projectId) {
     event.stopPropagation();
 

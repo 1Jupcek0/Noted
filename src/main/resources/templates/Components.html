@@ -6,6 +6,9 @@
 <div th:fragment="taskModal" id="project-overlay" class="overlay" style="display: none;">
     <div class="task-box" id="newTaskBox">
         <input type="hidden" id="task-id-input">
+
+        <input type="hidden" id="task-swimline-input">
+
         <input type="text" class="task-title" placeholder="Název úkolu" id="task-add-title">
         <textarea class="task-desc" placeholder="Popis" id="task-desc-input"></textarea>
 
@@ -100,8 +103,8 @@
         </li>
     </ul>
 
-    <div class="section-title" id="filterToggle"><span>Filtrovat</span><i class="fa-solid fa-chevron-down"></i></div>
-    <div id="asideFilters">
+    <div class="section-title" id="filterToggle" style="display:none;"><span>Filtrovat</span><i class="fa-solid fa-chevron-down"></i></div>
+    <div id="asideFilters" style="display:none;">
         <ul class="nav-links">
             <li class="nav-item"><span style="color:#db4c3f;">#</span>Datum</li>
             <li class="nav-item"><span style="color:#6b7bfb;">#</span>Ketegorie</li>

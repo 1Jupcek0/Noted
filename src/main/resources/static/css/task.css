@@ -319,6 +319,10 @@ select.project-info-input:hover {
     border-color: #3e4352;
 }
 
+.task-content{
+    word-wrap: break-word;
+    overflow: auto;}
+
 .task-card.completed .task-content {
     text-decoration: line-through;
     color: var(--text-secondary);

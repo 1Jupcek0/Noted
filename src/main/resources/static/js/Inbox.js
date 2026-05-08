@@ -52,8 +52,6 @@ function initializeSortable(container) {
             .then(response => {
                 if (!response.ok) {
                     console.error("Nepodařilo se uložit nové pořadí úkolů.");
-                } else {
-                    console.log("Pořadí úspěšně uloženo!");
                 }
             })
             .catch(error => {
@@ -76,12 +74,11 @@ function createNewColumn() {
     newColumn.className = 'column';
 
     // 2. Naplníme ho HTML strukturou - ZDE JE ZMĚNA VE value=""
-    newColumn.innerHTML = `
+       newColumn.innerHTML = `
         <input class="column-header shadow-input" value="Nepojmenovaný sloupec" placeholder="Zadejte název sloupce...">
         <div class="task-list-container" style="min-height: 60px; padding-bottom: 10px;">
-            <!-- Zde budou padat úkoly -->
-        </div>
-        <div class="add-task-inline" onclick="openNewTaskModal()">
+            </div>
+        <div class="add-task-inline" onclick="openNewTaskModal(this)">
             <i class="fa-solid fa-plus"></i>Přidat úkol
         </div>
     `;
@@ -122,8 +119,7 @@ function addNewTaskCancle() {
 // ==========================================
 // PŘÍPRAVA FORMULÁŘE PRO NOVÝ/EXISTUJÍCÍ ÚKOL
 // ==========================================
-
-function openNewTaskModal() {
+function openNewTaskModal(buttonElement) {
     document.getElementById('task-id-input').value = '';
     document.getElementById('task-add-title').value = '';
     document.getElementById('task-desc-input').value = '';
@@ -131,6 +127,25 @@ function openNewTaskModal() {
     document.getElementById('task-priority-input').value = '';
     document.getElementById('task-project-input').value = '';
     document.getElementById('task-type-input').value = 'JEDNORAZOVY_UKOL';
+
+    // --- NOVÉ: Získání názvu sloupce (funguje v Inboxu i Projektech) ---
+    let swimlaneName = "Nezatříděné";
+    if (typeof buttonElement === 'string') {
+        swimlaneName = buttonElement;
+    } else if (buttonElement && buttonElement.closest) {
+        const column = buttonElement.closest('.column');
+        if (column) {
+            const headerInput = column.querySelector('.column-header');
+            if (headerInput && headerInput.value.trim() !== '') {
+                swimlaneName = headerInput.value.trim();
+            }
+        }
+    }
+
+    // Uložíme název sloupce do nového skrytého inputu
+    const swimInput = document.getElementById('task-swimline-input');
+    if (swimInput) swimInput.value = swimlaneName;
+    // ------------------------------------
 
     document.querySelector('.task-bottom-input .add').textContent = 'Přidat úkol';
     showTaskModal();
@@ -167,6 +182,9 @@ function saveTask() {
     const projectId = document.getElementById('task-project-input').value;
     const taskType = document.getElementById('task-type-input').value;
 
+    // --- NOVÉ: Přečteme název sloupce z HTML ---
+    const swimlane = document.getElementById('task-swimline-input')?.value || 'Nezatříděné';
+
     if (!title.trim()) {
         alert('Prosím, vyplňte název úkolu.');
         return;
@@ -186,7 +204,8 @@ function saveTask() {
         description: desc,
         priorityId: priorityId ? parseInt(priorityId) : null,
         projectId: projectId ? parseInt(projectId) : null,
-        taskType: taskType
+        taskType: taskType,
+        swimlane: swimlane // --- NOVÉ: Přidáno do payloadu pro backend! ---
     };
 
     fetch('/api/tasks/save', {

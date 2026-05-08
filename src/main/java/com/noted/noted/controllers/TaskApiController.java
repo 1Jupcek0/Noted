@@ -79,20 +79,23 @@ public class TaskApiController {
             if (task == null) return ResponseEntity.notFound().build();
         } else {
             task = new UkolProjektu();
-            task.setSplneno("N"); // SPLNENO nesmí být null podle obrázku ř. 4
-            task.setSwimline("Nezatříděné");
+            task.setSplneno("N");
+            // VYMAZÁNO: task.setSwimline("Nezatříděné"); <-- Tohle to celou dobu kazilo!
         }
 
         task.setNazev(request.getTitle());
         task.setPopis(request.getDescription());
 
-        // NOVÉ: Nastavení TYP_UKOLU z formuláře
-        // (Pokud by z nějakého důvodu přišel null, dáme výchozí hodnotu povolenou databází)
+        // --- NOVÉ: Dynamické uložení sloupce z frontendu ---
+        if (request.getSwimlane() != null && !request.getSwimlane().trim().isEmpty()) {
+            task.setSwimline(request.getSwimlane());
+        } else {
+            task.setSwimline("Nezatříděné");
+        }
+
         String typ = request.getTaskType() != null ? request.getTaskType() : "JEDNORAZOVY_UKOL";
         task.setTypUkolu(typ);
 
-        // NOVÉ: Ošetření omezení UKOLY_PROJEKTU_EXDEP z obrázku!
-        // Pokud je úkol jednorázový nebo projektový, počet opakování MUSÍ být zahozen (NULL).
         if ("JEDNORAZOVY_UKOL".equals(typ) || "UKOL_PROJEKTU".equals(typ)) {
             task.setPocetOpakovani(null);
         }
@@ -104,6 +107,8 @@ public class TaskApiController {
 
         return ResponseEntity.ok().build();
     }
+
+
 
     @PostMapping("/{id}/toggle")
     public ResponseEntity<?> toggleTaskStatus(@PathVariable Long id, @RequestBody Map<String, Boolean> payload) {
@@ -126,15 +131,20 @@ public class TaskApiController {
         return ResponseEntity.ok().build();
     }
 
+    // Úplně dole ve třídě TaskSaveRequest přidej getter a setter:
     public static class TaskSaveRequest {
         private Long id;
         private String title;
         private String description;
-        private Long priorityId; // NEW
-        private Long projectId;  // NEW
-
+        private Long priorityId;
+        private Long projectId;
         private String taskType;
 
+        // PŘIDÁNO:
+        private String swimlane;
+
+        public String getSwimlane() { return swimlane; }
+        public void setSwimlane(String swimlane) { this.swimlane = swimlane; }
         public Long getId() { return id; }
         public void setId(Long id) { this.id = id; }
         public String getTitle() { return title; }

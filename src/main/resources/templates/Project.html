@@ -14,10 +14,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/sidebar.css">
     <link rel="stylesheet" href="/css/task.css">
-    <link rel="stylesheet" href="/css/projects.css">
     <link rel="stylesheet" href="/css/global.css">
     <link rel="stylesheet" href="/css/footer.css">
     <link rel="stylesheet" href="/css/inbox.css">
+    <link rel="stylesheet" href="/css/projects.css">
 </head>
 
 <body>
@@ -32,7 +32,7 @@
 <div id="project-page" class="project-page hidden">
     <div class="project-page-inner">
         <div class="project-header">
-            <input id="project-title-input" class="project-title-input">
+            <input id="project-title-input" class="column-header project-title-input">
             <button id="saveProjectBtn" class="project-close-btn" style="font-size: 20px;">Uložit</button>
             <button class="project-close-btn" id="closeBtn">&times;</button>
         </div>
@@ -55,7 +55,7 @@
             <div class="info-row">
                 <div class="info-group">
                     <label>Kategorie</label>
-                    <select id="detail-category" class="shadow-input project-info-input">
+                    <select id="detail-category" class="column-header shadow-input">
                         <option value="">Vyberte kategorii...</option>
                         <!-- Zbytek se načte automaticky z DB -->
                     </select>
@@ -63,7 +63,7 @@
 
                 <div class="info-group">
                     <label>Stav</label>
-                    <select id="detail-state" class="shadow-input project-info-input">
+                    <select id="detail-state" class="column-header shadow-input">
                         <option value="">Vyberte stav...</option>
                         <!-- Načte se z DB -->
                     </select>
@@ -71,15 +71,15 @@
 
                 <div class="info-group">
                     <label>Datum založení</label>
-                    <input id="detail-created" class="shadow-input project-info-input" readonly>
+                    <input id="detail-created" class="column-header shadow-input" readonly>
                 </div>
                 <div class="info-group">
                     <label>Datum dokončení</label>
-                    <input id="detail-deadline" class="shadow-input project-info-input" placeholder="DD.MM.YYYY">
+                    <input id="detail-deadline" class="column-header shadow-input" placeholder="DD.MM.YYYY">
                 </div>
                 <div class="info-group">
                     <label>Založil</label>
-                    <input id="detail-owner" class="shadow-input project-info-input" readonly>
+                    <input id="detail-owner" class="column-header shadow-input" readonly>
                 </div>
             </div>
 
