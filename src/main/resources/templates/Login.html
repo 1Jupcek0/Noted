@@ -1,62 +1,90 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="cs" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
+    <title>Login / Noted</title>
     <link rel="stylesheet" href="/css/login.css">
     <link rel="stylesheet" href="/css/footer.css">
+
+    <style>
+        .msg { padding: 10px; margin-bottom: 15px; border-radius: 5px; text-align: center; font-size: 14px; font-weight: bold; }
+        .msg-error { background-color: rgba(219, 76, 63, 0.1); color: #db4c3f; border: 1px solid #db4c3f; }
+        .msg-success { background-color: rgba(76, 175, 80, 0.1); color: #4caf50; border: 1px solid #4caf50; }
+    </style>
 </head>
 
 <body>
-    <div class="auth-container">
-        <h1 class="title">NOTED</h1>
+<div class="auth-container">
+    <h1 class="title">NOTED</h1>
 
-        <div class="switcher">
-            <button id="loginBtn" class="active">Přihlásit se</button>
-            <button id="registerBtn">Registrovat</button>
+    <div class="switcher">
+        <button id="loginBtn" class="active">Přihlásit se</button>
+        <button id="registerBtn">Registrovat</button>
+    </div>
+
+    <form id="loginForm" th:action="@{/Login}" method="post" class="form active">
+
+        <div th:if="${param.error}" class="msg msg-error">
+            Špatné uživatelské jméno nebo heslo.
         </div>
 
-        <!-- LOGIN FORM -->
-        <form id="loginForm" th:action="@{/Login}" method="post" class="form active">
-            <input type="text" name="username" placeholder="Uživatelské jméno" required>
-            <input type="password" name="password" placeholder="Heslo" required>
-            <button type="submit">Přihlásit se</button>
-        </form>
+        <div th:if="${param.success}" class="msg msg-success">
+            Registrace byla úspěšná! Nyní se můžete přihlásit.
+        </div>
 
-        <!-- REGISTER FORM -->
-        <form id="registerForm" th:action="@{/Register}" th:object="${uzivatel}" method="post" class="form">
-            <input type="text" th:field="*{uzivatelskeJmeno}" placeholder="Uživatelské jméno" required>
-            <input type="password" th:field="*{heslo}" placeholder="Heslo" required>
-            <input type="email" th:field="*{email}" placeholder="E-mail">
-            <button type="submit">Registrovat</button>
-        </form>
+        <input type="text" name="username" placeholder="Uživatelské jméno" required>
+        <input type="password" name="password" placeholder="Heslo" required>
+        <button type="submit">Přihlásit se</button>
+    </form>
 
-    </div>
-        <footer class="app-footer">Jaroslav Špaček 1. semestr - Webové technologie</footer>
-    <script src="/js/inbox.js"></script>
-    <script>
-        const loginBtn = document.getElementById("loginBtn");
-        const registerBtn = document.getElementById("registerBtn");
+    <form id="registerForm" th:action="@{/Register}" th:object="${uzivatel}" method="post" class="form">
 
-        const loginForm = document.getElementById("loginForm");
-        const registerForm = document.getElementById("registerForm");
+        <div th:if="${param.registerError}" class="msg msg-error">
+            Toto uživatelské jméno nebo e-mail již existuje!
+        </div>
 
-        loginBtn.onclick = () => {
-            loginBtn.classList.add("active");
-            registerBtn.classList.remove("active");
-            loginForm.classList.add("active");
-            registerForm.classList.remove("active");
-        };
+        <input type="text" th:field="*{uzivatelskeJmeno}" placeholder="Uživatelské jméno" required>
+        <input type="password" th:field="*{heslo}" placeholder="Heslo" required>
+        <input type="email" th:field="*{email}" placeholder="E-mail" required>
+        <button type="submit">Registrovat</button>
+    </form>
 
-        registerBtn.onclick = () => {
-            registerBtn.classList.add("active");
-            loginBtn.classList.remove("active");
-            registerForm.classList.add("active");
-            loginForm.classList.remove("active");
-        };
+</div>
 
-    </script>
+<footer th:replace="~{components :: footer}"></footer>
+
+<script>
+    const loginBtn = document.getElementById("loginBtn");
+    const registerBtn = document.getElementById("registerBtn");
+
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+
+    function switchToLogin() {
+        loginBtn.classList.add("active");
+        registerBtn.classList.remove("active");
+        loginForm.classList.add("active");
+        registerForm.classList.remove("active");
+    }
+
+    function switchToRegister() {
+        registerBtn.classList.add("active");
+        loginBtn.classList.remove("active");
+        registerForm.classList.add("active");
+        loginForm.classList.remove("active");
+    }
+
+    loginBtn.onclick = switchToLogin;
+    registerBtn.onclick = switchToRegister;
+
+    // --- ZDE JE CHYTRÝ TRIK ---
+    // Pokud URL obsahuje "?registerError", automaticky přepneme na formulář registrace
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('registerError')) {
+        switchToRegister();
+    }
+</script>
 </body>
 </html>

@@ -240,3 +240,43 @@
         padding: 0;
     }
 }
+
+/* --- STYLY PRO PROFILOVKU V SIDEBARU --- */
+.sidebar-profile-link {
+    display: flex;
+    align-items: center;
+    gap: 12px; /* Mezera mezi fotkou a jménem */
+    text-decoration: none;
+    color: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* Kolečko pro fotku i pro text */
+.sidebar-avatar, .sidebar-avatar-text {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.sidebar-avatar {
+    object-fit: cover; /* Aby se fotka nedeformovala */
+}
+
+/* Jak má vypadat zástupné písmeno (Letter Avatar) */
+.sidebar-avatar-text {
+    /* Můžeš si dát jednolitou barvu, ale gradient vypadá víc profi! */
+    background: linear-gradient(135deg, var(--bg-gradient-1, #6b7bfb), var(--bg-gradient-2, #8b5cf6));
+    color: #ffffff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+/* Zajištění, aby se při sbaleném sidebaru schovalo jméno, ale fotka zůstala */
+.sidebar.collapsed .sidebar-profile-link span {
+    display: none;
+}

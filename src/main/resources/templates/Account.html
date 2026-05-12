@@ -91,6 +91,13 @@
                 <!-- TADY JE ZMĚNA: Přidán onclick -->
                 <button type="button" class="btn-save" onclick="saveProfile()">Uložit profil</button>
             </form>
+
+            <form th:action="@{/logout}" method="post" style="margin-top: 30px;">
+                <button type="submit" style="width: 100%; padding: 12px; background-color: transparent; border: 2px solid #db4c3f; color: #db4c3f; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s;" onmouseover="this.style.backgroundColor='#db4c3f'; this.style.color='#fff';" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#db4c3f';">
+                    <i class="fa-solid fa-right-from-bracket" style="margin-right: 8px;"></i> Odhlásit se
+                </button>
+            </form>
+        </section>
         </section>
 
         <!-- PRAVÁ STRANA: Předvolby (Tabulka PREFERENCE) -->

@@ -78,7 +78,7 @@ function createNewColumn() {
         <div class="task-list-container" style="min-height: 60px; padding-bottom: 10px;">
             </div>
         <div class="add-task-inline" onclick="openNewTaskModal(this)">
-            <i class="fa-solid fa-plus"></i>Přidat úkol
+            <i class="fa-solid fa-plus"></i>&nbsp;Přidat úkol
         </div>
     `;
 
@@ -171,7 +171,7 @@ function openNewTaskModal(buttonElement) {
     if (swimInput) swimInput.value = swimlaneName;
 
     const submitBtn = document.querySelector('.task-bottom-input .add');
-    if (submitBtn) submitBtn.textContent = 'Přidat úkol';
+    if (submitBtn) submitBtn.textContent = '&nbsp;Přidat úkol';
 
     showTaskModal();
 }

@@ -174,5 +174,10 @@ public class WebController {
 
         model.addAttribute("priorityList", allPriorities);
         model.addAttribute("projectList", userProjects);
+
+        if (logedUser.getProfilovyObrazek() != null) {
+            String base64Image = java.util.Base64.getEncoder().encodeToString(logedUser.getProfilovyObrazek());
+            model.addAttribute("avatarBase64", base64Image);
+        }
     }
 }

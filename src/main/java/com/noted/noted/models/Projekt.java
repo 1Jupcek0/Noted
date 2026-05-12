@@ -29,13 +29,13 @@ public class Projekt {
 
     // --- Cizí klíče (F) ---
 
-    @Column(name = "STAV_id_stavu", nullable = false)
+    @Column(name = "STAV_id_stavu")
     private Long idStavu;
 
     @Column(name = "UZIVATEL_id_uzivatele", nullable = false)
     private Long idUzivatele;
 
-    @Column(name = "KATEGORIE_id_kategorie", nullable = false)
+    @Column(name = "KATEGORIE_id_kategorie")
     private Long idKategorie;
 
     @Lob

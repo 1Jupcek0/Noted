@@ -15,8 +15,9 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/css/**", "/js/**", "/login", "/register").permitAll() // Veřejné cesty
-                        .requestMatchers("/Inbox", "/api/tasks/**").authenticated() // TYTO CESTY VYŽADUJÍ PŘIHLÁŠENÍ
+                        // TADY JE TA OPRAVA: Velké L a velké R, aby to přesně sedělo s Controllerem!
+                        .requestMatchers("/css/**", "/js/**", "/Login", "/Register").permitAll()
+                        .requestMatchers("/Inbox", "/api/tasks/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
@@ -25,7 +26,8 @@ public class SecurityConfig {
                         .permitAll()
                 )
                 .logout(logout -> logout
-                        .logoutSuccessUrl("/")
+                        // TADY JSEM PŘIDAL VYLEPŠENÍ: Po odhlášení je lepší jít na login, ne na "/"
+                        .logoutSuccessUrl("/Login?logout")
                         .permitAll()
                 );
 

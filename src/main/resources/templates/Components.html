@@ -47,7 +47,7 @@
                     <i class="fa-solid fa-trash"></i>
                 </button>
                 <button class="cancel" id="calceBtn" onclick="closeTaskModal()">Zrušit</button>
-                <button class="add" onclick="saveTask()">Přidat úkol</button>
+                <button class="add" onclick="saveTask()">&nbsp;Přidat úkol</button>
             </div>
         </div>
     </div>
@@ -58,7 +58,20 @@
 <!-- Upravená hlavička fragmentu: Přijímá 3 parametry -->
 <aside th:fragment="sidebar(activeTab, inboxCount, projectsCount)" class="sidebar">
     <div class="user-profile" sec:authorize="isAuthenticated()">
-        <a th:href="@{/Account}" style="text-decoration: none; color: inherit; font-weight: bold; cursor: pointer;" th:text="${user?.uzivatelskeJmeno}"></a>
+        <a th:href="@{/Account}" class="sidebar-profile-link">
+
+            <img th:if="${avatarBase64 != null}"
+                 th:src="'data:image/png;base64,' + ${avatarBase64}"
+                 class="sidebar-avatar">
+
+            <div th:if="${avatarBase64 == null}"
+                 class="sidebar-avatar-text"
+                 th:text="${#strings.substring(user?.uzivatelskeJmeno, 0, 1).toUpperCase()}">
+            </div>
+
+            <span th:text="${user?.uzivatelskeJmeno}"></span>
+        </a>
+
         <div class="top-actions">
             <i id="toggle-sidebar" class="fa-solid fa-table-columns"></i>
         </div>
@@ -67,7 +80,7 @@
     <ul class="nav-links">
         <li class="nav-item">
             <button class="nav-btn add-task-btn" onclick="openNewTaskModal()" style="width: 100%; cursor: pointer;">
-                <span class="left"><i class="fa-solid fa-circle-plus"></i><span>Přidat úkol</span></span>
+                <span class="left"><i class="fa-solid fa-circle-plus"></i><span>&nbsp;Přidat úkol</span></span>
             </button>
         </li>
 

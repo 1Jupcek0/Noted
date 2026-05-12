@@ -349,7 +349,7 @@ function loadProjectBoard(projectId) {
                     <div class="task-list-container" style="min-height: 60px; padding-bottom: 10px;">
                         ${tasksHtml}
                         <div class="add-task-inline" onclick="openNewTaskModalWithProject(${projectId}, this)">
-                            <i class="fa-solid fa-plus"></i>Přidat úkol
+                            <i class="fa-solid fa-plus"></i>&nbsp;Přidat úkol
                         </div>
                     </div>
                 `;
@@ -379,7 +379,7 @@ function createNewProjectColumn() {
         <input class="column-header shadow-input" value="Nový sloupec" placeholder="Zadejte název sloupce...">
         <div class="task-list-container" style="min-height: 60px; padding-bottom: 10px;"></div>
         <div class="add-task-inline" onclick="openNewTaskModalWithProject(${currentProjectId}, this)">
-            <i class="fa-solid fa-plus"></i>Přidat úkol
+            <i class="fa-solid fa-plus"></i>&nbsp;Přidat úkol
         </div>
     `;
 

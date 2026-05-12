@@ -1,8 +1,10 @@
 package com.noted.noted.controllers;
 
 import com.noted.noted.models.Preference;
+import com.noted.noted.models.Projekt;
 import com.noted.noted.models.Uzivatel;
 import com.noted.noted.repositories.PreferenceRepository;
+import com.noted.noted.repositories.ProjektRepository;
 import com.noted.noted.repositories.UzivatelRepository;
 import com.noted.noted.services.UzivatelService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +30,9 @@ public class AccountApiController {
 
     @Autowired
     private PreferenceRepository preferenceRepository;
+
+    @Autowired
+    private ProjektRepository projektRepository;
 
     // ULOŽENÍ OSOBNÍCH ÚDAJŮ
     @PostMapping("/profile")
@@ -72,6 +77,16 @@ public class AccountApiController {
             user.setIdPreference(savedPref.getId());
             uzivatelRepository.save(user);
         }
+
+        // Vytvoření defaultní schránky
+
+        Projekt proj = new Projekt();
+        proj.setDatumZalozeni(new Date());
+        proj.setDatumPosledniZmeny(new Date());
+        proj.setIdUzivatele(user.getId());
+        proj.setNazev("Schránka");
+
+        projektRepository.save(proj);
 
         return ResponseEntity.ok().build();
     }
