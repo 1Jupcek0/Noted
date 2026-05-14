@@ -1,4 +1,0 @@
-Aplikace pro správu osobního času (Noted)
-
-Hlavní stránka bude "dashboard" různých grafů a widgetů. V side menu bude nabýtka různých "modulů". 
-Poznámky (+sticky notes), Aplikace pro správu projektů/ koníčků (Habit tracker), Úkolníček a další moduly.

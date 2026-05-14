@@ -57,27 +57,32 @@ public class SearchApiController {
 
         String q = query.toLowerCase();
 
-        // 1. NAJDI PROJEKTY (Tohle je zjednodušené hledání. Pokud máš v DB tisíce záznamů, je lepší to řešit přes @Query v Repository)
+        // 0. Stáhneme VŠECHNY projekty přihlášeného uživatele (Tímto se izolujeme od zbytku DB)
         List<Projekt> userProjects = projektRepository.findByidUzivatele(prihlaseny.getId());
-        for (Projekt p : userProjects) {
-            boolean matchTitle = p.getNazev() != null && p.getNazev().toLowerCase().contains(q);
-            boolean matchDesc = p.getPopis() != null && p.getPopis().toLowerCase().contains(q);
 
-            if (matchTitle || matchDesc) {
+        // Nyní budeme procházet jen uživatelovy projekty
+        for (Projekt p : userProjects) {
+
+            // 1. ZKONTROLUJEME SAMOTNÝ PROJEKT
+            boolean matchProjectTitle = p.getNazev() != null && p.getNazev().toLowerCase().contains(q);
+            boolean matchProjectDesc = p.getPopis() != null && p.getPopis().toLowerCase().contains(q);
+
+            if (matchProjectTitle || matchProjectDesc) {
                 results.add(new SearchResult("PROJECT", p.getId(), "Projekt - " + p.getNazev(), p.getPopis(), p.getObrazekBase64(), false));
             }
-        }
 
-        // 2. NAJDI ÚKOLY (Tady záleží, jak máš úkoly propojené s uživatelem. Pokud přes projekt, musíš filtrovat.
-        // Pro ukázku prohledáme všechny a ty si to případně omezíš na `idUzivatele` jako u projektů).
-        List<UkolProjektu> vsechnyUkoly = ukolRepository.findAll(); // ZDE UPRAV PODLE SVÉHO REPOSITORY (např. najdi jen úkoly přihlášeného)
-        for (UkolProjektu u : vsechnyUkoly) {
-            boolean matchTitle = u.getNazev() != null && u.getNazev().toLowerCase().contains(q);
-            boolean matchDesc = u.getPopis() != null && u.getPopis().toLowerCase().contains(q);
+            // 2. ZKONTROLUJEME ÚKOLY V TOMTO PROJEKTU (Tím je 100% zaručeno, že hledáme jen ve vlastních datech)
+            // (Z předchozí komunikace vím, že metodu findByIdProjektu už v UkolProjektuRepository máš)
+            List<UkolProjektu> projectTasks = ukolRepository.findByIdProjektu(p.getId());
 
-            if (matchTitle || matchDesc) {
-                boolean isDone = "A".equals(u.getSplneno());
-                results.add(new SearchResult("TASK", u.getId(), "Úkol - " + u.getNazev(), u.getPopis(), null, isDone));
+            for (UkolProjektu u : projectTasks) {
+                boolean matchTaskTitle = u.getNazev() != null && u.getNazev().toLowerCase().contains(q);
+                boolean matchTaskDesc = u.getPopis() != null && u.getPopis().toLowerCase().contains(q);
+
+                if (matchTaskTitle || matchTaskDesc) {
+                    boolean isDone = "A".equals(u.getSplneno());
+                    results.add(new SearchResult("TASK", u.getId(), "Úkol - " + u.getNazev(), u.getPopis(), null, isDone));
+                }
             }
         }
 

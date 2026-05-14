@@ -68,9 +68,24 @@ public class ProjectApiController {
 
         response.put("imageBase64", project.getObrazekBase64());
 
-        response.put("owner", uzivatelRepository.getReferenceById(project.getIdUzivatele()).getUzivatelskeJmeno());
-        response.put("category", kategorieRepository.getReferenceById(project.getIdKategorie()).getNazev());
-        response.put("state", stavRepository.getReferenceById(project.getIdStavu()).getNazev());
+        // --- BEZPEČNÉ NAČÍTÁNÍ RELACÍ ---
+
+        // 1. Majitel
+        response.put("owner", project.getIdUzivatele() != null
+                ? uzivatelRepository.getReferenceById(project.getIdUzivatele()).getUzivatelskeJmeno()
+                : "");
+
+        // 2. Kategorie (Posíláme i ID, aby se na frontendu správně nastavil Select)
+        response.put("categoryId", project.getIdKategorie());
+        response.put("category", project.getIdKategorie() != null
+                ? kategorieRepository.getReferenceById(project.getIdKategorie()).getNazev()
+                : "");
+
+        // 3. Stav (Posíláme i ID, aby se na frontendu správně nastavil Select)
+        response.put("stateId", project.getIdStavu());
+        response.put("state", project.getIdStavu() != null
+                ? stavRepository.getReferenceById(project.getIdStavu()).getNazev()
+                : "");
 
         return ResponseEntity.ok(response);
     }
@@ -85,12 +100,21 @@ public class ProjectApiController {
             // Datum založení
             novyProjekt.setDatumZalozeni(new Date());
 
-            // 1. ULOŽENÍ KATEGORIE
-            Long catId = Long.parseLong(payload.get("category"));
-            novyProjekt.setIdKategorie(catId);
+            // --- OPRAVA: BEZPEČNÉ ULOŽENÍ KATEGORIE ---
+            String catStr = payload.get("category");
+            if (catStr != null && !catStr.trim().isEmpty()) {
+                novyProjekt.setIdKategorie(Long.parseLong(catStr));
+            } else {
+                novyProjekt.setIdKategorie(null);
+            }
 
-            Long stateId = Long.parseLong(payload.get("state"));
-            novyProjekt.setIdStavu(stateId);
+            // --- OPRAVA: BEZPEČNÉ ULOŽENÍ STAVU ---
+            String stateStr = payload.get("state");
+            if (stateStr != null && !stateStr.trim().isEmpty()) {
+                novyProjekt.setIdStavu(Long.parseLong(stateStr));
+            } else {
+                novyProjekt.setIdStavu(null);
+            }
 
             // 3. DEADLINE
             String deadlineStr = payload.get("deadline");
@@ -102,7 +126,6 @@ public class ProjectApiController {
             }
 
             Uzivatel prihlaseny = uzivatelService.getUserByUsername(principal.getName());
-
             novyProjekt.setIdUzivatele(prihlaseny.getId());
 
             String imageBase64 = payload.get("imageBase64");
@@ -131,11 +154,21 @@ public class ProjectApiController {
             existujiciProjekt.setNazev(payload.get("title"));
             existujiciProjekt.setPopis(payload.get("description"));
 
-            Long catId = Long.parseLong(payload.get("category"));
-            existujiciProjekt.setIdKategorie(catId);
+            // --- OPRAVA: BEZPEČNÉ ULOŽENÍ KATEGORIE ---
+            String catStr = payload.get("category");
+            if (catStr != null && !catStr.trim().isEmpty()) {
+                existujiciProjekt.setIdKategorie(Long.parseLong(catStr));
+            } else {
+                existujiciProjekt.setIdKategorie(null);
+            }
 
-
-            existujiciProjekt.setIdStavu(Long.parseLong(payload.get("state")));
+            // --- OPRAVA: BEZPEČNÉ ULOŽENÍ STAVU ---
+            String stateStr = payload.get("state");
+            if (stateStr != null && !stateStr.trim().isEmpty()) {
+                existujiciProjekt.setIdStavu(Long.parseLong(stateStr));
+            } else {
+                existujiciProjekt.setIdStavu(null);
+            }
 
             // 3. UPDATE DEADLINE
             String deadlineStr = payload.get("deadline");
@@ -160,7 +193,6 @@ public class ProjectApiController {
     public ResponseEntity<Map<String, List<UkolProjektu>>> getProjectTasks(@PathVariable Long id) {
 
         // 1. Vytáhneme všechny úkoly, které patří k tomuto projektu.
-        // POZOR: Tuto metodu (např. findByIdProjektu) si možná budeš muset přidat do UkolRepository!
         List<UkolProjektu> projectTasks = ukolRepository.findByIdProjektu(id);
 
         // 2. Připravíme prázdnou Mapu (Klíč = Název sloupce, Hodnota = Seznam úkolů)
@@ -169,7 +201,6 @@ public class ProjectApiController {
         // 3. Rozdělíme úkoly do sloupců
         for (UkolProjektu ukol : projectTasks) {
 
-            // Zkontroluj si, jak se ve tvé entitě Ukol jmenuje metoda pro sloupec (např. getSwimlane() nebo getSloupec())
             String sloupec = ukol.getSwimline();
 
             if (sloupec == null || sloupec.trim().isEmpty()) {
@@ -182,7 +213,6 @@ public class ProjectApiController {
             groupedTasks.get(sloupec).add(ukol);
         }
 
-        // 4. Vrátíme JSON ve formátu: { "To Do": [ukol1], "Hotovo": [ukol2, ukol3] }
         return ResponseEntity.ok(groupedTasks);
     }
 
@@ -207,10 +237,6 @@ public class ProjectApiController {
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteProject(@PathVariable Long id) {
         // Smazání projektu.
-        // POZOR: Pokud máš v DB úkoly spojené s projektem (Foreign Key),
-        // ujisti se, že máš v DB nastaveno "ON DELETE CASCADE", jinak ti
-        // to tady může hodit ConstraintViolationException. Případně před
-        // smazáním projektu smaž jeho úkoly pomocí repozitáře úkolů.
         projektRepository.deleteById(id);
         return ResponseEntity.ok().build();
     }
