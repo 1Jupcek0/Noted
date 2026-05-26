@@ -16,7 +16,8 @@ public class Jazyk {
     @Column(name = "kod", nullable = false, length = 5, unique = true)
     private String kod;
 
-    // Gettery a Settery
+    public Jazyk() {}
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getNazev() { return nazev; }

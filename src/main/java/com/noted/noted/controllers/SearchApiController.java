@@ -17,25 +17,146 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/search")
 public class SearchApiController {
+    private final ProjektRepository m_projektRepository;
+    private final UkolProjektuRepository m_ukolRepository;
+    private final UzivatelService m_uzivatelService;
 
+    /**
+     * Konstruktor pro injektování závislostí.
+     *
+     * @param projektRepository Repozitář pro přístup k projektům.
+     * @param ukolRepository    Repozitář pro přístup k úkolům.
+     * @param uzivatelService   Služba zapouzdřující logiku uživatelů.
+     */
     @Autowired
-    private ProjektRepository projektRepository;
+    public SearchApiController(ProjektRepository projektRepository,
+                               UkolProjektuRepository ukolRepository,
+                               UzivatelService uzivatelService) {
+        this.m_projektRepository = projektRepository;
+        this.m_ukolRepository = ukolRepository;
+        this.m_uzivatelService = uzivatelService;
+    }
 
-    @Autowired
-    private UkolProjektuRepository ukolRepository;
+    // -------------------------------------------------------------------------
+    // Endpoints
+    // -------------------------------------------------------------------------
 
-    @Autowired
-    private UzivatelService uzivatelService;
+    /**
+     * Fulltextové vyhledávání v projektech a úkolech aktuálně přihlášeného uživatele.
+     *
+     * @param query     Hledaný text zadaný uživatelem z frontendu.
+     * @param principal Objekt reprezentující aktuálně přihlášeného uživatele (Spring Security).
+     * @return ResponseEntity obsahující seznam výsledků (SearchResult) odpovídajících hledání.
+     */
+    @GetMapping
+    public ResponseEntity<List<SearchResult>> search(@RequestParam("q") String query, Principal principal) {
+        List<SearchResult> results = new ArrayList<>();
 
-    // Pomocná třída pro sjednocení výsledků (Projekty i Úkoly v jednom listu)
+        if (query == null || query.trim().isEmpty()) {
+            return ResponseEntity.ok(results);
+        }
+
+        Uzivatel prihlaseny = m_uzivatelService.getUserByUsername(principal.getName());
+
+        if (prihlaseny == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        String q = query.toLowerCase();
+
+        // 0. Stáhneme VŠECHNY projekty přihlášeného uživatele (Tímto se izolujeme od zbytku DB)
+        List<Projekt> userProjects = m_projektRepository.findByIdUzivatele(prihlaseny.getId());
+
+        // Nyní budeme procházet jen uživatelovy projekty a delegovat prohledávání na privátní metody
+        for (Projekt p : userProjects) {
+            searchInProject(p, q, results);
+            searchInTasks(p.getId(), q, results);
+        }
+
+        return ResponseEntity.ok(results);
+    }
+
+    // -------------------------------------------------------------------------
+    // Pomocné privátní metody
+    // -------------------------------------------------------------------------
+
+    /**
+     * Zkontroluje, zda daný projekt odpovídá hledanému výrazu, a případně jej přidá do výsledků.
+     *
+     * @param project Projekt k prohledání.
+     * @param query   Hledaný text (převedený na malá písmena).
+     * @param results Seznam, do kterého se ukládají nalezené výsledky.
+     */
+    private void searchInProject(Projekt project, String query, List<SearchResult> results) {
+        boolean matchTitle = project.getNazev() != null && project.getNazev().toLowerCase().contains(query);
+        boolean matchDesc = project.getPopis() != null && project.getPopis().toLowerCase().contains(query);
+
+        if (matchTitle || matchDesc) {
+            results.add(new SearchResult(
+                    "PROJECT",
+                    project.getId(),
+                    "Projekt - " + project.getNazev(),
+                    project.getPopis(),
+                    project.getObrazekBase64(),
+                    false
+            ));
+        }
+    }
+
+    /**
+     * Stáhne úkoly patřící do konkrétního projektu, prohledá je a shodující se přidá do výsledků.
+     *
+     * @param projectId ID domovského projektu, jehož úkoly se mají prohledat.
+     * @param query     Hledaný text (převedený na malá písmena).
+     * @param results   Seznam, do kterého se ukládají nalezené výsledky.
+     */
+    private void searchInTasks(Long projectId, String query, List<SearchResult> results) {
+        List<UkolProjektu> projectTasks = m_ukolRepository.findByIdProjektu(projectId);
+
+        for (UkolProjektu u : projectTasks) {
+            boolean matchTitle = u.getNazev() != null && u.getNazev().toLowerCase().contains(query);
+            boolean matchDesc = u.getPopis() != null && u.getPopis().toLowerCase().contains(query);
+
+            if (matchTitle || matchDesc) {
+                boolean isDone = "A".equals(u.getSplneno());
+                results.add(new SearchResult(
+                        "TASK",
+                        u.getId(),
+                        "Úkol - " + u.getNazev(),
+                        u.getPopis(),
+                        null,
+                        isDone
+                ));
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // DTO Třídy
+    // -------------------------------------------------------------------------
+
+    /**
+     * Pomocná Data Transfer Object (DTO) třída pro sjednocení výsledků hledání.
+     * Zapouzdřuje data projektů i úkolů do jednotného formátu pro odeslání na frontend.
+     */
     public static class SearchResult {
-        public String type; // "PROJECT" nebo "TASK"
-        public Long id;
-        public String title;
-        public String description;
-        public String imageBase64; // Jen pro projekty
-        public boolean completed;  // Jen pro úkoly
 
+        private String type;
+        private Long id;
+        private String title;
+        private String description;
+        private String imageBase64;
+        private boolean completed;
+
+        /**
+         * Konstruktor pro vytvoření výsledku hledání.
+         * * @param type        Typ výsledku ("PROJECT" nebo "TASK").
+         * @param id          ID entity.
+         * @param title       Titulek výsledku (název projektu nebo úkolu).
+         * @param description Popis entity.
+         * @param imageBase64 Obrázek (pouze pro projekty).
+         * @param completed   Příznak dokončení (pouze pro úkoly).
+         */
         public SearchResult(String type, Long id, String title, String description, String imageBase64, boolean completed) {
             this.type = type;
             this.id = id;
@@ -44,48 +165,29 @@ public class SearchApiController {
             this.imageBase64 = imageBase64;
             this.completed = completed;
         }
-    }
 
-    @GetMapping
-    public ResponseEntity<List<SearchResult>> search(@RequestParam("q") String query, Principal principal) {
-        Uzivatel prihlaseny = uzivatelService.getUserByUsername(principal.getName());
-        List<SearchResult> results = new ArrayList<>();
-
-        if (query == null || query.trim().isEmpty()) {
-            return ResponseEntity.ok(results);
+        public String getType() {
+            return type;
         }
 
-        String q = query.toLowerCase();
-
-        // 0. Stáhneme VŠECHNY projekty přihlášeného uživatele (Tímto se izolujeme od zbytku DB)
-        List<Projekt> userProjects = projektRepository.findByidUzivatele(prihlaseny.getId());
-
-        // Nyní budeme procházet jen uživatelovy projekty
-        for (Projekt p : userProjects) {
-
-            // 1. ZKONTROLUJEME SAMOTNÝ PROJEKT
-            boolean matchProjectTitle = p.getNazev() != null && p.getNazev().toLowerCase().contains(q);
-            boolean matchProjectDesc = p.getPopis() != null && p.getPopis().toLowerCase().contains(q);
-
-            if (matchProjectTitle || matchProjectDesc) {
-                results.add(new SearchResult("PROJECT", p.getId(), "Projekt - " + p.getNazev(), p.getPopis(), p.getObrazekBase64(), false));
-            }
-
-            // 2. ZKONTROLUJEME ÚKOLY V TOMTO PROJEKTU (Tím je 100% zaručeno, že hledáme jen ve vlastních datech)
-            // (Z předchozí komunikace vím, že metodu findByIdProjektu už v UkolProjektuRepository máš)
-            List<UkolProjektu> projectTasks = ukolRepository.findByIdProjektu(p.getId());
-
-            for (UkolProjektu u : projectTasks) {
-                boolean matchTaskTitle = u.getNazev() != null && u.getNazev().toLowerCase().contains(q);
-                boolean matchTaskDesc = u.getPopis() != null && u.getPopis().toLowerCase().contains(q);
-
-                if (matchTaskTitle || matchTaskDesc) {
-                    boolean isDone = "A".equals(u.getSplneno());
-                    results.add(new SearchResult("TASK", u.getId(), "Úkol - " + u.getNazev(), u.getPopis(), null, isDone));
-                }
-            }
+        public Long getId() {
+            return id;
         }
 
-        return ResponseEntity.ok(results);
+        public String getTitle() {
+            return title;
+        }
+
+        public String getDescription() {
+            return description;
+        }
+
+        public String getImageBase64() {
+            return imageBase64;
+        }
+
+        public boolean isCompleted() {
+            return completed;
+        }
     }
 }

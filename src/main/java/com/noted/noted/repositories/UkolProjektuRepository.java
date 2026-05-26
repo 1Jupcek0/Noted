@@ -11,16 +11,16 @@ import java.util.List;
 @Repository
 public interface UkolProjektuRepository extends JpaRepository<UkolProjektu, Long> {
 
-    // Najde všechny úkoly patřící konkrétnímu projektu (díky Spring magii netřeba @Query)
+    // Zase čisté Spring Data kouzlo
     List<UkolProjektu> findByIdProjektu(Long idProjektu);
 
-    // Najde úkoly, které aktuálně nejsou přiřazené k žádnému projektu (idProjektu je null)
     List<UkolProjektu> findByIdProjektuIsNull();
 
     @Query("SELECT u FROM UkolProjektu u WHERE u.idProjektu IN " +
             "(SELECT p.id FROM Projekt p WHERE p.nazev = 'Schránka' AND p.idUzivatele = :idUzivatele)")
     List<UkolProjektu> findUkolyVeSchrance(@Param("idUzivatele") Long idUzivatele);
 
+    // Nativní SQL
     @Query(value = "SELECT COUNT(u.id_ukol_projektu) FROM UKOLY_PROJEKTU u " +
             "JOIN PROJEKTY p ON u.PROJEKT_id_projektu = p.id_projektu " +
             "WHERE p.nazev = :nazevProjektu " +

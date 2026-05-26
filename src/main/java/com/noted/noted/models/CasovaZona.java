@@ -16,7 +16,8 @@ public class CasovaZona {
     @Column(name = "format", nullable = false, length = 255)
     private String format;
 
-    // Gettery a Settery
+    public CasovaZona() {}
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getNazev() { return nazev; }

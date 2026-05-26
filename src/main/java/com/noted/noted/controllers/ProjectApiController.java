@@ -10,46 +10,78 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
 @RestController
 @RequestMapping("/api/projects")
 public class ProjectApiController {
+    private final ProjektRepository m_projektRepository;
+    private final UzivatelRepository m_uzivatelRepository;
+    private final KategorieRepository m_kategorieRepository;
+    private final UkolProjektuRepository m_ukolRepository;
+    private final StavRepository m_stavRepository;
+    private final UzivatelService m_uzivatelService;
 
+    /**
+     * Konstruktor pro injektování závislostí.
+     *
+     * @param projektRepository   Repozitář pro přístup k projektům.
+     * @param uzivatelRepository  Repozitář pro přístup k uživatelům.
+     * @param kategorieRepository Repozitář pro přístup ke kategoriím.
+     * @param ukolRepository      Repozitář pro přístup k úkolům.
+     * @param stavRepository      Repozitář pro přístup ke stavům.
+     * @param uzivatelService     Služba zapouzdřující logiku uživatelů.
+     */
     @Autowired
-    private ProjektRepository projektRepository;
+    public ProjectApiController(ProjektRepository projektRepository,
+                                UzivatelRepository uzivatelRepository,
+                                KategorieRepository kategorieRepository,
+                                UkolProjektuRepository ukolRepository,
+                                StavRepository stavRepository,
+                                UzivatelService uzivatelService) {
+        this.m_projektRepository = projektRepository;
+        this.m_uzivatelRepository = uzivatelRepository;
+        this.m_kategorieRepository = kategorieRepository;
+        this.m_ukolRepository = ukolRepository;
+        this.m_stavRepository = stavRepository;
+        this.m_uzivatelService = uzivatelService;
+    }
 
-    @Autowired
-    private UzivatelRepository uzivatelRepository;
+    // -------------------------------------------------------------------------
+    // Endpoints
+    // -------------------------------------------------------------------------
 
-    @Autowired
-    private KategorieRepository kategorieRepository;
-
-    @Autowired
-    private UkolProjektuRepository ukolRepository;
-
-    @Autowired
-    private StavRepository stavRepository;
-
-    @Autowired
-    private UzivatelService uzivatelService;
-
-    // NOVÉ: Endpoint pro stažení všech kategorií
+    /**
+     * Vrací seznam všech dostupných kategorií.
+     *
+     * @return ResponseEntity obsahující JSON pole všech kategorií.
+     */
     @GetMapping("/categories")
     public ResponseEntity<?> getAllCategories() {
-        return ResponseEntity.ok(kategorieRepository.findAll());
+        return ResponseEntity.ok(m_kategorieRepository.findAll());
     }
 
-    // NOVÉ: Endpoint pro stažení všech priorit
+    /**
+     * Vrací seznam všech dostupných stavů.
+     *
+     * @return ResponseEntity obsahující JSON pole všech stavů.
+     */
     @GetMapping("/states")
     public ResponseEntity<?> getAllStates() {
-        return ResponseEntity.ok(stavRepository.findAll());
+        return ResponseEntity.ok(m_stavRepository.findAll());
     }
 
+    /**
+     * Získá detail konkrétního projektu podle jeho ID.
+     *
+     * @param id ID hledaného projektu.
+     * @return ResponseEntity obsahující mapu s detaily projektu, nebo 404 (Not Found).
+     */
     @GetMapping("/{id}")
     public ResponseEntity<Map<String, Object>> getProjectById(@PathVariable Long id) {
-        Optional<Projekt> optionalProject = projektRepository.findById(id);
+        Optional<Projekt> optionalProject = m_projektRepository.findById(id);
 
         if (optionalProject.isEmpty()) {
             return ResponseEntity.notFound().build();
@@ -58,80 +90,61 @@ public class ProjectApiController {
         Projekt project = optionalProject.get();
         Map<String, Object> response = new HashMap<>();
 
-        // Map native fields
+        // Mapování nativních polí
         response.put("id", project.getId());
         response.put("title", project.getNazev());
         response.put("description", project.getPopis());
-
         response.put("createdAt", project.getDatumZalozeni() != null ? project.getDatumZalozeni().toString() : "");
         response.put("deadline", project.getDatumPosledniZmeny() != null ? project.getDatumPosledniZmeny().toString() : "");
-
         response.put("imageBase64", project.getObrazekBase64());
 
-        // --- BEZPEČNÉ NAČÍTÁNÍ RELACÍ ---
-
-        // 1. Majitel
+        // Bezpečné načítání relací
         response.put("owner", project.getIdUzivatele() != null
-                ? uzivatelRepository.getReferenceById(project.getIdUzivatele()).getUzivatelskeJmeno()
+                ? m_uzivatelRepository.getReferenceById(project.getIdUzivatele()).getUzivatelskeJmeno()
                 : "");
 
-        // 2. Kategorie (Posíláme i ID, aby se na frontendu správně nastavil Select)
         response.put("categoryId", project.getIdKategorie());
         response.put("category", project.getIdKategorie() != null
-                ? kategorieRepository.getReferenceById(project.getIdKategorie()).getNazev()
+                ? m_kategorieRepository.getReferenceById(project.getIdKategorie()).getNazev()
                 : "");
 
-        // 3. Stav (Posíláme i ID, aby se na frontendu správně nastavil Select)
         response.put("stateId", project.getIdStavu());
         response.put("state", project.getIdStavu() != null
-                ? stavRepository.getReferenceById(project.getIdStavu()).getNazev()
+                ? m_stavRepository.getReferenceById(project.getIdStavu()).getNazev()
                 : "");
 
         return ResponseEntity.ok(response);
     }
 
+    /**
+     * Vytvoří nový projekt pro aktuálně přihlášeného uživatele.
+     *
+     * @param payload   Mapa obsahující data nového projektu.
+     * @param principal Objekt reprezentující aktuálně přihlášeného uživatele.
+     * @return ResponseEntity s informací o úspěchu a ID nového projektu, nebo 400 (Bad Request) při chybě.
+     */
     @PostMapping
     public ResponseEntity<?> createNewProject(@RequestBody Map<String, String> payload, Principal principal) {
         try {
             Projekt novyProjekt = new Projekt();
             novyProjekt.setNazev(payload.get("title"));
             novyProjekt.setPopis(payload.get("description"));
-
-            // Datum založení
             novyProjekt.setDatumZalozeni(new Date());
 
-            // --- OPRAVA: BEZPEČNÉ ULOŽENÍ KATEGORIE ---
-            String catStr = payload.get("category");
-            if (catStr != null && !catStr.trim().isEmpty()) {
-                novyProjekt.setIdKategorie(Long.parseLong(catStr));
-            } else {
-                novyProjekt.setIdKategorie(null);
-            }
+            // Bezpečné uložení relací
+            novyProjekt.setIdKategorie(parseIdFromPayload(payload.get("category")));
+            novyProjekt.setIdStavu(parseIdFromPayload(payload.get("state")));
 
-            // --- OPRAVA: BEZPEČNÉ ULOŽENÍ STAVU ---
-            String stateStr = payload.get("state");
-            if (stateStr != null && !stateStr.trim().isEmpty()) {
-                novyProjekt.setIdStavu(Long.parseLong(stateStr));
-            } else {
-                novyProjekt.setIdStavu(null);
-            }
+            // Deadline
+            novyProjekt.setDatumPosledniZmeny(parseDateFromPayload(payload.get("deadline")));
 
-            // 3. DEADLINE
-            String deadlineStr = payload.get("deadline");
-            if (deadlineStr != null && !deadlineStr.isEmpty()) {
-                SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy");
-                novyProjekt.setDatumPosledniZmeny(sdf.parse(deadlineStr));
-            } else {
-                novyProjekt.setDatumPosledniZmeny(new Date());
-            }
-
-            Uzivatel prihlaseny = uzivatelService.getUserByUsername(principal.getName());
+            // Propojení s přihlášeným uživatelem
+            Uzivatel prihlaseny = m_uzivatelService.getUserByUsername(principal.getName());
             novyProjekt.setIdUzivatele(prihlaseny.getId());
 
-            String imageBase64 = payload.get("imageBase64");
-            novyProjekt.setObrazekBase64(imageBase64);
+            novyProjekt.setObrazekBase64(payload.get("imageBase64"));
 
-            projektRepository.save(novyProjekt);
+            m_projektRepository.save(novyProjekt);
 
             return ResponseEntity.ok(Map.of("message", "Projekt vytvořen", "id", novyProjekt.getId()));
         } catch (Exception e) {
@@ -140,47 +153,39 @@ public class ProjectApiController {
         }
     }
 
+    /**
+     * Aktualizuje existující projekt.
+     *
+     * @param id      ID upravovaného projektu.
+     * @param payload Mapa obsahující nová data projektu.
+     * @return ResponseEntity s informací o úspěchu, 404 (Not Found) pokud projekt neexistuje, nebo 400 (Bad Request) při chybě.
+     */
     @PutMapping("/{id}")
     public ResponseEntity<?> updateProject(@PathVariable Long id, @RequestBody Map<String, String> payload) {
         try {
-            Optional<Projekt> existingProjectOpt = projektRepository.findById(id);
+            Optional<Projekt> existingProjectOpt = m_projektRepository.findById(id);
 
             if (existingProjectOpt.isEmpty()) {
                 return ResponseEntity.notFound().build();
             }
 
             Projekt existujiciProjekt = existingProjectOpt.get();
-
             existujiciProjekt.setNazev(payload.get("title"));
             existujiciProjekt.setPopis(payload.get("description"));
 
-            // --- OPRAVA: BEZPEČNÉ ULOŽENÍ KATEGORIE ---
-            String catStr = payload.get("category");
-            if (catStr != null && !catStr.trim().isEmpty()) {
-                existujiciProjekt.setIdKategorie(Long.parseLong(catStr));
-            } else {
-                existujiciProjekt.setIdKategorie(null);
+            // Bezpečné uložení relací
+            existujiciProjekt.setIdKategorie(parseIdFromPayload(payload.get("category")));
+            existujiciProjekt.setIdStavu(parseIdFromPayload(payload.get("state")));
+
+            // Update Deadline
+            Date parsedDate = parseDateFromPayload(payload.get("deadline"));
+            if (parsedDate != null) {
+                existujiciProjekt.setDatumPosledniZmeny(parsedDate);
             }
 
-            // --- OPRAVA: BEZPEČNÉ ULOŽENÍ STAVU ---
-            String stateStr = payload.get("state");
-            if (stateStr != null && !stateStr.trim().isEmpty()) {
-                existujiciProjekt.setIdStavu(Long.parseLong(stateStr));
-            } else {
-                existujiciProjekt.setIdStavu(null);
-            }
+            existujiciProjekt.setObrazekBase64(payload.get("imageBase64"));
 
-            // 3. UPDATE DEADLINE
-            String deadlineStr = payload.get("deadline");
-            if (deadlineStr != null && !deadlineStr.isEmpty()) {
-                SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy");
-                existujiciProjekt.setDatumPosledniZmeny(sdf.parse(deadlineStr));
-            }
-
-            String imageBase64 = payload.get("imageBase64");
-            existujiciProjekt.setObrazekBase64(imageBase64);
-
-            projektRepository.save(existujiciProjekt);
+            m_projektRepository.save(existujiciProjekt);
 
             return ResponseEntity.ok(Map.of("message", "Projekt úspěšně aktualizován", "id", existujiciProjekt.getId()));
         } catch (Exception e) {
@@ -189,18 +194,18 @@ public class ProjectApiController {
         }
     }
 
+    /**
+     * Získá všechny úkoly patřící ke konkrétnímu projektu a seskupí je podle sloupců (Swimlanes).
+     *
+     * @param id ID projektu.
+     * @return ResponseEntity obsahující mapu strukturovanou jako { "Název sloupce" : [Seznam úkolů] }.
+     */
     @GetMapping("/{id}/tasks")
     public ResponseEntity<Map<String, List<UkolProjektu>>> getProjectTasks(@PathVariable Long id) {
-
-        // 1. Vytáhneme všechny úkoly, které patří k tomuto projektu.
-        List<UkolProjektu> projectTasks = ukolRepository.findByIdProjektu(id);
-
-        // 2. Připravíme prázdnou Mapu (Klíč = Název sloupce, Hodnota = Seznam úkolů)
+        List<UkolProjektu> projectTasks = m_ukolRepository.findByIdProjektu(id);
         Map<String, List<UkolProjektu>> groupedTasks = new HashMap<>();
 
-        // 3. Rozdělíme úkoly do sloupců
         for (UkolProjektu ukol : projectTasks) {
-
             String sloupec = ukol.getSwimline();
 
             if (sloupec == null || sloupec.trim().isEmpty()) {
@@ -216,17 +221,23 @@ public class ProjectApiController {
         return ResponseEntity.ok(groupedTasks);
     }
 
+    /**
+     * Přepne stav oblíbenosti projektu (přidá/odebere hvězdičku).
+     *
+     * @param id ID projektu.
+     * @return ResponseEntity se statusem 200 (OK) a novým stavem, nebo 404 (Not Found).
+     */
     @PostMapping("/{id}/favorite")
     public ResponseEntity<?> toggleFavorite(@PathVariable Long id) {
-        Optional<Projekt> projektOpt = projektRepository.findById(id);
+        Optional<Projekt> projektOpt = m_projektRepository.findById(id);
+
         if (projektOpt.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
 
         Projekt projekt = projektOpt.get();
-        // Přepneme hodnotu (true -> false / false -> true)
         projekt.setOblibene(!projekt.isOblibene());
-        projektRepository.save(projekt);
+        m_projektRepository.save(projekt);
 
         return ResponseEntity.ok(Map.of(
                 "isFavorite", projekt.isOblibene(),
@@ -234,10 +245,57 @@ public class ProjectApiController {
                 "nazev", projekt.getNazev()
         ));
     }
+
+    /**
+     * Smaže projekt z databáze.
+     *
+     * @param id ID odstraňovaného projektu.
+     * @return ResponseEntity se statusem 200 (OK).
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteProject(@PathVariable Long id) {
-        // Smazání projektu.
-        projektRepository.deleteById(id);
+        m_projektRepository.deleteById(id);
         return ResponseEntity.ok().build();
+    }
+
+    // -------------------------------------------------------------------------
+    // Pomocné privátní metody
+    // -------------------------------------------------------------------------
+
+    /**
+     * Bezpečně získá instanci typu Long ze String payloadu.
+     * Zamezuje chybě NumberFormatException.
+     *
+     * @param value Textová reprezentace ID.
+     * @return Naparsované ID typu Long, nebo null, pokud je vstup prázdný či neplatný.
+     */
+    private Long parseIdFromPayload(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return Long.parseLong(value);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Bezpečně získá instanci typu Date ze String payloadu.
+     * Zamezuje chybě ParseException.
+     *
+     * @param dateStr Textová reprezentace data ve formátu "dd.MM.yyyy".
+     * @return Naparsované Date, nebo null pokud je vstup prázdný či neplatný (při tvorbě se vrací aktuální datum).
+     */
+    private Date parseDateFromPayload(String dateStr) {
+        if (dateStr == null || dateStr.trim().isEmpty()) {
+            return new Date(); // Výchozí návrat při tvorbě, u updatu se ošetřuje
+        }
+        try {
+            SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy");
+            return sdf.parse(dateStr);
+        } catch (ParseException e) {
+            return new Date();
+        }
     }
 }

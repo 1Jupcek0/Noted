@@ -13,19 +13,10 @@ public class Kategorie {
     @Column(name = "nazev")
     private String nazev;
 
-    public Long getId() {
-        return id;
-    }
+    public Kategorie() {}
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getNazev() {
-        return nazev;
-    }
-
-    public void setNazev(String nazev) {
-        this.nazev = nazev;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getNazev() { return nazev; }
+    public void setNazev(String nazev) { this.nazev = nazev; }
 }

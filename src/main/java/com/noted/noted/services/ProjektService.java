@@ -2,36 +2,73 @@ package com.noted.noted.services;
 
 import com.noted.noted.models.Projekt;
 import com.noted.noted.repositories.ProjektRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
 public class ProjektService {
-    private final ProjektRepository m_repository;
+    private final ProjektRepository m_projektRepository;
 
-    public ProjektService(ProjektRepository repo) {
-        this.m_repository = repo;
+
+    /**
+     * Konstruktor pro injektování závislostí.
+     *
+     * @param projektRepository Repozitář pro manipulaci s projekty.
+     */
+    @Autowired
+    public ProjektService(ProjektRepository projektRepository) {
+        this.m_projektRepository = projektRepository;
     }
 
-    public List<Projekt> findAll(){
-        return m_repository.findAll();
+    /**
+     * Získá všechny projekty v databázi.
+     *
+     * @return Seznam všech projektů.
+     */
+    public List<Projekt> findAll() {
+        return m_projektRepository.findAll();
     }
 
-    public List<Projekt> getAllUsersProjects(Long userId){
-        return m_repository.findByidUzivatele(userId);
+    /**
+     * Získá všechny projekty patřící konkrétnímu uživateli.
+     *
+     * @param userId ID vlastníka.
+     * @return Seznam uživatelových projektů.
+     */
+    public List<Projekt> getAllUsersProjects(Long userId) {
+        return m_projektRepository.findByIdUzivatele(userId);
     }
 
-    public List<Projekt> getProjectsForUserWOInbox(Long userId){
-        return m_repository.getProjectsForUserWOInbox(userId);
+    /**
+     * Získá všechny projekty uživatele s výjimkou výchozí "Schránky".
+     *
+     * @param userId ID vlastníka.
+     * @return Seznam filtrovaných projektů.
+     */
+    public List<Projekt> getProjectsForUserWOInbox(Long userId) {
+        return m_projektRepository.getProjectsForUserWOInbox(userId);
     }
 
+    /**
+     * Alternativní metoda pro vyhledání projektů podle uživatele.
+     *
+     * @param idUzivatele ID vlastníka.
+     * @return Seznam projektů.
+     */
     public List<Projekt> najdiProjektyPodleUzivatele(Long idUzivatele) {
-        return m_repository.najdiProjektyPodleUzivatele(idUzivatele);
+        return m_projektRepository.najdiProjektyPodleUzivatele(idUzivatele);
     }
 
-    public Long getCountUsersProjectsAccept(String projectName, Long userId){
-        return m_repository.getCountUsersProjectsAccept(projectName, userId);
+    /**
+     * Spočítá počet projektů uživatele, kromě specifikovaného názvu.
+     *
+     * @param projectName Název k vyloučení (např. "Schránka").
+     * @param userId      ID uživatele.
+     * @return Počet odpovídajících projektů.
+     */
+    public Long getCountUsersProjectsAccept(String projectName, Long userId) {
+        return m_projektRepository.getCountUsersProjectsAccept(projectName, userId);
     }
-
 }

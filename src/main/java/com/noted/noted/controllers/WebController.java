@@ -14,170 +14,248 @@ import java.util.*;
 
 @Controller
 public class WebController {
-
-    private final UzivatelService m_UzivatelService;
-    private final ProjektService m_ProjektService;
-    private final UkolProjektuService m_UkolProjektuService;
-    private final PriorityRepository m_PriorityRepository;
-
+    private final UzivatelService m_uzivatelService;
+    private final ProjektService m_projektService;
+    private final UkolProjektuService m_ukolProjektuService;
+    private final PriorityRepository m_priorityRepository;
     private final ProjektRepository m_projektRepository;
+    private final JazykRepository m_jazykRepository;
+    private final CasovaZonaRepository m_casovaZonaRepository;
+    private final FormatCasuRepository m_formatCasuRepository;
+    private final PreferenceRepository m_preferenceRepository;
 
+    /**
+     * Hlavní konstruktor pro injektování všech závislostí.
+     *
+     * @param uzivatelService       Služba pro uživatele.
+     * @param projektService        Služba pro projekty.
+     * @param ukolProjektuService   Služba pro úkoly.
+     * @param priorityRepository    Repozitář priorit.
+     * @param projektRepository     Repozitář projektů.
+     * @param jazykRepository       Repozitář jazyků.
+     * @param casovaZonaRepository  Repozitář časových zón.
+     * @param formatCasuRepository  Repozitář formátů času.
+     * @param preferenceRepository  Repozitář preferencí.
+     */
     @Autowired
-    private JazykRepository m_JazykRepository;
-
-    @Autowired
-    private CasovaZonaRepository m_CasovaZonaRepository;
-
-    @Autowired
-    private FormatCasuRepository m_FormatCasuRepository;
-
-    @Autowired
-    private PreferenceRepository m_PreferenceRepository;
-
-    public WebController(UzivatelService uzivatelService, ProjektService projektService, UkolProjektuService ukolProjektuService,
-                         PriorityRepository priorityRepository, ProjektRepository projektRepository) {
-        this.m_UzivatelService = uzivatelService;
-        this.m_ProjektService = projektService;
-        this.m_UkolProjektuService = ukolProjektuService;
-        this.m_PriorityRepository = priorityRepository;
+    public WebController(UzivatelService uzivatelService,
+                         ProjektService projektService,
+                         UkolProjektuService ukolProjektuService,
+                         PriorityRepository priorityRepository,
+                         ProjektRepository projektRepository,
+                         JazykRepository jazykRepository,
+                         CasovaZonaRepository casovaZonaRepository,
+                         FormatCasuRepository formatCasuRepository,
+                         PreferenceRepository preferenceRepository) {
+        this.m_uzivatelService = uzivatelService;
+        this.m_projektService = projektService;
+        this.m_ukolProjektuService = ukolProjektuService;
+        this.m_priorityRepository = priorityRepository;
         this.m_projektRepository = projektRepository;
+        this.m_jazykRepository = jazykRepository;
+        this.m_casovaZonaRepository = casovaZonaRepository;
+        this.m_formatCasuRepository = formatCasuRepository;
+        this.m_preferenceRepository = preferenceRepository;
     }
 
+    // -------------------------------------------------------------------------
+    // Endpoints
+    // -------------------------------------------------------------------------
+
+    /**
+     * Zpřístupní objekt přihlášeného uživatele všem šablonám,
+     * aby nebylo nutné ho přidávat v každém endpointu zvlášť.
+     *
+     * @param principal Objekt Spring Security reprezentující přihlášeného uživatele.
+     * @return Instance aktuálního uživatele, nebo null, pokud není přihlášen.
+     */
     @ModelAttribute("user")
-    public Uzivatel AllUserToAllPages(Principal principal) {
+    public Uzivatel addGlobalUserToModel(Principal principal) {
         if (principal != null) {
-            return m_UzivatelService.getUserByUsername(principal.getName());
+            return m_uzivatelService.getUserByUsername(principal.getName());
         }
         return null;
     }
 
-
+    /**
+     * Zobrazí hlavní stránku aplikace (Schránka / Inbox).
+     *
+     * @param model     Model pro předání dat do šablony.
+     * @param principal Aktuálně přihlášený uživatel.
+     * @return Název Thymeleaf šablony ("Inbox") nebo přesměrování na login.
+     */
     @GetMapping("/")
     public String getInboxPage(Model model, Principal principal) {
         if (principal == null) {
-            return "redirect:/login"; // Přesměruje nepřihlášeného uživatele na login
+            return "redirect:/login";
         }
-        Uzivatel prihlaseny = m_UzivatelService.getUserByUsername(principal.getName());
 
-        List<UkolProjektu> allTasks = m_UkolProjektuService.getUkolyVeSchrance(prihlaseny.getId());
+        Uzivatel prihlaseny = m_uzivatelService.getUserByUsername(principal.getName());
+
+        List<UkolProjektu> allTasks = m_ukolProjektuService.getUkolyVeSchrance(prihlaseny.getId());
         allTasks.sort(Comparator.comparing(UkolProjektu::getSwimlineOrder, Comparator.nullsLast(Comparator.naturalOrder())));
 
-        // 1. Create the map and explicitly put the default column first
+        // 1. Vytvoření mapy s vynuceným výchozím sloupcem na prvním místě
         Map<String, List<UkolProjektu>> kanbanColumns = new LinkedHashMap<>();
         kanbanColumns.put("Nezatříděné", new ArrayList<>());
 
-        // 2. Loop through tasks and put them in the correct column
+        // 2. Roztřídění úkolů do sloupců
         for (UkolProjektu task : allTasks) {
             String swimlaneName = (task.getSwimline() != null && !task.getSwimline().trim().isEmpty())
                     ? task.getSwimline()
                     : "Nezatříděné";
 
-            // If the column doesn't exist yet (e.g., "Práce"), create it. Then add the task.
             kanbanColumns.computeIfAbsent(swimlaneName, k -> new ArrayList<>()).add(task);
         }
-        // 3. Send to Thymeleaf
+
+        // 3. Odeslání do Thymeleafu
         model.addAttribute("sloupceSUkoly", kanbanColumns);
-        model.addAttribute("user", prihlaseny);
 
         addCommonDataToPage(model, principal);
 
         return "Inbox";
     }
 
+    /**
+     * Zobrazí přehled všech projektů uživatele.
+     *
+     * @param model     Model pro předání dat.
+     * @param principal Aktuálně přihlášený uživatel.
+     * @return Název Thymeleaf šablony ("Project").
+     */
     @GetMapping("/Project")
     public String getProjectPage(Model model, Principal principal) {
-        Uzivatel prihlaseny = m_UzivatelService.getUserByUsername(principal.getName());
-        model.addAttribute("user", prihlaseny);
+        Uzivatel prihlaseny = m_uzivatelService.getUserByUsername(principal.getName());
 
-        List<Projekt> allProjects = m_ProjektService.getProjectsForUserWOInbox(prihlaseny.getId());
-
+        // Načteme pouze plnohodnotné projekty (bez výchozí Schránky)
+        List<Projekt> allProjects = m_projektService.getProjectsForUserWOInbox(prihlaseny.getId());
         model.addAttribute("projekty", allProjects);
 
-        List<Priority> allPriorities = m_PriorityRepository.findAll();
-        List<Projekt> userProjects = m_ProjektService.najdiProjektyPodleUzivatele(prihlaseny.getId());
-        model.addAttribute("priorityList", allPriorities);
-        model.addAttribute("projectList", userProjects);
-
         addCommonDataToPage(model, principal);
-
 
         return "Project";
     }
 
+    /**
+     * Zobrazí stránku nastavení účtu a preferencí.
+     *
+     * @param model     Model pro předání dat.
+     * @param principal Aktuálně přihlášený uživatel.
+     * @return Název Thymeleaf šablony ("Account").
+     */
     @GetMapping("/Account")
     public String getAccountPage(Model model, Principal principal) {
-        // 1. Najdeme aktuálně přihlášeného uživatele a pošleme ho do HTML (kvůli Jménu, Emailu atd.)
-        Uzivatel prihlaseny = m_UzivatelService.getUserByUsername(principal.getName());
-        model.addAttribute("user", prihlaseny);
+        Uzivatel prihlaseny = m_uzivatelService.getUserByUsername(principal.getName());
 
-        if (prihlaseny.getProfilovyObrazek() != null) {
-            String base64Image = java.util.Base64.getEncoder().encodeToString(prihlaseny.getProfilovyObrazek());
-            model.addAttribute("avatarBase64", base64Image);
-        }
-
-        // 2. Tahání preferencí uživatele (pokud už nějaké má uložené)
-        // Předpokládám, že máš v modelu Uzivatel nastavené getPreferenceId()
+        // Tahání preferencí uživatele
         if (prihlaseny.getIdPreference() != null) {
-            model.addAttribute("preference", m_PreferenceRepository.findById(prihlaseny.getIdPreference()).orElse(null));
+            model.addAttribute("preference", m_preferenceRepository.findById(prihlaseny.getIdPreference()).orElse(null));
         }
 
-        // 3. TAHÁNÍ ČÍSELNÍKŮ - Tady to pošleme do těch select roletek!
-        model.addAttribute("jazyky", m_JazykRepository.findAll());
-        model.addAttribute("casoveZony", m_CasovaZonaRepository.findAll());
-        model.addAttribute("formatyCasu", m_FormatCasuRepository.findAll());
+        // Naplnění číselníků pro formulář (Select dropdowny)
+        model.addAttribute("jazyky", m_jazykRepository.findAll());
+        model.addAttribute("casoveZony", m_casovaZonaRepository.findAll());
+        model.addAttribute("formatyCasu", m_formatCasuRepository.findAll());
 
         addCommonDataToPage(model, principal);
 
         return "Account";
     }
 
+    /**
+     * Zobrazí stránku s kalendářem.
+     *
+     * @param model     Model pro předání dat.
+     * @param principal Aktuálně přihlášený uživatel.
+     * @return Název Thymeleaf šablony ("Calendar").
+     */
     @GetMapping("/Calendar")
     public String getCalendarPage(Model model, Principal principal) {
         addCommonDataToPage(model, principal);
         return "Calendar";
     }
 
+    /**
+     * Zobrazí dedikovanou stránku pro vyhledávání.
+     *
+     * @param model     Model pro předání dat.
+     * @param principal Aktuálně přihlášený uživatel.
+     * @return Název Thymeleaf šablony ("Search").
+     */
     @GetMapping("/Search")
     public String getSearchPage(Model model, Principal principal) {
         addCommonDataToPage(model, principal);
         return "Search";
     }
 
+    /**
+     * Zobrazí stránku s uživatelskými aktivitami a statistikami.
+     *
+     * @param model     Model pro předání dat.
+     * @param principal Aktuálně přihlášený uživatel.
+     * @return Název Thymeleaf šablony ("Activity").
+     */
     @GetMapping("/Activity")
     public String getActivityPage(Model model, Principal principal) {
         addCommonDataToPage(model, principal);
-
         return "Activity";
     }
 
+    // -------------------------------------------------------------------------
+    // Pomocné privátní metody
+    // -------------------------------------------------------------------------
+
+    /**
+     * Vypočítá a přidá do modelu počty úkolů a projektů pro levé navigační menu.
+     *
+     * @param model     Model pro předání dat do šablony.
+     * @param principal Aktuálně přihlášený uživatel.
+     */
     private void addCountToSidebar(Model model, Principal principal) {
-        Uzivatel logedUser = m_UzivatelService.getUserByUsername(principal.getName());
+        Uzivatel loggedUser = m_uzivatelService.getUserByUsername(principal.getName());
+        Long userId = loggedUser.getId();
 
-        Long userId = logedUser.getId();
-
-        long inboxCount = m_UkolProjektuService.getCountOfUsersTasksAccept("Schránka", userId);
-        long projectsCount = m_ProjektService.getCountUsersProjectsAccept("Schránka", userId);
+        long inboxCount = m_ukolProjektuService.getCountOfUsersTasksAccept("Schránka", userId);
+        long projectsCount = m_projektService.getCountUsersProjectsAccept("Schránka", userId);
 
         model.addAttribute("inboxCount", inboxCount);
         model.addAttribute("projectsCount", projectsCount);
     }
 
+    /**
+     * Přidává do modelu globální data nezbytná pro vykreslení hlavního layoutu
+     * (navigační menu, oblíbené projekty, modální okna, avatar).
+     *
+     * @param model     Model pro předání dat.
+     * @param principal Aktuálně přihlášený uživatel.
+     */
     private void addCommonDataToPage(Model model, Principal principal){
         addCountToSidebar(model, principal);
 
-        Uzivatel logedUser = m_UzivatelService.getUserByUsername(principal.getName());
+        Uzivatel loggedUser = m_uzivatelService.getUserByUsername(principal.getName());
 
-        model.addAttribute("favoriteProjects", m_projektRepository.findByIdUzivateleAndOblibeneTrue(logedUser.getId()));
+        // Seznamy pro levé menu a modální okna
+        model.addAttribute("favoriteProjects", m_projektRepository.findByIdUzivateleAndOblibeneTrue(loggedUser.getId()));
+        model.addAttribute("priorityList", m_priorityRepository.findAll());
+        model.addAttribute("projectList", m_projektService.najdiProjektyPodleUzivatele(loggedUser.getId()));
 
-        List<Priority> allPriorities = m_PriorityRepository.findAll();
-        List<Projekt> userProjects = m_ProjektService.najdiProjektyPodleUzivatele(logedUser.getId());
-
-        model.addAttribute("priorityList", allPriorities);
-        model.addAttribute("projectList", userProjects);
-
-        if (logedUser.getProfilovyObrazek() != null) {
-            String base64Image = java.util.Base64.getEncoder().encodeToString(logedUser.getProfilovyObrazek());
+        // Bezpečné zpracování profilového obrázku
+        String base64Image = encodeAvatarToBase64(loggedUser.getProfilovyObrazek());
+        if (base64Image != null) {
             model.addAttribute("avatarBase64", base64Image);
         }
+    }
+
+    /**
+     * Převede binární data profilového obrázku do formátu Base64 pro HTML <img> tag.
+     *
+     * @param imageBytes Pole bajtů reprezentující obrázek.
+     * @return Textový řetězec v Base64, nebo null, pokud je vstup prázdný.
+     */
+    private String encodeAvatarToBase64(byte[] imageBytes) {
+        if (imageBytes != null && imageBytes.length > 0) {
+            return java.util.Base64.getEncoder().encodeToString(imageBytes);
+        }
+        return null;
     }
 }

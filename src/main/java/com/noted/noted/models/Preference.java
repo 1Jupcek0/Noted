@@ -7,64 +7,8 @@ import java.util.Date;
 @Table(name = "PREFERENCE")
 public class Preference {
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getTmavyVzhled() {
-        return tmavyVzhled;
-    }
-
-    public void setTmavyVzhled(String tmavyVzhled) {
-        this.tmavyVzhled = tmavyVzhled;
-    }
-
-    public Date getDatumZalozeni() {
-        return datumZalozeni;
-    }
-
-    public void setDatumZalozeni(Date datumZalozeni) {
-        this.datumZalozeni = datumZalozeni;
-    }
-
-    public Date getDatumPosledniZmeny() {
-        return datumPosledniZmeny;
-    }
-
-    public void setDatumPosledniZmeny(Date datumPosledniZmeny) {
-        this.datumPosledniZmeny = datumPosledniZmeny;
-    }
-
-    public Long getIdJazyka() {
-        return idJazyka;
-    }
-
-    public void setIdJazyka(Long idJazyka) {
-        this.idJazyka = idJazyka;
-    }
-
-    public Long getIdCasoveZony() {
-        return idCasoveZony;
-    }
-
-    public void setIdCasoveZony(Long idCasoveZony) {
-        this.idCasoveZony = idCasoveZony;
-    }
-
-    public Long getIdFormatuCasu() {
-        return idFormatuCasu;
-    }
-
-    public void setIdFormatuCasu(Long idFormatuCasu) {
-        this.idFormatuCasu = idFormatuCasu;
-    }
-
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // Pokud se ID generuje automaticky
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_preference")
     private Long id;
 
@@ -77,7 +21,6 @@ public class Preference {
     @Column(name = "datum_posledni_zmeny")
     private Date datumPosledniZmeny;
 
-    // TADY JSOU TY CIZÍ KLÍČE (IDčka z číselníků)
     @Column(name = "JAZYKY_id_jazyka")
     private Long idJazyka;
 
@@ -87,5 +30,20 @@ public class Preference {
     @Column(name = "FORMAT_CASU_id_formatu_casu")
     private Long idFormatuCasu;
 
+    public Preference() {}
 
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getTmavyVzhled() { return tmavyVzhled; }
+    public void setTmavyVzhled(String tmavyVzhled) { this.tmavyVzhled = tmavyVzhled; }
+    public Date getDatumZalozeni() { return datumZalozeni; }
+    public void setDatumZalozeni(Date datumZalozeni) { this.datumZalozeni = datumZalozeni; }
+    public Date getDatumPosledniZmeny() { return datumPosledniZmeny; }
+    public void setDatumPosledniZmeny(Date datumPosledniZmeny) { this.datumPosledniZmeny = datumPosledniZmeny; }
+    public Long getIdJazyka() { return idJazyka; }
+    public void setIdJazyka(Long idJazyka) { this.idJazyka = idJazyka; }
+    public Long getIdCasoveZony() { return idCasoveZony; }
+    public void setIdCasoveZony(Long idCasoveZony) { this.idCasoveZony = idCasoveZony; }
+    public Long getIdFormatuCasu() { return idFormatuCasu; }
+    public void setIdFormatuCasu(Long idFormatuCasu) { this.idFormatuCasu = idFormatuCasu; }
 }

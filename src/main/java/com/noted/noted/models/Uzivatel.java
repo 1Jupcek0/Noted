@@ -36,90 +36,30 @@ public class Uzivatel {
     @Column(name = "PREFERENCE_id_preference")
     private Long idPreference;
 
-    public byte[] getProfilovyObrazek() {
-        return profilovyObrazek;
-    }
-
-    public void setProfilovyObrazek(byte[] profilovyObrazek) {
-        this.profilovyObrazek = profilovyObrazek;
-    }
-
     @Lob
     @Column(name = "profilovy_obrazek", nullable = true)
     private byte[] profilovyObrazek;
 
     public Uzivatel() {}
 
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getUzivatelskeJmeno() {
-        return uzivatelskeJmeno;
-    }
-
-    public void setUzivatelskeJmeno(String uzivatelskeJmeno) {
-        this.uzivatelskeJmeno = uzivatelskeJmeno;
-    }
-
-    public String getHeslo() {
-        return heslo;
-    }
-
-    public void setHeslo(String heslo) {
-        this.heslo = heslo;
-    }
-
-    public String getJmeno() {
-        return jmeno;
-    }
-
-    public void setJmeno(String jmeno) {
-        this.jmeno = jmeno;
-    }
-
-    public String getPrijmeni() {
-        return prijmeni;
-    }
-
-    public void setPrijmeni(String prijmeni) {
-        this.prijmeni = prijmeni;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public Date getDatumZalozeni() {
-        return datumZalozeni;
-    }
-
-    public void setDatumZalozeni(Date datumZalozeni) {
-        this.datumZalozeni = datumZalozeni;
-    }
-
-    public Date getDatumPosledniZmeny() {
-        return datumPosledniZmeny;
-    }
-
-    public void setDatumPosledniZmeny(Date datumPosledniZmeny) {
-        this.datumPosledniZmeny = datumPosledniZmeny;
-    }
-
-    public Long getIdPreference() {
-        return idPreference;
-    }
-
-    public void setIdPreference(Long idPreference) {
-        this.idPreference = idPreference;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getUzivatelskeJmeno() { return uzivatelskeJmeno; }
+    public void setUzivatelskeJmeno(String uzivatelskeJmeno) { this.uzivatelskeJmeno = uzivatelskeJmeno; }
+    public String getHeslo() { return heslo; }
+    public void setHeslo(String heslo) { this.heslo = heslo; }
+    public String getJmeno() { return jmeno; }
+    public void setJmeno(String jmeno) { this.jmeno = jmeno; }
+    public String getPrijmeni() { return prijmeni; }
+    public void setPrijmeni(String prijmeni) { this.prijmeni = prijmeni; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    public Date getDatumZalozeni() { return datumZalozeni; }
+    public void setDatumZalozeni(Date datumZalozeni) { this.datumZalozeni = datumZalozeni; }
+    public Date getDatumPosledniZmeny() { return datumPosledniZmeny; }
+    public void setDatumPosledniZmeny(Date datumPosledniZmeny) { this.datumPosledniZmeny = datumPosledniZmeny; }
+    public Long getIdPreference() { return idPreference; }
+    public void setIdPreference(Long idPreference) { this.idPreference = idPreference; }
+    public byte[] getProfilovyObrazek() { return profilovyObrazek; }
+    public void setProfilovyObrazek(byte[] profilovyObrazek) { this.profilovyObrazek = profilovyObrazek; }
 }

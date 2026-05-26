@@ -6,5 +6,4 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface JazykRepository extends JpaRepository<Jazyk, Long> {
-    // Spring Data JPA sem automaticky dodá metody jako findAll(), findById() atd.
 }

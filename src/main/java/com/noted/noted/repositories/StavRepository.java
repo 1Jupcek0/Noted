@@ -6,7 +6,4 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface StavRepository extends JpaRepository<Stav, Long> {
-
-    // Tady zatím nepotřebujeme žádné speciální metody,
-    // JpaRepository nám už rovnou dává metody jako findAll(), findById(), save() atd.
 }

@@ -1,8 +1,6 @@
 package com.noted.noted.models;
 
 import jakarta.persistence.*;
-import tools.jackson.core.ObjectReadContext;
-
 import java.util.Base64;
 import java.util.Date;
 
@@ -27,8 +25,6 @@ public class Projekt {
     @Column(name = "datum_posledni_zmeny", nullable = false)
     private Date datumPosledniZmeny;
 
-    // --- Cizí klíče (F) ---
-
     @Column(name = "STAV_id_stavu")
     private Long idStavu;
 
@@ -42,78 +38,31 @@ public class Projekt {
     @Column(name = "OBRAZEK")
     private byte[] obrazek;
 
-    public byte[] getObrazek() {
-        return obrazek;
-    }
+    @Column(name = "OBLIBENE")
+    private boolean oblibene = false;
 
-    public void setObrazek(byte[] obrazek) {
-        this.obrazek = obrazek;
-    }
     public Projekt() {}
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getNazev() {
-        return nazev;
-    }
-
-    public void setNazev(String nazev) {
-        this.nazev = nazev;
-    }
-
-    public String getPopis() {
-        return popis;
-    }
-
-    public void setPopis(String popis) {
-        this.popis = popis;
-    }
-
-    public Date getDatumZalozeni() {
-        return datumZalozeni;
-    }
-
-    public void setDatumZalozeni(Date datumZalozeni) {
-        this.datumZalozeni = datumZalozeni;
-    }
-
-    public Date getDatumPosledniZmeny() {
-        return datumPosledniZmeny;
-    }
-
-    public void setDatumPosledniZmeny(Date datumPosledniZmeny) {
-        this.datumPosledniZmeny = datumPosledniZmeny;
-    }
-
-    public Long getIdStavu() {
-        return idStavu;
-    }
-
-    public void setIdStavu(Long idStavu) {
-        this.idStavu = idStavu;
-    }
-
-    public Long getIdUzivatele() {
-        return idUzivatele;
-    }
-
-    public void setIdUzivatele(Long idUzivatele) {
-        this.idUzivatele = idUzivatele;
-    }
-
-    public Long getIdKategorie() {
-        return idKategorie;
-    }
-
-    public void setIdKategorie(Long idKategorie) {
-        this.idKategorie = idKategorie;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getNazev() { return nazev; }
+    public void setNazev(String nazev) { this.nazev = nazev; }
+    public String getPopis() { return popis; }
+    public void setPopis(String popis) { this.popis = popis; }
+    public Date getDatumZalozeni() { return datumZalozeni; }
+    public void setDatumZalozeni(Date datumZalozeni) { this.datumZalozeni = datumZalozeni; }
+    public Date getDatumPosledniZmeny() { return datumPosledniZmeny; }
+    public void setDatumPosledniZmeny(Date datumPosledniZmeny) { this.datumPosledniZmeny = datumPosledniZmeny; }
+    public Long getIdStavu() { return idStavu; }
+    public void setIdStavu(Long idStavu) { this.idStavu = idStavu; }
+    public Long getIdUzivatele() { return idUzivatele; }
+    public void setIdUzivatele(Long idUzivatele) { this.idUzivatele = idUzivatele; }
+    public Long getIdKategorie() { return idKategorie; }
+    public void setIdKategorie(Long idKategorie) { this.idKategorie = idKategorie; }
+    public byte[] getObrazek() { return obrazek; }
+    public void setObrazek(byte[] obrazek) { this.obrazek = obrazek; }
+    public boolean isOblibene() { return oblibene; }
+    public void setOblibene(boolean oblibene) { this.oblibene = oblibene; }
 
     @Transient
     public String getObrazekBase64() {
@@ -123,19 +72,11 @@ public class Projekt {
         return null;
     }
 
-    public void setObrazekBase64(String pic){
-        this.setObrazek(Base64.getDecoder().decode(pic));
-    }
-
-    @Column(name = "OBLIBENE")
-    private boolean oblibene = false;
-
-    // Getter a Setter
-    public boolean isOblibene() {
-        return oblibene;
-    }
-
-    public void setOblibene(boolean oblibene) {
-        this.oblibene = oblibene;
+    public void setObrazekBase64(String pic) {
+        if (pic != null && !pic.isEmpty()) {
+            this.setObrazek(Base64.getDecoder().decode(pic));
+        } else {
+            this.setObrazek(null);
+        }
     }
 }

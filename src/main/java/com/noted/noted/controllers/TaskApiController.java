@@ -2,6 +2,7 @@ package com.noted.noted.controllers;
 
 import com.noted.noted.models.UkolProjektu;
 import com.noted.noted.services.UkolProjektuService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -11,82 +12,89 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/tasks")
 public class TaskApiController {
+    private final UkolProjektuService m_taskService;
 
-    private final UkolProjektuService taskService;
-
+    /**
+     * Konstruktor pro injektování závislostí (Dependency Injection).
+     *
+     * @param taskService Služba pro logiku správy úkolů.
+     */
+    @Autowired
     public TaskApiController(UkolProjektuService taskService) {
-        this.taskService = taskService;
+        this.m_taskService = taskService;
     }
 
+    // -------------------------------------------------------------------------
+    // Endpoints
+    // -------------------------------------------------------------------------
+
+    /**
+     * Přeuspořádá úkoly ve sloupci (Kanban swimlane) po provedení Drag and Drop.
+     *
+     * @param request Objekt obsahující název sloupce a nové pořadí ID úkolů.
+     * @return ResponseEntity se statusem 200 (OK).
+     */
     @PostMapping("/reorder")
     public ResponseEntity<?> reorderTasks(@RequestBody TaskReorderRequest request) {
 
         List<Long> taskIds = request.getTaskIds();
         String swimlane = request.getSwimlane();
 
-        // Loop through the received IDs and update their order based on the loop index (i)
+        // Projdeme přijatá ID a zaktualizujeme jejich pořadí (index)
         for (int i = 0; i < taskIds.size(); i++) {
-            UkolProjektu task = taskService.getUkolById(taskIds.get(i));
+            UkolProjektu task = m_taskService.getUkolById(taskIds.get(i));
 
             if (task != null) {
                 task.setSwimline(swimlane);
-                task.setSwimlineOrder(i); // The first item gets 0, second gets 1, etc.
-                taskService.saveUkol(task);
+                task.setSwimlineOrder(i); // První prvek dostane 0, druhý 1 atd.
+                m_taskService.saveUkol(task);
             }
         }
 
         return ResponseEntity.ok().build();
     }
 
-    // --- Helper class to map the incoming JSON ---
-    public static class TaskReorderRequest {
-        private String swimlane;
-        private List<Long> taskIds;
-
-        public String getSwimlane() {
-            return swimlane;
-        }
-
-        public void setSwimlane(String swimlane) {
-            this.swimlane = swimlane;
-        }
-
-        public List<Long> getTaskIds() {
-            return taskIds;
-        }
-
-        public void setTaskIds(List<Long> taskIds) {
-            this.taskIds = taskIds;
-        }
-    }
-
-    // 1. ENDPOINT PRO ZÍSKÁNÍ DAT ÚKOLU (Pro editaci)
+    /**
+     * Získá data konkrétního úkolu (např. pro zobrazení v editačním formuláři).
+     *
+     * @param id ID hledaného úkolu.
+     * @return ResponseEntity obsahující objekt úkolu, nebo 404 (Not Found).
+     */
     @GetMapping("/{id}")
     public ResponseEntity<UkolProjektu> getTaskDetails(@PathVariable Long id) {
-        UkolProjektu task = taskService.getUkolById(id);
+        UkolProjektu task = m_taskService.getUkolById(id);
+
         if (task != null) {
             return ResponseEntity.ok(task);
         }
+
         return ResponseEntity.notFound().build();
     }
 
+    /**
+     * Vytvoří nový úkol, nebo aktualizuje existující (pokud bylo předáno ID).
+     *
+     * @param request Objekt obsahující data z editačního/vytvářecího formuláře.
+     * @return ResponseEntity se statusem 200 (OK), nebo 404 (Not Found) při neplatném ID u aktualizace.
+     */
     @PostMapping("/save")
     public ResponseEntity<?> saveOrUpdateTask(@RequestBody TaskSaveRequest request) {
         UkolProjektu task;
 
         if (request.getId() != null) {
-            task = taskService.getUkolById(request.getId());
-            if (task == null) return ResponseEntity.notFound().build();
+            task = m_taskService.getUkolById(request.getId());
+            if (task == null) {
+                return ResponseEntity.notFound().build();
+            }
         } else {
             task = new UkolProjektu();
             task.setSplneno("N");
-            // VYMAZÁNO: task.setSwimline("Nezatříděné"); <-- Tohle to celou dobu kazilo!
         }
 
         task.setNazev(request.getTitle());
         task.setPopis(request.getDescription());
 
-        // --- NOVÉ: Dynamické uložení sloupce z frontendu ---
+        // Dynamické uložení sloupce z frontendu
         if (request.getSwimlane() != null && !request.getSwimlane().trim().isEmpty()) {
             task.setSwimline(request.getSwimlane());
         } else {
@@ -103,69 +111,140 @@ public class TaskApiController {
         task.setIdPriority(request.getPriorityId() != null ? request.getPriorityId() : 1L);
         task.setIdProjektu(request.getProjectId());
 
-        taskService.saveUkol(task);
+        m_taskService.saveUkol(task);
 
         return ResponseEntity.ok().build();
     }
 
-
-
+    /**
+     * Přepne stav splnění úkolu (checkbox na frontendu).
+     *
+     * @param id      ID úkolu.
+     * @param payload Mapa obsahující boolean flag "completed".
+     * @return ResponseEntity se statusem 200 (OK), nebo 404 (Not Found).
+     */
     @PostMapping("/{id}/toggle")
     public ResponseEntity<?> toggleTaskStatus(@PathVariable Long id, @RequestBody Map<String, Boolean> payload) {
-        // Získáme úkol z databáze
-        UkolProjektu task = taskService.getUkolById(id);
+        UkolProjektu task = m_taskService.getUkolById(id);
 
         if (task == null) {
             return ResponseEntity.notFound().build();
         }
 
-        // Zjistíme, jestli nám JS poslal true (zaškrtnuto) nebo false (odškrtnuto)
         Boolean isCompleted = payload.getOrDefault("completed", false);
-
-        // U tebe v kódu používáš pro splněno "A" (Ano) a "N" (Ne)
         task.setSplneno(isCompleted ? "A" : "N");
 
-        // Uložíme do databáze
-        taskService.saveUkol(task);
+        m_taskService.saveUkol(task);
 
         return ResponseEntity.ok().build();
     }
 
-    // Úplně dole ve třídě TaskSaveRequest přidej getter a setter:
-    public static class TaskSaveRequest {
-        private Long id;
-        private String title;
-        private String description;
-        private Long priorityId;
-        private Long projectId;
-        private String taskType;
-
-        // PŘIDÁNO:
-        private String swimlane;
-
-        public String getSwimlane() { return swimlane; }
-        public void setSwimlane(String swimlane) { this.swimlane = swimlane; }
-        public Long getId() { return id; }
-        public void setId(Long id) { this.id = id; }
-        public String getTitle() { return title; }
-        public void setTitle(String title) { this.title = title; }
-        public String getDescription() { return description; }
-        public void setDescription(String description) { this.description = description; }
-
-        public String getTaskType() { return taskType; }
-        public void setTaskType(String taskType) { this.taskType = taskType; }
-
-        // NEW Getters and Setters
-        public Long getPriorityId() { return priorityId; }
-        public void setPriorityId(Long priorityId) { this.priorityId = priorityId; }
-        public Long getProjectId() { return projectId; }
-        public void setProjectId(Long projectId) { this.projectId = projectId; }
-    }
+    /**
+     * Smaže úkol z databáze.
+     *
+     * @param id ID úkolu k odstranění.
+     * @return ResponseEntity se statusem 200 (OK).
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteTask(@PathVariable Long id) {
-        // Pokud máš service, použij ho. Např.: taskService.deleteUkol(id);
-        // Pokud máš rovnou repository: ukolRepository.deleteById(id);
-        taskService.deleteUkol(id);
+        m_taskService.deleteUkol(id);
         return ResponseEntity.ok().build();
+    }
+
+    // -------------------------------------------------------------------------
+    // DTO Třídy (Data Transfer Objects)
+    // -------------------------------------------------------------------------
+
+    /**
+     * Třída sloužící pro mapování požadavku na změnu pořadí úkolů.
+     */
+    public static class TaskReorderRequest {
+        private String m_swimlane;
+        private List<Long> m_taskIds;
+
+        public String getSwimlane() {
+            return m_swimlane;
+        }
+
+        public void setSwimlane(String swimlane) {
+            this.m_swimlane = swimlane;
+        }
+
+        public List<Long> getTaskIds() {
+            return m_taskIds;
+        }
+
+        public void setTaskIds(List<Long> taskIds) {
+            this.m_taskIds = taskIds;
+        }
+    }
+
+    /**
+     * Třída sloužící pro mapování požadavku na vytvoření nebo aktualizaci úkolu.
+     */
+    public static class TaskSaveRequest {
+        private Long m_id;
+        private String m_title;
+        private String m_description;
+        private Long m_priorityId;
+        private Long m_projectId;
+        private String m_taskType;
+        private String m_swimlane;
+
+        public Long getId() {
+            return m_id;
+        }
+
+        public void setId(Long id) {
+            this.m_id = id;
+        }
+
+        public String getTitle() {
+            return m_title;
+        }
+
+        public void setTitle(String title) {
+            this.m_title = title;
+        }
+
+        public String getDescription() {
+            return m_description;
+        }
+
+        public void setDescription(String description) {
+            this.m_description = description;
+        }
+
+        public Long getPriorityId() {
+            return m_priorityId;
+        }
+
+        public void setPriorityId(Long priorityId) {
+            this.m_priorityId = priorityId;
+        }
+
+        public Long getProjectId() {
+            return m_projectId;
+        }
+
+        public void setProjectId(Long projectId) {
+            this.m_projectId = projectId;
+        }
+
+        public String getTaskType() {
+            return m_taskType;
+        }
+
+        public void setTaskType(String taskType) {
+            this.m_taskType = taskType;
+        }
+
+        public String getSwimlane() {
+            return m_swimlane;
+        }
+
+        public void setSwimlane(String swimlane) {
+            this.m_swimlane = swimlane;
+        }
     }
 }

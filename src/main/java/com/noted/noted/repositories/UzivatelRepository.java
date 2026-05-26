@@ -8,5 +8,7 @@ import java.util.Optional;
 
 @Repository
 public interface UzivatelRepository extends JpaRepository<Uzivatel, Long> {
+
+    // Spring najde uživatele sám jen podle názvu metody
     Optional<Uzivatel> findByUzivatelskeJmeno(String uzivatelskeJmeno);
 }
