@@ -1,127 +1,504 @@
-.calendar-grid {
-    display: grid;
-    grid-template-columns: 60px repeat(7, 1fr);
-    grid-template-rows: 50px repeat(46, 30px);
+/* =============================================================================
+   Kalendář – rozložení stránky, mřížka, panel kalendářů a modály
+   ============================================================================= */
 
-    overflow-y: auto;
-    flex-grow: 1;
-    position: relative;
-}
-
-.day-header {
-    grid-row: 1;
-    background-color: #2d2d2d;
-    border-right: 1px solid #444;
-    border-bottom: 1px solid #444;
+.calendar-main {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    padding-left: 10px;
-
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    font-weight: bold;
-    color: #e0e0e0;
+    height: 100vh;
+    overflow: hidden;
 }
 
-.corner-header {
-    grid-column: 1;
-    grid-row: 1;
-    background-color: #2d2d2d;
-    border-bottom: 1px solid #444;
-    border-right: 1px solid #444;
-    position: sticky;
-    top: 0;
-    left: 0;
-    z-index: 30;
+/* --- Horní ovládací lišta ------------------------------------------------- */
+.calendar-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 16px;
+    flex-shrink: 0;
+}
+
+.cal-controls-left,
+.cal-controls-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.cal-current-range {
+    font-size: 18px;
+    font-weight: 600;
+    margin-left: 12px;
+    text-transform: capitalize;
+}
+
+.cal-btn {
+    height: 36px;
+    padding: 0 14px;
+    background-color: var(--bg-card, #1a1c22);
+    border: 1px solid var(--border, #2a2d36);
+    border-radius: 10px;
+    color: var(--text-primary, #fff);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color .15s, border-color .15s;
+}
+
+.cal-btn:hover {
+    background-color: var(--bg-card-hover, #20232b);
+    border-color: var(--accent, #6366f1);
+}
+
+.cal-btn-primary {
+    background: linear-gradient(135deg, var(--bg-gradient-1, #3c3cff), var(--bg-gradient-2, #7b2cff));
+    border: none;
+}
+
+.cal-view-switch {
+    display: inline-flex;
+    background-color: var(--bg-card, #1a1c22);
+    border: 1px solid var(--border, #2a2d36);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.cal-view-btn {
+    padding: 8px 16px;
+    color: var(--text-secondary, #9ba1b3);
+    cursor: pointer;
+}
+
+.cal-view-btn.active {
+    background-color: var(--accent, #6366f1);
+    color: #fff;
+}
+
+/* --- Rozložení: panel + mřížka -------------------------------------------- */
+.calendar-layout {
+    display: flex;
+    gap: 18px;
+    flex: 1;
+    min-height: 0;
+}
+
+/* --- Boční panel se seznamem kalendářů ------------------------------------ */
+.calendar-side-panel {
+    width: 250px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background-color: var(--bg-card, #1a1c22);
+    border: 1px solid var(--border, #2a2d36);
+    border-radius: var(--radius, 18px);
+    padding: 18px;
+    overflow-y: auto;
+}
+
+.cal-panel-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--text-secondary, #9ba1b3);
+    margin-bottom: 12px;
+}
+
+.cal-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cal-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
+    border-radius: 8px;
+}
+
+.cal-list-item:hover {
+    background-color: var(--bg-card-hover, #20232b);
+}
+
+.cal-list-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.cal-color-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.cal-list-name {
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
+}
+
+.cal-list-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.cal-badge {
+    font-size: 11px;
+    color: var(--text-secondary, #9ba1b3);
+}
+
+.cal-icon-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    color: var(--text-secondary, #9ba1b3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.cal-icon-btn:hover {
+    background-color: rgba(255, 255, 255, .08);
+    color: #fff;
+}
+
+.cal-connect-btn {
+    width: 100%;
+    padding: 10px;
+    border: 1px dashed var(--accent, #6366f1);
+    border-radius: 10px;
+    color: var(--accent, #6366f1);
+    cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.cal-connect-btn:hover {
+    background-color: rgba(99, 102, 241, .12);
+}
+
+.cal-panel-hint {
     font-size: 12px;
+    color: var(--text-secondary, #9ba1b3);
+    line-height: 1.5;
 }
 
+/* --- Mřížka kalendáře ----------------------------------------------------- */
+.calendar-view {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-card, #1a1c22);
+    border: 1px solid var(--border, #2a2d36);
+    border-radius: var(--radius, 18px);
+    overflow: hidden;
+}
 
-.time-label {
-    grid-column: 1;
+.cal-head-row,
+.cal-allday-row {
+    display: grid;
+    grid-template-columns: 60px repeat(var(--day-count), 1fr);
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--border, #2a2d36);
+}
+
+.cal-corner,
+.cal-allday-gutter {
+    border-right: 1px solid var(--border, #2a2d36);
+}
+
+.cal-allday-gutter {
+    font-size: 10px;
+    color: var(--text-secondary, #9ba1b3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.cal-day-head {
+    padding: 10px 8px;
+    text-align: center;
+    border-right: 1px solid var(--border, #2a2d36);
+}
+
+.cal-day-name {
+    display: block;
+    font-size: 12px;
+    color: var(--text-secondary, #9ba1b3);
+    text-transform: uppercase;
+}
+
+.cal-day-num {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.cal-day-head.is-today .cal-day-num {
+    color: #fff;
+    background: var(--accent, #6366f1);
+    border-radius: 8px;
+    padding: 2px 8px;
+    display: inline-block;
+}
+
+/* Pruh celodenních událostí */
+.cal-allday-row {
+    min-height: 34px;
+    max-height: 90px;
+    overflow-y: auto;
+}
+
+.cal-allday-col {
+    border-right: 1px solid var(--border, #2a2d36);
+    padding: 3px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.cal-allday-event {
+    font-size: 11px;
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Tělo s časovou osou */
+.cal-body {
+    flex: 1;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: 60px repeat(var(--day-count), 1fr);
+}
+
+.cal-time-gutter {
+    border-right: 1px solid var(--border, #2a2d36);
+}
+
+.cal-hour-label {
+    font-size: 11px;
+    color: var(--text-secondary, #9ba1b3);
     text-align: right;
-    padding-right: 10px;
-    font-size: 11px;
-    color: #888;
-    transform: translateY(-50%);
-    height: 0;
-    overflow: visible;
+    padding-right: 8px;
+    transform: translateY(-7px);
 }
 
-.grid-line {
-    grid-column: 2 / -1;
-    pointer-events: none;
-    border-right: 1px solid #333;
+.cal-day-col {
+    position: relative;
+    border-right: 1px solid var(--border, #2a2d36);
+    cursor: pointer;
 }
 
-.hour-line {
-    border-top: 1px solid #444;
+.cal-day-col.is-today {
+    background-color: rgba(99, 102, 241, .05);
 }
 
-.half-hour-line {
-    border-top: 1px dotted #333;
+.cal-hour-cell {
+    border-bottom: 1px solid var(--border, #2a2d36);
 }
 
-.event {
-    background-color: #3a5f8a;
-    border-left: 4px solid #6495ed;
-    color: white;
-    padding: 2px 5px;
-    font-size: 11px;
-    border-radius: 2px;
-    margin: 1px 4px;
+/* Událost v mřížce */
+.cal-event {
+    position: absolute;
+    border-radius: 6px;
+    border-left: 3px solid var(--accent, #6366f1);
+    padding: 3px 6px;
     overflow: hidden;
     cursor: pointer;
-    z-index: 10;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    font-size: 11px;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+    transition: filter .12s;
 }
 
-.event:hover {
-    filter: brightness(1.2);
+.cal-event:hover {
+    filter: brightness(1.25);
+    z-index: 50;
 }
 
-::-webkit-scrollbar {
+.cal-event-title {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cal-event-time {
+    opacity: .8;
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cal-event-task {
+    border-left-style: dashed;
+}
+
+.cal-event.is-done .cal-event-title {
+    text-decoration: line-through;
+    opacity: .6;
+}
+
+/* =============================================================================
+   Modály (událost + napojení kalendáře) – navazují na .task-box z task.css
+   ============================================================================= */
+/* Vyšší specificita než .task-box z task.css, aby se krabička zobrazila a měla rozumnou velikost */
+.overlay .event-box {
+    display: block;
+    width: 92%;
+    max-width: 480px;
+    height: auto;
+    max-height: 88vh;
+    overflow-y: auto;
+}
+
+.event-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    color: var(--text-secondary, #9ba1b3);
+}
+
+.event-text-input {
+    flex: 1;
+    background-color: var(--bg-sidebar, #0e0f12);
+    border: 1px solid var(--border, #2a2d36);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: #fff;
+}
+
+.event-allday {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    color: var(--text-secondary, #9ba1b3);
+    cursor: pointer;
+}
+
+.event-times {
+    gap: 16px;
+}
+
+.event-times > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+}
+
+.event-times label {
+    font-size: 12px;
+    color: var(--text-secondary, #9ba1b3);
+}
+
+.event-times input,
+.task-schedule input[type="datetime-local"] {
+    background-color: var(--bg-sidebar, #0e0f12);
+    border: 1px solid var(--border, #2a2d36);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: #fff;
+    color-scheme: dark;
+}
+
+/* Modál napojení kalendáře */
+.connect-title {
+    font-size: 20px;
+    margin-bottom: 16px;
+}
+
+.connect-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.connect-tab {
+    flex: 1;
+    padding: 9px;
+    border: 1px solid var(--border, #2a2d36);
+    border-radius: 10px;
+    color: var(--text-secondary, #9ba1b3);
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.connect-tab.active {
+    border-color: var(--accent, #6366f1);
+    background-color: rgba(99, 102, 241, .12);
+    color: #fff;
+}
+
+.connect-help {
+    font-size: 12px;
+    color: var(--text-secondary, #9ba1b3);
+    margin-top: 8px;
+    line-height: 1.5;
+}
+
+.connect-color-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    color: var(--text-secondary, #9ba1b3);
+}
+
+.connect-color-row input[type="color"] {
+    width: 44px;
+    height: 32px;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+/* Scrollbar (sjednoceno s tmavým motivem) */
+.calendar-side-panel::-webkit-scrollbar,
+.cal-body::-webkit-scrollbar,
+.cal-allday-row::-webkit-scrollbar {
     width: 10px;
-    background: #1e1e1e;
+    background: transparent;
 }
 
-::-webkit-scrollbar-thumb {
-    background: #444;
+.calendar-side-panel::-webkit-scrollbar-thumb,
+.cal-body::-webkit-scrollbar-thumb,
+.cal-allday-row::-webkit-scrollbar-thumb {
+    background: #2a2d36;
     border-radius: 5px;
 }
 
-.col-line {
-    grid-row: 2 / -1;
-    border-right: 1px solid #333;
-    pointer-events: none;
-    z-index: 1;
-}
+@media (max-width: 800px) {
+    .calendar-layout {
+        flex-direction: column;
+    }
 
-.calendar-controlls{
-    width: 100% ;
-    padding-bottom: 15px;
-    display: flex;
-    align-items: center;
-}
-
-.calendar-buttons{
-    height: 4vh;
-    padding: 0px 10px 4px 10px;
-    background-color: var(--bg-sidebar);
-    border: 2px solid black;
-}
-.calendar-current-date{
-    font-size: 19px;
-    padding-left: 2vw;
-}
-.calendar-info-right{
-    margin-left: auto;
-    display: flex;
-    align-items: center;
-    gap: 2vw;
+    .calendar-side-panel {
+        width: 100%;
+        max-height: 200px;
+    }
 }

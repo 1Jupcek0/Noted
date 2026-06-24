@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="cs" xmlns:th="http://www.thymeleaf.org">
+<html lang="cs" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kalendář</title>
+
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/calendar.css">
@@ -23,169 +26,151 @@
 <!-- VLOŽENÍ KOMPONENTY: Boční panel -->
 <div th:replace="~{components :: sidebar('calendar', ${inboxCount}, ${projectsCount})}"></div>
 
-<main class="main-content background-none">
-    <div class="calendar-controlls">
-        <div>
-            <button class="calendar-buttons"><span class="fa-solid fa-less-than"></span></button>
-            <button class="calendar-buttons"><span>Dneska</span></button>
-            <button class="calendar-buttons"><span class="fa-solid fa-greater-than"></span></button>
-            <span class="calendar-current-date">8 - 14. prosince 2025</span>
+<!-- VLOŽENÍ KOMPONENTY: Potvrzovací dialog -->
+<div th:replace="~{components :: confirmDialog}"></div>
+
+<main class="main-content background-none calendar-main">
+
+    <!-- Horní ovládací lišta -->
+    <div class="calendar-controls">
+        <div class="cal-controls-left">
+            <button class="cal-btn" id="cal-prev" title="Předchozí"><span class="fa-solid fa-chevron-left"></span></button>
+            <button class="cal-btn" id="cal-today">Dnes</button>
+            <button class="cal-btn" id="cal-next" title="Další"><span class="fa-solid fa-chevron-right"></span></button>
+            <span class="cal-current-range" id="cal-range-label">&nbsp;</span>
         </div>
 
-        <div class="calendar-info-right">
-            <span class="calendar-wheather">Pardubice</span>
-            <span class="calendar-wheather">11C / 1C</span>
-            <button class="calendar-buttons calendar-swap-date">
-                <span class="fa-regular fa-calendar"></span>
-                Týden
-                <span class="fa-solid fa-chevron-down"></span>
+        <div class="cal-controls-right">
+            <div class="cal-view-switch">
+                <button class="cal-view-btn active" data-view="week">Týden</button>
+                <button class="cal-view-btn" data-view="day">Den</button>
+            </div>
+            <button class="cal-btn cal-btn-primary" id="cal-add-event">
+                <span class="fa-solid fa-plus"></span> Událost
             </button>
-            <span class="fa-solid fa-gear"></span>
         </div>
     </div>
-    <div class="calendar-grid">
 
-        <div class="corner-header">Čas</div>
-        <div class="day-header" style="grid-column: 2;">pondělí <span
-                style="font-weight:normal; font-size:0.8em; color:#999">15</span></div>
-        <div class="day-header" style="grid-column: 3;">úterý <span
-                style="font-weight:normal; font-size:0.8em; color:#999">16</span></div>
-        <div class="day-header" style="grid-column: 4;">středa <span
-                style="font-weight:normal; font-size:0.8em; color:#999">17</span></div>
-        <div class="day-header" style="grid-column: 5;">čtvrtek <span
-                style="font-weight:normal; font-size:0.8em; color:#999">18</span></div>
-        <div class="day-header" style="grid-column: 6;">pátek <span
-                style="font-weight:normal; font-size:0.8em; color:#999">19</span></div>
-        <div class="day-header" style="grid-column: 7;">sobota <span
-                style="font-weight:normal; font-size:0.8em; color:#999">20</span></div>
-        <div class="day-header" style="grid-column: 8;">neděle <span
-                style="font-weight:normal; font-size:0.8em; color:#999">21</span></div>
-        <div class="col-line" style="grid-column: 2;"></div>
-        <div class="col-line" style="grid-column: 3;"></div>
-        <div class="col-line" style="grid-column: 4;"></div>
-        <div class="col-line" style="grid-column: 5;"></div>
-        <div class="col-line" style="grid-column: 6;"></div>
-        <div class="col-line" style="grid-column: 7;"></div>
-        <div class="col-line" style="grid-column: 8;"></div>
+    <!-- Hlavní rozložení: panel s kalendáři + mřížka -->
+    <div class="calendar-layout">
 
-        <div class="time-label" style="grid-row: 2;">01:00</div>
-        <div class="grid-line hour-line" style="grid-row: 2;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 3;"></div>
+        <!-- Panel se seznamem kalendářů (interní + napojené externí) -->
+        <aside class="calendar-side-panel">
+            <div class="cal-panel-section">
+                <h3 class="cal-panel-title">Moje kalendáře</h3>
+                <ul class="cal-list" id="calendar-list">
+                    <!-- naplní Calendar.js -->
+                </ul>
+            </div>
 
-        <div class="time-label" style="grid-row: 4;">02:00</div>
-        <div class="grid-line hour-line" style="grid-row: 4;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 5;"></div>
+            <button class="cal-connect-btn" id="cal-connect-btn">
+                <span class="fa-solid fa-link"></span> Napojit kalendář
+            </button>
 
-        <div class="time-label" style="grid-row: 6;">03:00</div>
-        <div class="grid-line hour-line" style="grid-row: 6;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 7;"></div>
+            <p class="cal-panel-hint">
+                Napojte si kalendář z iPhone (iCloud), Outlooku nebo Google přes odkaz na sdílení (ICS).
+            </p>
+        </aside>
 
-        <div class="time-label" style="grid-row: 8;">04:00</div>
-        <div class="grid-line hour-line" style="grid-row: 8;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 9;"></div>
-
-        <div class="time-label" style="grid-row: 10;">05:00</div>
-        <div class="grid-line hour-line" style="grid-row: 10;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 11;"></div>
-
-        <div class="time-label" style="grid-row: 12;">06:00</div>
-        <div class="grid-line hour-line" style="grid-row: 12;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 13;"></div>
-
-        <div class="time-label" style="grid-row: 14;">07:00</div>
-        <div class="grid-line hour-line" style="grid-row: 14;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 15;"></div>
-
-        <div class="time-label" style="grid-row: 16;">08:00</div>
-        <div class="grid-line hour-line" style="grid-row: 16;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 17;"></div>
-
-        <div class="time-label" style="grid-row: 18;">09:00</div>
-        <div class="grid-line hour-line" style="grid-row: 18;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 19;"></div>
-
-        <div class="time-label" style="grid-row: 20;">10:00</div>
-        <div class="grid-line hour-line" style="grid-row: 20;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 21;"></div>
-
-        <div class="time-label" style="grid-row: 22;">11:00</div>
-        <div class="grid-line hour-line" style="grid-row: 22;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 23;"></div>
-
-        <div class="time-label" style="grid-row: 24;">12:00</div>
-        <div class="grid-line hour-line" style="grid-row: 24;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 25;"></div>
-
-        <div class="time-label" style="grid-row: 26;">13:00</div>
-        <div class="grid-line hour-line" style="grid-row: 26;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 27;"></div>
-
-        <div class="time-label" style="grid-row: 28;">14:00</div>
-        <div class="grid-line hour-line" style="grid-row: 28;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 29;"></div>
-
-        <div class="time-label" style="grid-row: 30;">15:00</div>
-        <div class="grid-line hour-line" style="grid-row: 30;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 31;"></div>
-
-        <div class="time-label" style="grid-row: 32;">16:00</div>
-        <div class="grid-line hour-line" style="grid-row: 32;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 33;"></div>
-
-        <div class="time-label" style="grid-row: 34;">17:00</div>
-        <div class="grid-line hour-line" style="grid-row: 34;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 35;"></div>
-
-        <div class="time-label" style="grid-row: 36;">18:00</div>
-        <div class="grid-line hour-line" style="grid-row: 36;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 37;"></div>
-
-        <div class="time-label" style="grid-row: 38;">19:00</div>
-        <div class="grid-line hour-line" style="grid-row: 38;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 39;"></div>
-
-        <div class="time-label" style="grid-row: 40;">20:00</div>
-        <div class="grid-line hour-line" style="grid-row: 40;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 41;"></div>
-
-        <div class="time-label" style="grid-row: 42;">21:00</div>
-        <div class="grid-line hour-line" style="grid-row: 42;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 43;"></div>
-
-        <div class="time-label" style="grid-row: 44;">22:00</div>
-        <div class="grid-line hour-line" style="grid-row: 44;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 45;"></div>
-
-        <div class="time-label" style="grid-row: 46;">23:00</div>
-        <div class="grid-line hour-line" style="grid-row: 46;"></div>
-        <div class="grid-line half-hour-line" style="grid-row: 47;"></div>
-
-        <div class="time-label" style="grid-row: 48;">24:00</div>
-        <div class="grid-line hour-line" style="grid-row: 48;"></div>
-
-
-        <div class="event" style="grid-column: 2; grid-row: 12 / span 2;">
-            <strong>Snídaně</strong>
-        </div>
-
-        <div class="event"
-             style="grid-column: 4; grid-row: 24 / span 3; background-color: #a84632; border-left-color: #ff6b6b;">
-            <strong>Oběd</strong>
-        </div>
-
-        <div class="event" style="grid-column: 6; grid-row: 15 / span 4;">
-            <strong>Doktor</strong><br>Zubař
-        </div>
-
+        <!-- Mřížka kalendáře (vykresluje Calendar.js) -->
+        <section class="calendar-view" id="calendar-view"></section>
     </div>
 
-    <!-- VLOŽENÍ KOMPONENTY: Patička -->
+    <!-- Patička -->
     <footer th:replace="~{components :: footer}"></footer>
-
 </main>
-<script src="/js/index.js"></script>
-<script src="/js/Inbox.js"></script>
-<script src="/js/Global.js"></script>
-</body>
 
+<!-- =========================================================== -->
+<!-- MODÁL: Vytvoření / úprava události                          -->
+<!-- =========================================================== -->
+<div id="event-overlay" class="overlay" style="display:none;">
+    <div class="task-box event-box">
+        <input type="hidden" id="event-id-input">
+
+        <input type="text" class="task-title" placeholder="Název události" id="event-title-input">
+        <textarea class="task-desc" placeholder="Popis" id="event-desc-input"></textarea>
+
+        <div class="event-field">
+            <span class="fa-solid fa-location-dot"></span>
+            <input type="text" class="event-text-input" placeholder="Místo" id="event-location-input">
+        </div>
+
+        <label class="event-allday">
+            <input type="checkbox" id="event-allday-input"> Celý den
+        </label>
+
+        <div class="event-field event-times">
+            <div>
+                <label>Začátek</label>
+                <input type="datetime-local" id="event-start-input">
+            </div>
+            <div>
+                <label>Konec</label>
+                <input type="datetime-local" id="event-end-input">
+            </div>
+        </div>
+
+        <div class="task-bottom-input">
+            <div class="task-option">
+                <span class="fa-regular fa-calendar"></span>
+                <select class="selectPicker" id="event-calendar-input"></select>
+            </div>
+            <div class="btns" style="display:flex; gap:10px; align-items:center;">
+                <button id="event-delete-btn" class="cancel" style="color:#db4c3f; border:1px solid #db4c3f; display:none;" onclick="deleteEvent()">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+                <button class="cancel" onclick="closeEventModal()">Zrušit</button>
+                <button class="add" onclick="saveEvent()">Uložit</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =========================================================== -->
+<!-- MODÁL: Napojení externího kalendáře                         -->
+<!-- =========================================================== -->
+<div id="calendar-connect-overlay" class="overlay" style="display:none;">
+    <div class="task-box event-box">
+        <h2 class="connect-title">Napojit kalendář</h2>
+
+        <div class="connect-tabs">
+            <button class="connect-tab active" data-mode="EXTERNI">Externí (iPhone / Outlook…)</button>
+            <button class="connect-tab" data-mode="INTERNI">Nový interní</button>
+        </div>
+
+        <input type="text" class="task-title" placeholder="Název kalendáře" id="connect-name-input">
+
+        <div id="connect-external-fields">
+            <div class="task-option" style="margin-bottom:12px;">
+                <span class="fa-solid fa-mobile-screen"></span>
+                <select class="selectPicker" id="connect-provider-input">
+                    <option value="ICLOUD">iPhone / iCloud</option>
+                    <option value="OUTLOOK">Outlook</option>
+                    <option value="GOOGLE">Google</option>
+                    <option value="OSTATNI">Jiný (ICS)</option>
+                </select>
+            </div>
+            <div class="event-field">
+                <span class="fa-solid fa-link"></span>
+                <input type="text" class="event-text-input" placeholder="Odkaz na ICS / webcal feed" id="connect-url-input">
+            </div>
+            <p class="connect-help" id="connect-help-text"></p>
+        </div>
+
+        <div class="connect-color-row">
+            <label>Barva</label>
+            <input type="color" id="connect-color-input" value="#0ea5e9">
+        </div>
+
+        <div class="btns" style="display:flex; gap:10px; justify-content:flex-end; margin-top:20px;">
+            <button class="cancel" onclick="closeCalendarConnectModal()">Zrušit</button>
+            <button class="add" onclick="connectCalendar()">Napojit</button>
+        </div>
+    </div>
+</div>
+
+<script src="/js/Global.js"></script>
+<script src="/js/Inbox.js"></script>
+<script src="/js/Calendar.js"></script>
+</body>
 </html>

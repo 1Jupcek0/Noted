@@ -17,6 +17,7 @@ public class WebController {
     private final UzivatelService m_uzivatelService;
     private final ProjektService m_projektService;
     private final UkolProjektuService m_ukolProjektuService;
+    private final KalendarService m_kalendarService;
     private final PriorityRepository m_priorityRepository;
     private final ProjektRepository m_projektRepository;
     private final JazykRepository m_jazykRepository;
@@ -41,6 +42,7 @@ public class WebController {
     public WebController(UzivatelService uzivatelService,
                          ProjektService projektService,
                          UkolProjektuService ukolProjektuService,
+                         KalendarService kalendarService,
                          PriorityRepository priorityRepository,
                          ProjektRepository projektRepository,
                          JazykRepository jazykRepository,
@@ -50,6 +52,7 @@ public class WebController {
         this.m_uzivatelService = uzivatelService;
         this.m_projektService = projektService;
         this.m_ukolProjektuService = ukolProjektuService;
+        this.m_kalendarService = kalendarService;
         this.m_priorityRepository = priorityRepository;
         this.m_projektRepository = projektRepository;
         this.m_jazykRepository = jazykRepository;
@@ -171,6 +174,11 @@ public class WebController {
      */
     @GetMapping("/Calendar")
     public String getCalendarPage(Model model, Principal principal) {
+        Uzivatel prihlaseny = m_uzivatelService.getUserByUsername(principal.getName());
+
+        // Zajistíme, že uživatel má alespoň výchozí interní kalendář, a předáme seznam do šablony
+        model.addAttribute("kalendare", m_kalendarService.zajistiVychoziKalendar(prihlaseny.getId()));
+
         addCommonDataToPage(model, principal);
         return "Calendar";
     }

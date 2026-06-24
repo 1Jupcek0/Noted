@@ -152,6 +152,12 @@ function openNewTaskModal(buttonElement) {
     setSelectByText('task-priority-input', 'Základní');
     setSelectByText('task-project-input', 'Schránka');
 
+    // Vyčištění termínu úkolu
+    const dueInput = document.getElementById('task-due-input');
+    const dueEndInput = document.getElementById('task-due-end-input');
+    if (dueInput) dueInput.value = '';
+    if (dueEndInput) dueEndInput.value = '';
+
     // 3. Dynamické získání názvu sloupce (funguje z Inboxu i nově vytvořeného sloupce)
     let swimlaneName = "Nezatříděné";
     if (typeof buttonElement === 'string') {
@@ -196,6 +202,12 @@ function editTask(taskId) {
             const swimInput = document.getElementById('task-swimline-input');
             if (swimInput) swimInput.value = task.swimline || 'Nezatříděné';
 
+            // Termín úkolu (LocalDateTime přichází jako ISO řetězec "2026-06-24T16:00:00")
+            const dueInput = document.getElementById('task-due-input');
+            const dueEndInput = document.getElementById('task-due-end-input');
+            if (dueInput) dueInput.value = task.datumTerminu ? task.datumTerminu.slice(0, 16) : '';
+            if (dueEndInput) dueEndInput.value = task.datumTerminuDo ? task.datumTerminuDo.slice(0, 16) : '';
+
             const submitBtn = document.querySelector('.task-bottom-input .add');
             if(submitBtn) submitBtn.textContent = 'Uložit změny';
 
@@ -231,6 +243,9 @@ function saveTask() {
     const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
 
+    const dueDate = document.getElementById('task-due-input')?.value || null;
+    const dueDateEnd = document.getElementById('task-due-end-input')?.value || null;
+
     const payload = {
         id: id ? parseInt(id) : null,
         title: title,
@@ -238,7 +253,9 @@ function saveTask() {
         priorityId: priorityId ? parseInt(priorityId) : null,
         projectId: projectId ? parseInt(projectId) : null,
         taskType: taskType,
-        swimlane: swimlane
+        swimlane: swimlane,
+        dueDate: dueDate,
+        dueDateEnd: dueDateEnd
     };
 
     fetch('/api/tasks/save', {
@@ -262,6 +279,10 @@ function saveTask() {
                 if (currentProjectId && typeof loadProjectBoard === 'function') {
                     loadProjectBoard(currentProjectId);
                 }
+            } else if (typeof loadEvents === 'function') {
+                // JSME V KALENDÁŘI: stačí znovu načíst události (úkol se mohl naplánovat)
+                if (typeof showSuccessFeedback === 'function') showSuccessFeedback();
+                loadEvents();
             } else {
                 // JSME V INBOXU: Zde tvrdý refresh stránky
                 window.location.reload();

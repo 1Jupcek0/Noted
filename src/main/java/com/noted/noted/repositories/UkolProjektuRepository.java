@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
@@ -19,6 +20,22 @@ public interface UkolProjektuRepository extends JpaRepository<UkolProjektu, Long
     @Query("SELECT u FROM UkolProjektu u WHERE u.idProjektu IN " +
             "(SELECT p.id FROM Projekt p WHERE p.nazev = 'Schránka' AND p.idUzivatele = :idUzivatele)")
     List<UkolProjektu> findUkolyVeSchrance(@Param("idUzivatele") Long idUzivatele);
+
+    /**
+     * Najde úkoly daného uživatele, které mají vyplněný termín spadající do
+     * zobrazovaného okna kalendáře. Úkol patří uživateli přes svůj projekt.
+     *
+     * @param idUzivatele vlastník úkolů (přes projekt)
+     * @param od          začátek okna
+     * @param do_         konec okna
+     */
+    @Query("SELECT u FROM UkolProjektu u WHERE u.datumTerminu IS NOT NULL " +
+            "AND u.datumTerminu < :do_ " +
+            "AND COALESCE(u.datumTerminuDo, u.datumTerminu) >= :od " +
+            "AND u.idProjektu IN (SELECT p.id FROM Projekt p WHERE p.idUzivatele = :idUzivatele)")
+    List<UkolProjektu> findNaplanovaneVOkne(@Param("idUzivatele") Long idUzivatele,
+                                            @Param("od") LocalDateTime od,
+                                            @Param("do_") LocalDateTime do_);
 
     // Nativní SQL
     @Query(value = "SELECT COUNT(u.id_ukol_projektu) FROM UKOLY_PROJEKTU u " +

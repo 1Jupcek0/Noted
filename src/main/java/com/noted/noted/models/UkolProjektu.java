@@ -1,6 +1,7 @@
 package com.noted.noted.models;
 
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Entity
@@ -45,6 +46,20 @@ public class UkolProjektu {
     @Column(name = "SWIMLINE_ORDER")
     private Integer swimlineOrder;
 
+    /**
+     * Začátek termínu úkolu (datum + čas). Pokud je vyplněn,
+     * úkol se zobrazí v kalendáři jako naplánovaná položka.
+     */
+    @Column(name = "DATUM_TERMINU")
+    private LocalDateTime datumTerminu;
+
+    /**
+     * Konec termínu úkolu (datum + čas). Volitelné – pokud chybí,
+     * kalendář vykreslí úkol jako blok o pevné délce od {@link #datumTerminu}.
+     */
+    @Column(name = "DATUM_TERMINU_DO")
+    private LocalDateTime datumTerminuDo;
+
     public UkolProjektu() {}
 
     public Long getId() { return id; }
@@ -71,4 +86,8 @@ public class UkolProjektu {
     public void setSwimline(String swimline) { this.swimline = swimline; }
     public Integer getSwimlineOrder() { return swimlineOrder; }
     public void setSwimlineOrder(Integer swimlineOrder) { this.swimlineOrder = swimlineOrder; }
+    public LocalDateTime getDatumTerminu() { return datumTerminu; }
+    public void setDatumTerminu(LocalDateTime datumTerminu) { this.datumTerminu = datumTerminu; }
+    public LocalDateTime getDatumTerminuDo() { return datumTerminuDo; }
+    public void setDatumTerminuDo(LocalDateTime datumTerminuDo) { this.datumTerminuDo = datumTerminuDo; }
 }

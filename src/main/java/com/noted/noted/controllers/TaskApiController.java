@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -111,9 +112,32 @@ public class TaskApiController {
         task.setIdPriority(request.getPriorityId() != null ? request.getPriorityId() : 1L);
         task.setIdProjektu(request.getProjectId());
 
+        // Termín úkolu (datum + čas) – promítne se do kalendáře
+        task.setDatumTerminu(parseDateTime(request.getDueDate()));
+        task.setDatumTerminuDo(parseDateTime(request.getDueDateEnd()));
+
         m_taskService.saveUkol(task);
 
         return ResponseEntity.ok().build();
+    }
+
+    /**
+     * Bezpečně naparsuje datum a čas z hodnoty HTML inputu typu datetime-local
+     * (formát "yyyy-MM-ddTHH:mm"). Prázdný vstup znamená "bez termínu".
+     *
+     * @param value textová reprezentace data a času, nebo null
+     * @return naparsovaný {@link LocalDateTime}, nebo null
+     */
+    private LocalDateTime parseDateTime(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            // datetime-local může vrátit i sekundy ("...:00"); LocalDateTime.parse zvládne obojí
+            return LocalDateTime.parse(value);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /**
@@ -190,6 +214,8 @@ public class TaskApiController {
         private Long m_projectId;
         private String m_taskType;
         private String m_swimlane;
+        private String m_dueDate;
+        private String m_dueDateEnd;
 
         public Long getId() {
             return m_id;
@@ -245,6 +271,22 @@ public class TaskApiController {
 
         public void setSwimlane(String swimlane) {
             this.m_swimlane = swimlane;
+        }
+
+        public String getDueDate() {
+            return m_dueDate;
+        }
+
+        public void setDueDate(String dueDate) {
+            this.m_dueDate = dueDate;
+        }
+
+        public String getDueDateEnd() {
+            return m_dueDateEnd;
+        }
+
+        public void setDueDateEnd(String dueDateEnd) {
+            this.m_dueDateEnd = dueDateEnd;
         }
     }
 }
