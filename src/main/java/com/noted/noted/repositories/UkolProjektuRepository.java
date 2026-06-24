@@ -29,6 +29,11 @@ public interface UkolProjektuRepository extends JpaRepository<UkolProjektu, Long
      * @param od          začátek okna
      * @param do_         konec okna
      */
+    /** Všechny úkoly uživatele (napříč jeho projekty) – podklad pro reporty. */
+    @Query("SELECT u FROM UkolProjektu u WHERE u.idProjektu IN " +
+            "(SELECT p.id FROM Projekt p WHERE p.idUzivatele = :idUzivatele)")
+    List<UkolProjektu> findVsechnyUzivatele(@Param("idUzivatele") Long idUzivatele);
+
     @Query("SELECT u FROM UkolProjektu u WHERE u.datumTerminu IS NOT NULL " +
             "AND u.datumTerminu < :do_ " +
             "AND COALESCE(u.datumTerminuDo, u.datumTerminu) >= :od " +

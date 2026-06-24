@@ -216,6 +216,10 @@
     grid-template-columns: 60px repeat(var(--day-count), 1fr);
     flex-shrink: 0;
     border-bottom: 1px solid var(--border, #2a2d36);
+    /* Vyhradíme stejné místo na svislý scrollbar jako má .cal-body,
+       aby sloupce hlavičky i řádku "celý den" lícovaly s mřížkou při scrollování */
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
 }
 
 .cal-corner,
@@ -262,7 +266,6 @@
 .cal-allday-row {
     min-height: 34px;
     max-height: 90px;
-    overflow-y: auto;
 }
 
 .cal-allday-col {
@@ -287,7 +290,8 @@
 /* Tělo s časovou osou */
 .cal-body {
     flex: 1;
-    overflow-y: auto;
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
     display: grid;
     grid-template-columns: 60px repeat(var(--day-count), 1fr);
 }
@@ -335,6 +339,12 @@
 .cal-event:hover {
     filter: brightness(1.25);
     z-index: 50;
+}
+
+.cal-event.dragging {
+    opacity: .85;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .55);
+    filter: brightness(1.2);
 }
 
 .cal-event-title {

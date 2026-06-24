@@ -1,0 +1,197 @@
+/* =============================================================================
+   Reporty – karty s přehledy a grafy
+   ============================================================================= */
+
+.reports-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.rep-add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--bg-gradient-1, #3c3cff), var(--bg-gradient-2, #7b2cff));
+    border: none;
+}
+
+.rep-add-btn:hover { filter: brightness(1.1); }
+
+.reports-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 22px;
+    margin-top: 26px;
+    padding-bottom: 30px;
+}
+
+.report-card {
+    background: var(--bg-card, #1a1c22);
+    border: 1px solid var(--border, #2a2d36);
+    border-radius: var(--radius, 18px);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: border-color .15s, transform .15s;
+}
+
+.report-card:hover {
+    border-color: var(--accent, #6366f1);
+    transform: translateY(-2px);
+}
+
+.report-card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.report-card-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--bg-gradient-1, #3c3cff), var(--bg-gradient-2, #7b2cff));
+}
+
+.report-card-titles { flex: 1; min-width: 0; }
+.report-card-titles h3 { font-size: 16px; font-weight: 600; }
+.report-card-titles p {
+    font-size: 12px;
+    color: var(--text-secondary, #9ba1b3);
+    margin-top: 2px;
+}
+
+.report-card-menu { display: flex; gap: 4px; }
+
+.rep-icon-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    color: var(--text-secondary, #9ba1b3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.rep-icon-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
+
+.report-card-period {
+    font-size: 12px;
+    color: var(--text-secondary, #9ba1b3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.report-card-body { min-height: 120px; }
+
+.report-loading,
+.report-empty {
+    color: var(--text-secondary, #9ba1b3);
+    text-align: center;
+    padding: 30px 0;
+    font-size: 14px;
+}
+
+/* --- Statistické dlaždice --- */
+.stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+.stat-tile {
+    background: var(--bg-sidebar, #0e0f12);
+    border: 1px solid var(--border, #2a2d36);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+}
+.stat-icon { font-size: 18px; margin-bottom: 6px; }
+.stat-value { font-size: 26px; font-weight: 700; }
+.stat-label { font-size: 12px; color: var(--text-secondary, #9ba1b3); }
+
+/* --- Donut graf --- */
+.donut-wrap { display: flex; align-items: center; gap: 18px; }
+.donut-chart { position: relative; width: 150px; height: 150px; flex-shrink: 0; }
+.donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.donut-center span { font-size: 28px; font-weight: 700; }
+.donut-center small { font-size: 11px; color: var(--text-secondary, #9ba1b3); }
+.donut-legend { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.legend-box { width: 12px; height: 12px; border-radius: 4px; }
+.legend-label { flex: 1; color: var(--text-secondary, #9ba1b3); }
+.legend-value { font-weight: 600; }
+
+/* --- Sloupcový graf --- */
+.bars { display: flex; flex-direction: column; gap: 10px; }
+.bar-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.bar-label {
+    width: 90px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-secondary, #9ba1b3);
+}
+.bar-track {
+    flex: 1;
+    height: 10px;
+    border-radius: 6px;
+    background: var(--bg-sidebar, #0e0f12);
+    overflow: hidden;
+}
+.bar-fill { height: 100%; border-radius: 6px; transition: width .4s ease; }
+.bar-value { width: 26px; text-align: right; font-weight: 600; }
+
+/* --- Seznam (nadcházející) --- */
+.report-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.report-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--bg-sidebar, #0e0f12);
+}
+.report-list .rl-label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.report-list .rl-date { color: var(--text-secondary, #9ba1b3); font-size: 12px; }
+.report-list li.is-done .rl-label { text-decoration: line-through; opacity: .6; }
+.report-list li i { color: var(--accent, #6366f1); }
+
+/* --- Modál reportu --- */
+.overlay .report-box {
+    display: block;
+    width: 92%;
+    max-width: 460px;
+    height: auto;
+    max-height: 88vh;
+    overflow-y: auto;
+}
+.report-modal-title { font-size: 20px; margin-bottom: 16px; }
+.report-field { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+.report-field label { font-size: 12px; color: var(--text-secondary, #9ba1b3); }
+
+@media (max-width: 600px) {
+    .reports-grid { grid-template-columns: 1fr; }
+}

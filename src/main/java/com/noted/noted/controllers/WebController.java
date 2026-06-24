@@ -18,6 +18,7 @@ public class WebController {
     private final ProjektService m_projektService;
     private final UkolProjektuService m_ukolProjektuService;
     private final KalendarService m_kalendarService;
+    private final ReportService m_reportService;
     private final PriorityRepository m_priorityRepository;
     private final ProjektRepository m_projektRepository;
     private final JazykRepository m_jazykRepository;
@@ -43,6 +44,7 @@ public class WebController {
                          ProjektService projektService,
                          UkolProjektuService ukolProjektuService,
                          KalendarService kalendarService,
+                         ReportService reportService,
                          PriorityRepository priorityRepository,
                          ProjektRepository projektRepository,
                          JazykRepository jazykRepository,
@@ -53,6 +55,7 @@ public class WebController {
         this.m_projektService = projektService;
         this.m_ukolProjektuService = ukolProjektuService;
         this.m_kalendarService = kalendarService;
+        this.m_reportService = reportService;
         this.m_priorityRepository = priorityRepository;
         this.m_projektRepository = projektRepository;
         this.m_jazykRepository = jazykRepository;
@@ -197,16 +200,18 @@ public class WebController {
     }
 
     /**
-     * Zobrazí stránku s uživatelskými aktivitami a statistikami.
+     * Zobrazí stránku s reporty (přehledy a statistiky) uživatele.
      *
      * @param model     Model pro předání dat.
      * @param principal Aktuálně přihlášený uživatel.
-     * @return Název Thymeleaf šablony ("Activity").
+     * @return Název Thymeleaf šablony ("Reports").
      */
-    @GetMapping("/Activity")
-    public String getActivityPage(Model model, Principal principal) {
+    @GetMapping("/Reports")
+    public String getReportsPage(Model model, Principal principal) {
+        Uzivatel prihlaseny = m_uzivatelService.getUserByUsername(principal.getName());
+        model.addAttribute("reporty", m_reportService.zajistiVychoziReporty(prihlaseny.getId()));
         addCommonDataToPage(model, principal);
-        return "Activity";
+        return "Reports";
     }
 
     // -------------------------------------------------------------------------

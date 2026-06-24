@@ -263,6 +263,7 @@ function buildTimedEvent(it, totalCols) {
     const height = ((endMin - topMin) / 60) * HOUR_HEIGHT;
 
     const widthPct = 100 / totalCols;
+    const editable = !ev.external;        // události z napojených kalendářů jsou jen ke čtení
     const el = document.createElement('div');
     el.className = 'cal-event' + (ev.type === 'UKOL' ? ' cal-event-task' : '') + (ev.completed ? ' is-done' : '');
     el.style.top = `${top}px`;
@@ -271,6 +272,7 @@ function buildTimedEvent(it, totalCols) {
     el.style.width = `calc(${widthPct}% - 4px)`;
     el.style.borderLeftColor = ev.color || '#6366f1';
     el.style.background = hexToRgba(ev.color || '#6366f1', 0.22);
+    if (editable) el.style.cursor = 'grab';
 
     const timeLabel = `${fmtTime(start)}–${fmtTime(end)}`;
     el.innerHTML = `
@@ -280,14 +282,115 @@ function buildTimedEvent(it, totalCols) {
 
     el.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (dragJustHappened) { dragJustHappened = false; return; }   // po tažení neotevírat detail
         if (ev.type === 'UKOL') {
-            // úkol upravíme přes existující modál úkolů
             if (typeof editTask === 'function') editTask(ev.id);
         } else {
             openEditEventModal(ev.id);
         }
     });
+
+    if (editable) attachEventDrag(el, ev, start, end);
     return el;
+}
+
+// příznak, že právě proběhlo tažení (aby následný "click" neotevřel detail)
+let dragJustHappened = false;
+
+// Tažení události myší: přesun v rámci dne i mezi dny, se snapem na 15 minut
+function attachEventDrag(el, ev, start, end) {
+    el.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+
+        const durationMin = Math.max(15, (end - start) / 60000);
+        const cols = Array.from(document.querySelectorAll('.cal-day-col'));
+        const startRect = el.getBoundingClientRect();
+        const grabOffsetY = e.clientY - startRect.top;
+
+        let moved = false;
+        let targetDay = el.parentElement.dataset.day;
+        let newStartMin = minutesFromMidnight(start);
+
+        el.classList.add('dragging');
+        el.style.cursor = 'grabbing';
+        el.style.zIndex = 200;
+
+        function onMove(me) {
+            if (!moved && Math.abs(me.clientY - e.clientY) < 3 && Math.abs(me.clientX - e.clientX) < 3) return;
+            moved = true;
+
+            // sloupec (den) pod kurzorem
+            let col = cols.find(c => {
+                const r = c.getBoundingClientRect();
+                return me.clientX >= r.left && me.clientX < r.right;
+            }) || el.parentElement;
+
+            const r = col.getBoundingClientRect();
+            let topPx = me.clientY - grabOffsetY - r.top;
+            let minutes = Math.round((topPx / HOUR_HEIGHT * 60) / 15) * 15;
+            minutes = Math.max(0, Math.min(24 * 60 - durationMin, minutes));
+
+            if (col !== el.parentElement) col.appendChild(el);
+            el.style.left = '2px';
+            el.style.width = 'calc(100% - 4px)';
+            el.style.top = `${(minutes / 60) * HOUR_HEIGHT}px`;
+
+            targetDay = col.dataset.day;
+            newStartMin = minutes;
+        }
+
+        function onUp() {
+            document.removeEventListener('mousemove', onMove);
+            document.removeEventListener('mouseup', onUp);
+            el.classList.remove('dragging');
+            el.style.cursor = 'grab';
+
+            if (!moved) return;
+            dragJustHappened = true;
+
+            const [y, mo, d] = targetDay.split('-').map(Number);
+            const ns = new Date(y, mo - 1, d, Math.floor(newStartMin / 60), newStartMin % 60);
+            const ne = new Date(ns.getTime() + durationMin * 60000);
+            saveEventTimes(ev, ns, ne);
+        }
+
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+    });
+}
+
+// Uloží nový čas události/úkolu na pozadí a poté překreslí mřížku
+async function saveEventTimes(ev, newStart, newEnd) {
+    try {
+        if (ev.type === 'UKOL') {
+            await fetch(`/api/tasks/${ev.id}/schedule`, {
+                method: 'POST',
+                headers: csrfHeaders({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify({ start: toLocalIso(newStart), end: toLocalIso(newEnd) })
+            });
+        } else {
+            // u události posíláme i ostatní pole, aby je PUT nepřepsal
+            await fetch(`/api/calendar/events/${ev.id}`, {
+                method: 'PUT',
+                headers: csrfHeaders({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify({
+                    title: ev.title,
+                    description: ev.description,
+                    location: ev.location,
+                    allDay: ev.allDay,
+                    color: ev.color,
+                    calendarId: ev.calendarId,
+                    start: toLocalIso(newStart),
+                    end: toLocalIso(newEnd)
+                })
+            });
+        }
+    } catch (err) {
+        console.error('Přeplánování selhalo:', err);
+    } finally {
+        loadEvents();   // znovu načteme a překreslíme (vyřeší i překryvy)
+    }
 }
 
 function buildAllDayChip(ev) {
@@ -519,7 +622,8 @@ const PROVIDER_HELP = {
 function openCalendarConnectModal() {
     document.getElementById('connect-name-input').value = '';
     document.getElementById('connect-url-input').value = '';
-    setConnectMode('EXTERNI');
+    document.getElementById('connect-name-input').placeholder = 'Název kalendáře';
+    setConnectMode('INTERNI');
     updateConnectHelp();
     showOverlay('calendar-connect-overlay');
 }

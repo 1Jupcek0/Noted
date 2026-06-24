@@ -141,6 +141,26 @@ public class TaskApiController {
     }
 
     /**
+     * Přeplánuje úkol (změní jeho termín) – využívá drag &amp; drop v kalendáři.
+     * Mění pouze termín, ostatní data úkolu zůstávají beze změny.
+     *
+     * @param id      ID úkolu.
+     * @param payload Mapa s klíči "start" a "end" (ISO datum a čas, např. "2026-06-24T16:00").
+     * @return ResponseEntity se statusem 200 (OK), nebo 404 (Not Found).
+     */
+    @PostMapping("/{id}/schedule")
+    public ResponseEntity<?> scheduleTask(@PathVariable Long id, @RequestBody Map<String, String> payload) {
+        UkolProjektu task = m_taskService.getUkolById(id);
+        if (task == null) {
+            return ResponseEntity.notFound().build();
+        }
+        task.setDatumTerminu(parseDateTime(payload.get("start")));
+        task.setDatumTerminuDo(parseDateTime(payload.get("end")));
+        m_taskService.saveUkol(task);
+        return ResponseEntity.ok().build();
+    }
+
+    /**
      * Přepne stav splnění úkolu (checkbox na frontendu).
      *
      * @param id      ID úkolu.

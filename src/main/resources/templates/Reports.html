@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="cs" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporty</title>
+
+    <meta name="_csrf" th:content="${_csrf?.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}"/>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/reports.css">
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <link rel="stylesheet" href="/css/task.css">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/footer.css">
+    <link rel="stylesheet" href="/css/inbox.css">
+</head>
+
+<body>
+
+<div th:replace="~{components :: taskModal}"></div>
+<div th:replace="~{components :: sidebar('reports', ${inboxCount}, ${projectsCount})}"></div>
+<div th:replace="~{components :: confirmDialog}"></div>
+
+<main class="main-content">
+    <header class="header reports-header">
+        <h1>Reporty</h1>
+        <button class="rep-add-btn" id="report-add-btn">
+            <i class="fa-solid fa-plus"></i> Nový report
+        </button>
+    </header>
+
+    <div class="reports-grid" id="reports-grid">
+        <!-- karty reportů vykreslí Reports.js -->
+    </div>
+
+    <footer th:replace="~{components :: footer}"></footer>
+</main>
+
+<!-- MODÁL: vytvoření / úprava reportu -->
+<div id="report-overlay" class="overlay" style="display:none;">
+    <div class="task-box report-box">
+        <input type="hidden" id="report-id-input">
+        <h2 class="report-modal-title" id="report-modal-title">Nový report</h2>
+
+        <input type="text" class="task-title" placeholder="Název reportu" id="report-name-input">
+        <textarea class="task-desc" placeholder="Popis (volitelné)" id="report-desc-input"></textarea>
+
+        <div class="report-field">
+            <label>Typ reportu</label>
+            <select class="selectPicker" id="report-type-input">
+                <option value="PREHLED">Souhrnný přehled (čísla)</option>
+                <option value="STAV_UKOLU">Stav úkolů (koláč)</option>
+                <option value="PODLE_PROJEKTU">Úkoly podle projektů (sloupce)</option>
+                <option value="PODLE_PRIORITY">Úkoly podle priority (koláč)</option>
+                <option value="NADCHAZEJICI">Nadcházející termíny (seznam)</option>
+            </select>
+        </div>
+
+        <div class="report-field">
+            <label>Období</label>
+            <select class="selectPicker" id="report-period-input">
+                <option value="VSE">Vše</option>
+                <option value="TYDEN">Poslední týden</option>
+                <option value="MESIC">Poslední měsíc</option>
+            </select>
+        </div>
+
+        <div class="btns" style="display:flex; gap:10px; justify-content:flex-end; margin-top:20px;">
+            <button class="cancel" onclick="closeReportModal()">Zrušit</button>
+            <button class="add" onclick="saveReport()">Uložit</button>
+        </div>
+    </div>
+</div>
+
+<script src="/js/Global.js"></script>
+<script src="/js/Inbox.js"></script>
+<script src="/js/Reports.js"></script>
+</body>
+</html>
