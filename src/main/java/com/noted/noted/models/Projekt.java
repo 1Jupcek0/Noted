@@ -34,8 +34,7 @@ public class Projekt {
     @Column(name = "KATEGORIE_id_kategorie")
     private Long idKategorie;
 
-    @Lob
-    @Column(name = "OBRAZEK")
+    @Column(name = "OBRAZEK", columnDefinition = "bytea")
     private byte[] obrazek;
 
     @Column(name = "OBLIBENE")
