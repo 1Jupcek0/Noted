@@ -86,7 +86,7 @@
     justify-content: center;
     cursor: pointer;
 }
-.rep-icon-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
+.rep-icon-btn:hover { background: var(--accent-soft); color: var(--text-primary); }
 
 .report-card-period {
     font-size: 12px;

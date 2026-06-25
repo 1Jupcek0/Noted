@@ -1,26 +1,66 @@
-:root {
-    --bg-app: #1f1f1f;
-    --bg-sidebar: #1e1e1e;
-    --text-primary: #ffffff;
-    --text-secondary: #aaaaaa;
-    --border-color: #363636;
-    --accent-red: #de4c4a;
-    --card-hover: #2a2b2d;
-    --tag-red: #ff7066;
-    --tag-green: #20ca4b;
-    --sidebar-width: 280px;
-
-    --bg-app: #111318;
+/* =============================================================================
+   Barevné motivy – výchozí TMAVÝ; světlý se aktivuje atributem
+   data-theme="light" na elementu <html> (řídí preference uživatele).
+   ============================================================================= */
+:root,
+html[data-theme="dark"] {
+    --bg-app: #0f1116;
+    --bg-sidebar: #0b0c10;
     --bg-card: #1a1c22;
     --bg-card-hover: #20232b;
-    --bg-gradient-1: #3c3cff;
-    --bg-gradient-2: #7b2cff;
-    --text-primary: #fff;
+    --bg-input: #0f1014;
+
+    --text-primary: #f3f4f6;
     --text-secondary: #9ba1b3;
-    --accent: #6366f1;
+
     --border: #2a2d36;
+    --border-color: #2a2d36;
+
+    --accent: #6366f1;
+    --accent-soft: rgba(99, 102, 241, 0.14);
+    --accent-red: #de4c4a;
+    --tag-red: #ff7066;
+    --tag-green: #20ca4b;
+
+    --bg-gradient-1: #4f46e5;
+    --bg-gradient-2: #7c3aed;
+
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     --radius: 18px;
-    --bg-sidebar: #0e0f12;
+    --sidebar-width: 280px;
+    color-scheme: dark;
+}
+
+html[data-theme="light"] {
+    --bg-app: #f5f6f8;
+    --bg-sidebar: #ffffff;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f1f2f5;
+    --bg-input: #f3f4f6;
+
+    --text-primary: #1b1e26;
+    --text-secondary: #6b7280;
+
+    --border: #e4e7ec;
+    --border-color: #e4e7ec;
+
+    --accent: #5b5bf0;
+    --accent-soft: rgba(91, 91, 240, 0.10);
+    --accent-red: #e0413f;
+    --tag-red: #ef5b52;
+    --tag-green: #16a34a;
+
+    --bg-gradient-1: #5b5bf0;
+    --bg-gradient-2: #8b5cf6;
+
+    --shadow: 0 10px 30px rgba(20, 25, 40, 0.10);
+    color-scheme: light;
+}
+
+/* Plynulý přechod při přepnutí motivu */
+body, .sidebar, .main-content, .task-box, .report-card,
+.calendar-view, .calendar-side-panel, input, select, textarea, button {
+    transition: background-color .25s ease, color .25s ease, border-color .25s ease;
 }
 
 * {
@@ -88,7 +128,7 @@ h1 {
 .shadow-input {
     background: none;
     border: none;
-    color: white;
+    color: var(--text-primary);
     width: 100%;
 }
 
@@ -156,7 +196,62 @@ select option {
    prohlížeče si to barví sami (často modře), ale tohle zajistí,
    že text zůstane vždy čitelný. */
 select:focus {
-    border-color: #6a5acd; /* Tvoje fialová (nebo jiná accent barva) */
+    border-color: var(--accent); /* accent barva motivu */
+}
+
+/* =============================================================================
+   SVĚTLÝ MOTIV – cílené úpravy ploch a vstupů, které mají natvrdo tmavé barvy
+   ============================================================================= */
+html[data-theme="light"] .main-content {
+    background-image: none;
+    background-color: var(--bg-app);
+}
+
+/* Vstupní pole napříč aplikací (úkoly, projekty, kalendář, reporty) */
+html[data-theme="light"] .task-title,
+html[data-theme="light"] .task-desc,
+html[data-theme="light"] .column-header,
+html[data-theme="light"] .selectPicker,
+html[data-theme="light"] .event-text-input,
+html[data-theme="light"] .event-times input,
+html[data-theme="light"] .task-schedule input,
+html[data-theme="light"] .shadow-input-lightColor,
+html[data-theme="light"] .left-select,
+html[data-theme="light"] input[type="text"],
+html[data-theme="light"] input[type="email"],
+html[data-theme="light"] input[type="datetime-local"],
+html[data-theme="light"] textarea,
+html[data-theme="light"] select {
+    background-color: var(--bg-input);
+    color: var(--text-primary);
+    border-color: var(--border);
+}
+
+html[data-theme="light"] select option {
+    background-color: #ffffff;
+    color: var(--text-primary);
+}
+
+/* Nativní výběr data/času ve světlém režimu */
+html[data-theme="light"] .event-times input,
+html[data-theme="light"] .task-schedule input,
+html[data-theme="light"] input[type="datetime-local"] {
+    color-scheme: light;
+}
+
+/* Události v kalendáři mají světle probarvené pozadí – v light režimu tmavý text */
+html[data-theme="light"] .cal-event {
+    color: var(--text-primary);
+}
+
+html[data-theme="light"] .cal-day-col.is-today {
+    background-color: var(--accent-soft);
+}
+
+/* Karty úkolů a sloupce na světlém pozadí */
+html[data-theme="light"] .task-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
 }
 
 /* --- Globální Styl pro Úspěšnou Zpětnou Vazbu (Fajfka) --- */

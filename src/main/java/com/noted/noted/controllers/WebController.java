@@ -84,6 +84,29 @@ public class WebController {
     }
 
     /**
+     * Zpřístupní všem šablonám aktuální vzhled (světlý / tmavý) podle preferencí
+     * uživatele. Použije se v atributu {@code data-theme} na elementu &lt;html&gt;,
+     * takže vzhled zůstává zachovaný i po načtení stránky.
+     *
+     * @param principal Aktuálně přihlášený uživatel.
+     * @return "light" pokud má uživatel vypnutý tmavý vzhled, jinak "dark".
+     */
+    @ModelAttribute("uiTheme")
+    public String addThemeToModel(Principal principal) {
+        if (principal == null) {
+            return "dark";
+        }
+        Uzivatel u = m_uzivatelService.getUserByUsername(principal.getName());
+        if (u != null && u.getIdPreference() != null) {
+            Preference pref = m_preferenceRepository.findById(u.getIdPreference()).orElse(null);
+            if (pref != null && "N".equals(pref.getTmavyVzhled())) {
+                return "light";
+            }
+        }
+        return "dark";
+    }
+
+    /**
      * Zobrazí hlavní stránku aplikace (Schránka / Inbox).
      *
      * @param model     Model pro předání dat do šablony.

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="cs" xmlns:th="http://www.thymeleaf.org">
+<html lang="cs" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${uiTheme}">
 
 <head>
     <meta charset="UTF-8">
@@ -41,19 +41,23 @@
         </div>
 
         <div class="project-content">
-            <label class="section-label">Popis</label>
-            <textarea id="detail-desc" class="project-description-input" placeholder="Popis"></textarea>
-            <div id="image-upload-zone" class="image-upload-container project-image">
-                <img id="detail-image" src="/assets/pics/ProjectWorkImg.jpg" style="width: 100%; height: 100%; object-fit: cover;">
-
-                <!-- Vrstva, která se ukáže při najetí myší -->
-                <div class="image-overlay">
-                    <i class="fa-solid fa-camera"></i>
-                    <span>Nahrát fotku (nebo přetáhnout myší)</span>
+            <div class="project-overview">
+                <div class="project-overview-main">
+                    <label class="section-label">Popis</label>
+                    <textarea id="detail-desc" class="project-description-input" placeholder="Popis projektu..."></textarea>
                 </div>
+                <div id="image-upload-zone" class="image-upload-container project-image">
+                    <img id="detail-image" src="/assets/pics/ProjectWorkImg.jpg" style="width: 100%; height: 100%; object-fit: cover;">
 
-                <!-- Skrytý input pro samotné nahrání -->
-                <input type="file" id="image-file-input" accept="image/*" style="display: none;">
+                    <!-- Vrstva, která se ukáže při najetí myší -->
+                    <div class="image-overlay">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>Nahrát fotku</span>
+                    </div>
+
+                    <!-- Skrytý input pro samotné nahrání -->
+                    <input type="file" id="image-file-input" accept="image/*" style="display: none;">
+                </div>
             </div>
             <div class="info-row">
                 <div class="info-group">
@@ -109,10 +113,9 @@
         <h1>Projekty</h1>
     </header>
 
-    <div class="board-container">
-        <div class="app-grid">
+    <div class="app-grid">
 
-            <div onclick="openNewProjectModal()" class="app-item" style="cursor: pointer;">
+            <div onclick="openNewProjectModal()" class="app-item add-card" style="cursor: pointer;">
                 <span class="add-project">+</span>
                 <div class="app-label">Přidat projekt</div>
             </div>
@@ -124,12 +127,13 @@
                    th:onclick="'toggleFavorite(event, ' + ${p.id} + ')'">
                 </i>
 
-                <div class="app-icon" th:style="'background-image: url(data:image/jpeg;base64,' + ${p.obrazekBase64} + ');'"></div>
+                <div class="app-icon"
+                     th:style="${p.obrazekBase64 != null} ? ('background-image: url(data:image/jpeg;base64,' + ${p.obrazekBase64} + ');') : ''"></div>
                 <div class="app-label" th:text="${p.nazev}">Název projektu</div>
+                <div class="app-desc" th:if="${p.popis != null and !p.popis.isEmpty()}" th:text="${p.popis}">Popis</div>
 
             </div>
 
-        </div>
     </div>
     <!-- VLOŽENÍ KOMPONENTY: Patička -->
     <footer th:replace="~{components :: footer}"></footer>

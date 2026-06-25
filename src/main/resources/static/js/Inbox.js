@@ -269,22 +269,11 @@ function saveTask() {
     .then(response => {
         if (response.ok) {
             closeTaskModal();
-            // Podíváme se, jestli je zrovna otevřený velký modal projektu
-            const projectPage = document.getElementById('project-page');
-            const isProjectOpen = projectPage && !projectPage.classList.contains('hidden');
-
-            if (isProjectOpen) {
-                // JSME V PROJEKTU: Neobnovujeme celou stránku! Jen překreslíme sloupce.
-                const currentProjectId = projectPage.dataset.currentProjectId;
-                if (currentProjectId && typeof loadProjectBoard === 'function') {
-                    loadProjectBoard(currentProjectId);
-                }
-            } else if (typeof loadEvents === 'function') {
-                // JSME V KALENDÁŘI: stačí znovu načíst události (úkol se mohl naplánovat)
-                if (typeof showSuccessFeedback === 'function') showSuccessFeedback();
-                loadEvents();
+            if (typeof showSuccessFeedback === 'function') showSuccessFeedback();
+            // Bez reloadu stránky – chytře překreslíme jen aktuální pohled
+            if (typeof refreshTaskViews === 'function') {
+                refreshTaskViews();
             } else {
-                // JSME V INBOXU: Zde tvrdý refresh stránky
                 window.location.reload();
             }
         } else {
@@ -293,4 +282,65 @@ function saveTask() {
         }
     })
     .catch(error => console.error("Chyba při komunikaci se serverem:", error));
+}
+
+// ==========================================
+// PŘEKRESLENÍ NÁSTĚNKY SCHRÁNKY BEZ RELOADU
+// ==========================================
+function reloadInboxBoard() {
+    const board = document.querySelector('.board-container');
+    if (!board) return Promise.resolve();
+
+    const addColWrapper = board.querySelector('.add-column-wrapper');
+
+    return fetch('/api/tasks/inbox')
+        .then(res => res.json())
+        .then(columns => {
+            // odstraníme staré sloupce (necháme tlačítko "Přidat sloupec")
+            board.querySelectorAll('.column').forEach(c => c.remove());
+
+            Object.entries(columns).forEach(([name, tasks]) => {
+                const col = document.createElement('div');
+                col.className = 'column';
+                col.dataset.swimline = name;
+
+                let cards = '';
+                (tasks || []).forEach(t => {
+                    const done = t.splneno === 'A';
+                    cards += `
+                        <article class="task-card ${done ? 'completed' : ''}" data-id="${t.id}" onclick="editTask(${t.id})">
+                            <div class="task-main">
+                                <label class="checkbox-wrapper" onclick="event.stopPropagation()">
+                                    <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleTaskStatus(${t.id}, this.checked)">
+                                    <span class="custom-checkbox"></span>
+                                </label>
+                                <div class="task-content">${escapeInbox(t.nazev)}</div>
+                            </div>
+                        </article>`;
+                });
+
+                col.innerHTML = `
+                    <input class="column-header shadow-input" value="${escapeInbox(name)}" placeholder="(Nepojmenovaný sloupec)">
+                    <div class="task-list-container" style="min-height: 60px; padding-bottom: 10px;">${cards}</div>
+                    <div class="add-task-inline" onclick="openNewTaskModal(this);">
+                        <i class="fa-solid fa-plus"></i> Přidat úkol
+                    </div>`;
+
+                board.insertBefore(col, addColWrapper);
+
+                const container = col.querySelector('.task-list-container');
+                if (typeof initializeSortable === 'function' && typeof Sortable !== 'undefined') {
+                    initializeSortable(container);
+                }
+            });
+        })
+        .catch(err => {
+            console.error('Překreslení schránky selhalo, dělám fallback reload:', err);
+            window.location.reload();
+        });
+}
+
+function escapeInbox(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }

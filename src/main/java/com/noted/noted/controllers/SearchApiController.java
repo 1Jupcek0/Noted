@@ -76,6 +76,54 @@ public class SearchApiController {
         return ResponseEntity.ok(results);
     }
 
+    /**
+     * Vrátí relevantní návrhy pro prázdný stav vyhledávání – pár projektů
+     * uživatele a několik jeho otevřených úkolů, aby stránka nebyla prázdná.
+     *
+     * @param principal Aktuálně přihlášený uživatel.
+     * @return Seznam návrhů (projekty + otevřené úkoly).
+     */
+    @GetMapping("/suggestions")
+    public ResponseEntity<List<SearchResult>> suggestions(Principal principal) {
+        Uzivatel prihlaseny = m_uzivatelService.getUserByUsername(principal.getName());
+        if (prihlaseny == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        List<SearchResult> results = new ArrayList<>();
+        List<Projekt> userProjects = m_projektRepository.findByIdUzivatele(prihlaseny.getId());
+
+        // Pár projektů (kromě výchozí Schránky)
+        int pCount = 0;
+        for (Projekt p : userProjects) {
+            if ("Schránka".equals(p.getNazev())) {
+                continue;
+            }
+            results.add(new SearchResult("PROJECT", p.getId(), p.getNazev(), p.getPopis(), p.getObrazekBase64(), false));
+            if (++pCount >= 6) {
+                break;
+            }
+        }
+
+        // Několik otevřených úkolů
+        int tCount = 0;
+        for (Projekt p : userProjects) {
+            for (UkolProjektu task : m_ukolRepository.findByIdProjektu(p.getId())) {
+                if (!"A".equals(task.getSplneno())) {
+                    results.add(new SearchResult("TASK", task.getId(), task.getNazev(), task.getPopis(), null, false));
+                    if (++tCount >= 6) {
+                        break;
+                    }
+                }
+            }
+            if (tCount >= 6) {
+                break;
+            }
+        }
+
+        return ResponseEntity.ok(results);
+    }
+
     // -------------------------------------------------------------------------
     // Pomocné privátní metody
     // -------------------------------------------------------------------------
@@ -95,7 +143,7 @@ public class SearchApiController {
             results.add(new SearchResult(
                     "PROJECT",
                     project.getId(),
-                    "Projekt - " + project.getNazev(),
+                    project.getNazev(),
                     project.getPopis(),
                     project.getObrazekBase64(),
                     false
@@ -122,7 +170,7 @@ public class SearchApiController {
                 results.add(new SearchResult(
                         "TASK",
                         u.getId(),
-                        "Úkol - " + u.getNazev(),
+                        u.getNazev(),
                         u.getPopis(),
                         null,
                         isDone

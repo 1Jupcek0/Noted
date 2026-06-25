@@ -1,0 +1,23 @@
+1. Změnit barvu tlačítka "Přidat úkol" - Mate to že to vypadá, že je selected jako ty itemy v side baru
+2. Změnit jak vypadá sidebar - Chtělo by to modernější a hezčí design - Ale neměnit barevnou paletu celkem se mi líbí
+3. Změnit výběry priority a typu úkolu (jednorázový apod) - Blbě se na to kliká a selectuje...
+4. Musí jít v kalendáři po rozkliknutí odkliknout úkol že je splněn + Se v kalendáři zobrazí přeškrtnutě a bude více faded
+5. V kalendáři umožnit táhnutím sekce "Moje kalendáře" - Ji zvětšovat nebo zmenšovat - Nastavit min a max width také
+6. Je potřeba udělat responsivitu všude!
+7. Je potřeba dělat media => Responsivita na tablet a mobil všude!!!
+8. V kalendáři se nyní u dnů a datumů ukazuje scroll bar - Ten tam nechci a chci aby zase ty cells nahoře (kde jsou dny) byli přesně s čárama (columns) u času - Je tam zase pixelový posun
+9. Možnost drag & drop i celodenní úkoly, když se přetáhnou na čas, tak najednou nebudou celodení a když se přetáhnou do celodenní sekce, tak se stanou celodeními
+10. Upravit vzhled "Nový report", je to moc na sobě a neví se že tam jsou ty selection u Období a Typ reportu hlavně!
+11. Změnit varování. Nechci aby tam byl alert ale aby se to zobrazovalo nějak elegantněji
+12. Nefunguje tlačítko na skrytí sidebaru
+13. Když klikám na úkol v projektu a chci dát že je vyřešen (checkbox) tak se mi otevře ten úkol celý - Chci jak je to v inboxu že když kliknu na checkbox tak se zmáčkně checkbox ne že se to otevře
+14. Inbox - Přidat sloupec posunout dolů aby byl ve stejné výšce jako je první úkol
+15. Inbox - Přidat úkol dát pod všechny úkoly ve swimlines napíšto takto tlačítka.
+16. Inbox - Ošetřit drag & drop  - Teďka musím přetáhnout do té swimline na podlední úkol aby se tam dal. Chci aby když to přetáhnu kamkoli dolu v tom slouci (swimline) tak by se dal jako poslední úkol
+
+
+
+TODO hard:
+Je potřeba změnit logiku, jak se ukládají swimlines - Je potřeba nová tabulka a překopat relace
+Je potřeba dořešit opakování - Rád bych tam přidal možnosti: Jednorázový, Opakování po splnění a Opakování dle intervalu, který si uživatel určí (daily, měsíčně, po-pa prostě si to vybere, celodenní)
+Přidělat možnost jazykových mutací - Stačí čeština a angličtina - Nejspíše xml/json??? Nebo v DB??? Co se používá více v praxi a bude lepší na rychlost a udržitelnost

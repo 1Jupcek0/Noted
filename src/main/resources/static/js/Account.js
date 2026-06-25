@@ -1,3 +1,15 @@
+// --- ŽIVÉ PŘEPNUTÍ MOTIVU (světlý / tmavý) ---
+// Přepínač "Tmavý vzhled": zaškrtnuto = tmavý, odškrtnuto = světlý.
+function applyThemeFromToggle() {
+    const dark = document.getElementById('darkTheme')?.checked;
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const cb = document.getElementById('darkTheme');
+    if (cb) cb.addEventListener('change', applyThemeFromToggle);
+});
+
 // --- ULOŽENÍ OSOBNÍCH ÚDAJŮ ---
 function saveProfile() {
     const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');

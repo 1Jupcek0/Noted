@@ -33,14 +33,14 @@
         </div>
 
         <!-- Termín úkolu (datum + čas) – promítne se do kalendáře -->
-        <div class="task-options task-schedule" style="margin-top: 12px;">
-            <div class="task-option">
-                <span class="fa-regular fa-calendar" title="Termín od"></span>
-                <input type="datetime-local" class="selectPicker" id="task-due-input" title="Termín (datum a čas)">
+        <div class="task-schedule">
+            <div class="task-sched-field">
+                <label><i class="fa-regular fa-calendar"></i> Termín od</label>
+                <input type="datetime-local" id="task-due-input">
             </div>
-            <div class="task-option">
-                <span class="fa-regular fa-clock" title="Termín do"></span>
-                <input type="datetime-local" class="selectPicker" id="task-due-end-input" title="Konec (volitelně)">
+            <div class="task-sched-field">
+                <label><i class="fa-regular fa-clock"></i> Termín do</label>
+                <input type="datetime-local" id="task-due-end-input">
             </div>
         </div>
 

@@ -1,4 +1,24 @@
 
+// ==========================================
+// CHYTRÁ OBNOVA POHLEDU PO ZMĚNĚ ÚKOLU
+// Překreslí jen aktuální pohled (projekt / kalendář / schránka)
+// místo tvrdého reloadu celé stránky. Funguje napříč všemi stránkami.
+// ==========================================
+window.refreshTaskViews = function() {
+    const projectPage = document.getElementById('project-page');
+    const isProjectOpen = projectPage && !projectPage.classList.contains('hidden');
+
+    if (isProjectOpen && typeof loadProjectBoard === 'function' && projectPage.dataset.currentProjectId) {
+        loadProjectBoard(projectPage.dataset.currentProjectId);
+    } else if (typeof loadEvents === 'function') {
+        loadEvents();
+    } else if (typeof reloadInboxBoard === 'function' && document.querySelector('.board-container')) {
+        reloadInboxBoard();
+    } else {
+        window.location.reload();
+    }
+};
+
 window.goToFavoriteProject = function(projectId) {
     // Kontrolujeme, jestli už jsme na stránce s projekty (bere ohled na /Project)
     if (window.location.pathname.toLowerCase().includes('/project')) {
@@ -168,8 +188,12 @@ window.promptDeleteTask = function() {
                 if (res.ok) {
                     closeTaskModal();
                     showSuccessFeedback();
-                    // Malé zpoždění, abychom viděli fajfku
-                    setTimeout(() => window.location.reload(), 1000);
+                    // Bez reloadu – překreslíme jen aktuální pohled
+                    if (typeof refreshTaskViews === 'function') {
+                        refreshTaskViews();
+                    } else {
+                        setTimeout(() => window.location.reload(), 1000);
+                    }
                 } else {
                     alert("Chyba při mazání úkolu.");
                 }

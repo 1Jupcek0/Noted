@@ -1,97 +1,203 @@
+/* =============================================================================
+   Hledání – moderní lišta, návrhy a výsledky
+   ============================================================================= */
+
 .search-bar {
     display: flex;
     align-items: center;
-    background-color: #1e1e1e;
-    border: 1px solid #333;
-    padding: 8px 12px;
-    border-radius: 6px;
-    width: 75vh;
-    height: 6vh;
-    color: #ccc;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 0 18px;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 40vw;
+    height: 54px;
+    color: var(--text-primary);
     align-self: center;
-    margin-top: 5%;
-    margin-bottom: 5vh;
+    margin-top: 4vh;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow);
+    transition: border-color .15s;
+}
+
+.search-bar:focus-within {
+    border-color: var(--accent);
 }
 
 .search-bar .search-icon {
-    margin-right: 10px;
+    margin-right: 12px;
     font-size: 16px;
-    opacity: 0.6;
+    color: var(--text-secondary);
 }
 
 .search-bar input {
     background: transparent;
     border: none;
     outline: none;
-    color: #ccc;
-    font-size: 14px;
+    color: var(--text-primary);
+    font-size: 15px;
     width: 100%;
+    height: 10vh;
 }
 
 .search-bar input::placeholder {
-    color: #777;
+    color: var(--text-secondary);
 }
 
+/* --- Seznam výsledků / návrhů --- */
 .search-list {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 10px;
+    width: 100%;
+    max-width: 50vw;
+    align-self: center;
 }
 
+.search-lead {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-bottom: 2px;
+}
+
+.search-section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--text-secondary);
+    margin: 14px 0 4px;
+}
+
+.search-section-title span {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 20px;
+    padding: 1px 8px;
+    font-size: 11px;
+}
+
+/* --- Karta výsledku --- */
 .search-card {
     display: flex;
-    gap: 2vh;
+    align-items: center;
+    gap: 14px;
     background-color: var(--bg-card);
-    padding: 20px;
-    width: 60%;
-    align-self: center;
-    border-radius: var(--radius);
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    transition: background-color 0.3s;
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: border-color .15s, transform .15s, background-color .15s;
 }
 
-.search-header {
+.search-card:hover {
+    border-color: var(--accent);
+    transform: translateX(3px);
+}
+
+.sc-thumb {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    flex-shrink: 0;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 18px;
+}
+
+.sc-thumb-grad {
+    background: linear-gradient(135deg, var(--bg-gradient-1), var(--bg-gradient-2));
+}
+
+.sc-check {
+    flex-shrink: 0;
+}
+
+.sc-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.sc-title {
     font-size: 15px;
-    font-weight: bold;
+    font-weight: 600;
     color: var(--text-primary);
-    margin-bottom: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.search-card-img {
-    width: 7vh;
-    height: 7vh;
+.sc-title.sc-done {
+    text-decoration: line-through;
+    color: var(--text-secondary);
 }
 
-.search-description{
-    font-size: 14px;
+.sc-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
 }
 
+.sc-badge {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+}
 
+.sc-badge-project {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.sc-badge-task {
+    background: rgba(34, 197, 94, .14);
+    color: var(--tag-green);
+}
+
+.sc-arrow {
+    color: var(--text-secondary);
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+/* --- Prázdný stav --- */
+.search-empty {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 50px 0;
+}
+
+.search-empty i {
+    font-size: 34px;
+    opacity: .5;
+    margin-bottom: 14px;
+}
+
+.search-empty p {
+    font-size: 17px;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.search-empty span {
+    font-size: 13px;
+}
 
 @media (max-width: 600px) {
-    .search-bar{
-        position: relative;
-        top: 7vh;
-        width: 80%;
-    }
-    .main-content {
-        max-width: 100%;
-        padding: 0;
-        margin: 0;
-        align-items: center;
-    }
-    .search-card{
-        width: 90%;
-    }
-    .search-list{
-        padding-top: 4vh;
-        width: 100%;
-    }
-}
-
-@media (max-width: 900px) {
-    .search-bar{
-        position: relative;
-        width: 70%;
-    }
+    .search-bar, .search-list { max-width: 100%; width: 92%; }
+    .sc-badge { display: none; }
 }

@@ -1,12 +1,18 @@
 package com.noted.noted.controllers;
 
 import com.noted.noted.models.UkolProjektu;
+import com.noted.noted.models.Uzivatel;
 import com.noted.noted.services.UkolProjektuService;
+import com.noted.noted.services.UzivatelService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -14,15 +20,47 @@ import java.util.Map;
 @RequestMapping("/api/tasks")
 public class TaskApiController {
     private final UkolProjektuService m_taskService;
+    private final UzivatelService m_uzivatelService;
 
     /**
      * Konstruktor pro injektování závislostí (Dependency Injection).
      *
-     * @param taskService Služba pro logiku správy úkolů.
+     * @param taskService     Služba pro logiku správy úkolů.
+     * @param uzivatelService Služba pro získání přihlášeného uživatele.
      */
     @Autowired
-    public TaskApiController(UkolProjektuService taskService) {
+    public TaskApiController(UkolProjektuService taskService, UzivatelService uzivatelService) {
         this.m_taskService = taskService;
+        this.m_uzivatelService = uzivatelService;
+    }
+
+    /**
+     * Vrátí úkoly ve schránce přihlášeného uživatele seskupené podle sloupců
+     * (swimlanes) – stejně, jako je staví serverová stránka Inboxu. Slouží
+     * k překreslení nástěnky na klientovi bez nutnosti reloadu stránky.
+     *
+     * @param principal Aktuálně přihlášený uživatel.
+     * @return Mapa { "Název sloupce" : [úkoly] } s „Nezatříděné" na prvním místě.
+     */
+    @GetMapping("/inbox")
+    public ResponseEntity<Map<String, List<UkolProjektu>>> getInboxTasks(Principal principal) {
+        Uzivatel user = m_uzivatelService.getUserByUsername(principal.getName());
+
+        List<UkolProjektu> allTasks = m_taskService.getUkolyVeSchrance(user.getId());
+        allTasks.sort(Comparator.comparing(UkolProjektu::getSwimlineOrder,
+                Comparator.nullsLast(Comparator.naturalOrder())));
+
+        Map<String, List<UkolProjektu>> columns = new LinkedHashMap<>();
+        columns.put("Nezatříděné", new ArrayList<>());
+
+        for (UkolProjektu task : allTasks) {
+            String swimlane = (task.getSwimline() != null && !task.getSwimline().trim().isEmpty())
+                    ? task.getSwimline()
+                    : "Nezatříděné";
+            columns.computeIfAbsent(swimlane, k -> new ArrayList<>()).add(task);
+        }
+
+        return ResponseEntity.ok(columns);
     }
 
     // -------------------------------------------------------------------------

@@ -4,9 +4,9 @@
     height: 2.5vh;
     font-size: 14px;
     background: var(--bg-card);
-    border: 1px solid #333;
+    border: 1px solid var(--border);
     border-radius: 8px;
-    color: white;
+    color: var(--text-primary);
     resize: none;
 }
 
@@ -18,7 +18,7 @@
     font-size: 32px;
     background: none;
     border: none;
-    color: white;
+    color: var(--text-primary);
     margin-bottom: 15px;
     width: 100%;
     font-weight: 600;
@@ -26,20 +26,20 @@
 
 /* Tmavý vzhled pro samotný box dropdownu */
 select.project-info-input {
-    background-color: #2b2b2b; /* Tmavě šedé pozadí - kód barvy si můžeš upravit */
-    color: #ffffff;            /* Bílý text */
-    border: 1px solid #444;    /* Jemný tmavý okraj */
+    background-color: var(--bg-input);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
 }
 
 /* Tmavý vzhled pro rozbalenou nabídku (jednotlivé položky uvnitř) */
 select.project-info-input option {
-    background-color: #2b2b2b;
-    color: #ffffff;
+    background-color: var(--bg-input);
+    color: var(--text-primary);
 }
 
 /* Volitelné: Změna barvy po najetí myší na select */
 select.project-info-input:hover {
-    border-color: #666;
+    border-color: var(--accent);
 }
 
 .project-info-input {
@@ -54,7 +54,7 @@ select.project-info-input:hover {
     border-radius: 15px;
     padding: 10px;
     margin-top: 5px;
-    color: white;
+    color: var(--text-primary);
     width: 82.5%;
     height: 20vh;
     vertical-align: top;
@@ -76,7 +76,7 @@ select.project-info-input:hover {
 }
 
 .section-label {
-    color: #bbb;
+    color: var(--text-secondary);
     display: block;
     margin-bottom: 6px;
     margin-top: 10px;
@@ -85,7 +85,7 @@ select.project-info-input:hover {
 .project-description {
     width: 100%;
     height: 120px;
-    background: #d3d3d3;
+    background: var(--bg-input);
     border: none;
     border-radius: 4px;
     resize: vertical;
@@ -112,7 +112,7 @@ select.project-info-input:hover {
 .info-input {
     width: 120px;
     height: 28px;
-    background: #d3d3d3;
+    background: var(--bg-input);
     border: none;
     border-radius: 4px;
 }
@@ -120,7 +120,7 @@ select.project-info-input:hover {
 .category-title {
     padding-left: 25px;
     padding-top: 15px;
-    color: white;
+    color: var(--text-primary);
     font-size: 19px;
 }
 
@@ -134,7 +134,7 @@ select.project-info-input:hover {
 }
 
 .task-item {
-    background: #1a1c22;
+    background: var(--bg-card);
     padding: 14px 16px;
     border-radius: 14px;
     display: flex;
@@ -150,12 +150,12 @@ select.project-info-input:hover {
 }
 
 .task-text .task-name {
-    color: white;
+    color: var(--text-primary);
     font-size: 16px;
 }
 
 .task-text .task-time {
-    color: #868686;
+    color: var(--text-secondary);
     font-size: 13px;
 }
 
@@ -182,42 +182,52 @@ select.project-info-input:hover {
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 25px;
+    padding: 32px;
     display: none;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow);
 
-    width: 65vh;
-    height: 50vh;
+    width: 600px;
+    max-width: 94vw;
+    height: auto;
+    max-height: 90vh;
+    overflow-y: auto;
     position: relative;
 }
 
 .task-title {
     width: 100%;
-    font-size: 18px;
-    margin-bottom: 10px;
+    font-size: 19px;
+    margin-bottom: 16px;
 
-    background: #0f1014;
+    background: var(--bg-input);
     border: 1px solid var(--border);
-    padding: 12px;
-    color: #fff;
+    padding: 14px 16px;
+    color: var(--text-primary);
     border-radius: 12px;
+}
+
+.task-title:focus,
+.task-desc:focus {
+    outline: none;
+    border-color: var(--accent);
 }
 
 .task-desc {
     width: 100%;
-    padding: 12px;
-    height: 80px;
+    padding: 14px 16px;
+    min-height: 96px;
+    margin-bottom: 4px;
     font-size: 14px;
-    background: #111;
-    border: 1px solid #333;
-    border-radius: 8px;
-    color: white;
-    resize: none;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text-primary);
+    resize: vertical;
 }
 
 .left-select {
-    background: #111;
-    border: 1px solid #333;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
     padding: 6px 10px;
     border-radius: 6px;
     cursor: pointer;
@@ -229,11 +239,11 @@ select.project-info-input:hover {
 }
 
 .cancel {
-    background: #333;
-    border: none;
+    background: var(--bg-card-hover);
+    border: 1px solid var(--border);
     padding: 10px 16px;
     border-radius: 8px;
-    color: #fff;
+    color: var(--text-primary);
     cursor: pointer;
 }
 
@@ -252,14 +262,56 @@ select.project-info-input:hover {
 }
 
 .add:hover {
-    background: var(--bg-card-hover);
-    border-color: #3e4352;
+    filter: brightness(1.1);
 }
 
 .task-options {
     display: flex;
-    gap: 10px;
-    margin: 10px 0;
+    gap: 12px;
+    margin: 18px 0;
+    flex-wrap: wrap;
+}
+
+/* Termín úkolu – dvojice pojmenovaných polí s datem a časem */
+.task-schedule {
+    display: flex;
+    gap: 16px;
+    margin: 18px 0;
+}
+
+.task-sched-field {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.task-sched-field label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.task-sched-field input {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: var(--text-primary);
+    color-scheme: dark;
+    width: 100%;
+}
+
+.task-sched-field input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+html[data-theme="light"] .task-sched-field input {
+    color-scheme: light;
 }
 
 .task-option {
@@ -267,18 +319,18 @@ select.project-info-input:hover {
     align-items: center;
     gap: 6px;
     padding: 6px 12px;
-    color: #dcdcdc;
+    color: var(--text-secondary);
     font-size: 14px;
     cursor: pointer;
     transition: 0.2s;
-    background: #181a1f;
+    background: var(--bg-input);
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 6px 14px;
 }
 
 .task-option:hover {
-    background: #2a2a2a;
+    background: var(--bg-card-hover);
 }
 
 .task-option.selected {
@@ -290,12 +342,12 @@ select.project-info-input:hover {
 .task-option .close {
     margin-left: 6px;
     font-weight: bold;
-    color: #888;
+    color: var(--text-secondary);
     cursor: pointer;
 }
 
 .task-option .close:hover {
-    color: #ccc;
+    color: var(--text-primary);
 }
 
 .task-option.more {
@@ -316,7 +368,7 @@ select.project-info-input:hover {
 
 .task-card:hover {
     background: var(--bg-card-hover);
-    border-color: #3e4352;
+    border-color: var(--accent);
 }
 
 .task-content{
@@ -423,14 +475,14 @@ select.project-info-input:hover {
     background: transparent;
     border: none;
     outline: none;
-    color: white;
+    color: var(--text-primary);
     font-size: 15px;
     cursor: pointer;
 }
 .task-date-input{
     background-color: transparent;
     border: none;
-    color: white;
+    color: var(--text-primary);
 }
 
 .selectPicker {
@@ -439,13 +491,13 @@ select.project-info-input:hover {
   -moz-appearance: none;
   background: transparent;
   border: none;
-  color: white;
+  color: var(--text-primary);
   padding-right: 40px;
 }
 
 .selectPicker option {
   background-color: var(--bg-card);
-  color: white;
+  color: var(--text-primary);
 }
 
 #toggleBtn, #numberInput {
@@ -463,13 +515,17 @@ select.project-info-input:hover {
     width: 7vh;
     background-color: transparent;
     border: none;
-    color: white;
+    color: var(--text-primary);
 }
 
 .task-bottom-input{
-    margin-top: 45px;
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    gap: 12px;
 }
 .picker-project{
     border: solid 5px black;

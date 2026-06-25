@@ -170,8 +170,8 @@
 }
 
 .cal-icon-btn:hover {
-    background-color: rgba(255, 255, 255, .08);
-    color: #fff;
+    background-color: var(--accent-soft);
+    color: var(--text-primary);
 }
 
 .cal-connect-btn {
@@ -460,8 +460,8 @@
 
 .connect-tab.active {
     border-color: var(--accent, #6366f1);
-    background-color: rgba(99, 102, 241, .12);
-    color: #fff;
+    background-color: var(--accent-soft);
+    color: var(--accent);
 }
 
 .connect-help {
