@@ -69,6 +69,11 @@
 <!-- 2. KOMPONENTA: Boční panel (Sidebar) -->
 <!-- Upravená hlavička fragmentu: Přijímá 3 parametry -->
 <aside th:fragment="sidebar(activeTab, inboxCount, projectsCount)" class="sidebar">
+    <div class="sidebar-brand">
+        <span class="brand-logo">N</span>
+        <span class="brand-name">Noted</span>
+    </div>
+
     <div class="user-profile" sec:authorize="isAuthenticated()">
         <a th:href="@{/Account}" class="sidebar-profile-link">
 

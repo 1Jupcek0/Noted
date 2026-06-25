@@ -56,6 +56,26 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    border-radius: 12px;
+}
+
+/* „Přidat úkol" jako tlačítko pod všemi úkoly ve sloupci */
+.column > .add-task-inline {
+    margin: 10px 0 0;
+    padding: 10px 12px;
+    width: 100%;
+    box-sizing: border-box;
+    justify-content: flex-start;
+    border-radius: 10px;
+    border: 1px dashed transparent;
+    color: var(--text-secondary);
+    transition: .15s;
+}
+
+.column > .add-task-inline:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
 }
 
 /* Tlačítko „Přidat sloupec" */

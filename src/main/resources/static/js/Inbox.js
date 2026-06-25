@@ -75,7 +75,7 @@ function createNewColumn() {
     // 2. Naplníme ho HTML strukturou - ZMĚNA: onclick="openNewTaskModal(this)"
     newColumn.innerHTML = `
         <input class="column-header shadow-input" value="Nepojmenovaný sloupec" placeholder="Zadejte název sloupce...">
-        <div class="task-list-container" style="min-height: 60px; padding-bottom: 10px;">
+        <div class="task-list-container">
             </div>
         <div class="add-task-inline" onclick="openNewTaskModal(this)">
             <i class="fa-solid fa-plus"></i>Přidat úkol
@@ -231,12 +231,12 @@ function saveTask() {
     const swimlane = document.getElementById('task-swimline-input')?.value || 'Nezatříděné';
 
     if (!title.trim()) {
-        alert('Prosím, vyplňte název úkolu.');
+        showToast('Prosím, vyplňte název úkolu.');
         return;
     }
 
     if (!projectId) {
-        alert('Prosím, vyberte do jakého projektu (nebo schránky) úkol patří!');
+        showToast('Prosím, vyberte do jakého projektu (nebo schránky) úkol patří!');
         return;
     }
 
@@ -277,7 +277,7 @@ function saveTask() {
                 window.location.reload();
             }
         } else {
-            alert("Nastala chyba při ukládání úkolu. Zkontrolujte vyplněná data.");
+            showToast("Nastala chyba při ukládání úkolu. Zkontrolujte vyplněná data.");
             console.error("Server vrátil chybu při ukládání.");
         }
     })
@@ -321,7 +321,7 @@ function reloadInboxBoard() {
 
                 col.innerHTML = `
                     <input class="column-header shadow-input" value="${escapeInbox(name)}" placeholder="(Nepojmenovaný sloupec)">
-                    <div class="task-list-container" style="min-height: 60px; padding-bottom: 10px;">${cards}</div>
+                    <div class="task-list-container">${cards}</div>
                     <div class="add-task-inline" onclick="openNewTaskModal(this);">
                         <i class="fa-solid fa-plus"></i> Přidat úkol
                     </div>`;

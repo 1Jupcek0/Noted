@@ -47,7 +47,13 @@
                     <textarea id="detail-desc" class="project-description-input" placeholder="Popis projektu..."></textarea>
                 </div>
                 <div id="image-upload-zone" class="image-upload-container project-image">
-                    <img id="detail-image" src="/assets/pics/ProjectWorkImg.jpg" style="width: 100%; height: 100%; object-fit: cover;">
+                    <img id="detail-image" style="width: 100%; height: 100%; object-fit: cover; display: none;">
+
+                    <!-- Placeholder, když projekt nemá fotku -->
+                    <div class="image-placeholder" id="image-placeholder">
+                        <i class="fa-regular fa-image"></i>
+                        <span>Bez fotky</span>
+                    </div>
 
                     <!-- Vrstva, která se ukáže při najetí myší -->
                     <div class="image-overlay">

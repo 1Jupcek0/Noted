@@ -254,6 +254,52 @@ html[data-theme="light"] .task-card {
     border: 1px solid var(--border);
 }
 
+/* --- Toast notifikace --- */
+#toast-container {
+    position: fixed;
+    top: 22px;
+    right: 22px;
+    z-index: 2147483000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    color: var(--text-primary);
+    padding: 14px 18px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    min-width: 260px;
+    max-width: 380px;
+    font-size: 14px;
+    opacity: 0;
+    transform: translateX(120%);
+    transition: opacity .3s ease, transform .3s ease;
+    pointer-events: auto;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.toast i { font-size: 18px; flex-shrink: 0; }
+.toast-error { border-left-color: var(--accent-red); }
+.toast-error i { color: var(--accent-red); }
+.toast-success { border-left-color: var(--tag-green); }
+.toast-success i { color: var(--tag-green); }
+.toast-warning { border-left-color: #f59e0b; }
+.toast-warning i { color: #f59e0b; }
+.toast-info i { color: var(--accent); }
+
 /* --- Globální Styl pro Úspěšnou Zpětnou Vazbu (Fajfka) --- */
 
 /* Překryvná vrstva přes celou obrazovku */

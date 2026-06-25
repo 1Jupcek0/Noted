@@ -48,12 +48,17 @@ function safelySetInputValue(elementId, value) {
 
 function safelySetImage(elementId, base64Data) {
     const imgEl = document.getElementById(elementId);
-    if (imgEl) {
-        if (base64Data) {
-            imgEl.src = 'data:image/jpeg;base64,' + base64Data;
-        } else {
-            imgEl.src = '/assets/pics/ProjectWorkImg.jpg';
-        }
+    const placeholder = document.getElementById('image-placeholder');
+    if (!imgEl) return;
+
+    if (base64Data) {
+        imgEl.src = 'data:image/jpeg;base64,' + base64Data;
+        imgEl.style.display = 'block';
+        if (placeholder) placeholder.style.display = 'none';
+    } else {
+        imgEl.removeAttribute('src');
+        imgEl.style.display = 'none';
+        if (placeholder) placeholder.style.display = 'flex';
     }
 }
 
@@ -171,7 +176,7 @@ if (saveProjectBtn) {
         };
 
         if (!payload.title) {
-            alert("Název projektu nesmí být prázdný!");
+            showToast("Název projektu nesmí být prázdný!");
             return;
         }
 
@@ -207,7 +212,7 @@ if (saveProjectBtn) {
         })
         .catch(error => {
             console.error("Chyba:", error);
-            alert("Nepodařilo se uložit projekt.");
+            showToast("Nepodařilo se uložit projekt.");
         });
     });
 }
@@ -253,7 +258,7 @@ function loadDropdowns() {
 // --- ZPRACOVÁNÍ OBRÁZKŮ ---
 function processImageFile(file) {
     if (!file.type.startsWith('image/')) {
-        alert('Prosím vyberte pouze obrázek.');
+        showToast('Prosím vyberte pouze obrázek.');
         return;
     }
     const reader = new FileReader();
@@ -261,7 +266,11 @@ function processImageFile(file) {
         const dataUrl = e.target.result;
         const base64Data = dataUrl.split(',')[1];
 
-        document.getElementById('detail-image').src = dataUrl;
+        const imgEl = document.getElementById('detail-image');
+        imgEl.src = dataUrl;
+        imgEl.style.display = 'block';
+        const placeholder = document.getElementById('image-placeholder');
+        if (placeholder) placeholder.style.display = 'none';
         document.getElementById('project-page').dataset.imageBase64 = base64Data;
     };
     reader.readAsDataURL(file);
@@ -333,8 +342,8 @@ function loadProjectBoard(projectId) {
                                      data-id="${ukol.id}"
                                      onclick="editTask(${ukol.id})">
                                 <div class="task-main">
-                                    <label class="checkbox-wrapper">
-                                        <input type="checkbox" ${isCompleted ? 'checked' : ''} onclick="event.stopPropagation(); toggleTaskStatus(${ukol.id})">
+                                    <label class="checkbox-wrapper" onclick="event.stopPropagation()">
+                                        <input type="checkbox" ${isCompleted ? 'checked' : ''} onchange="toggleTaskStatus(${ukol.id}, this.checked)">
                                         <span class="custom-checkbox"></span>
                                     </label>
                                     <div class="task-content">${ukol.nazev}</div>
@@ -397,6 +406,16 @@ function createNewProjectColumn() {
 }
 
 function openNewTaskModalWithProject(projectId, buttonElement) {
+    // Kontrola: úkol nelze přidat do projektu, který ještě nebyl uložen
+    const pid = projectId || document.getElementById('project-page')?.dataset.currentProjectId;
+    if (!pid || pid === 'null' || pid === 'undefined') {
+        if (typeof showToast === 'function') {
+            showToast('Nejdřív projekt ulož – teprve pak do něj půjde přidávat úkoly.', 'warning');
+        }
+        return;
+    }
+    projectId = pid;
+
     openNewTaskModal();
 
     // 1. DYNAMICKÉ ZÍSKÁNÍ NÁZVU SLOUPCE (podle toho, co uživatel reálně napsal)
@@ -553,7 +572,7 @@ window.promptDeleteProject = function() {
                     showSuccessFeedback();
                     setTimeout(() => window.location.href = '/Project', 1000); // Návrat na seznam projektů
                 } else {
-                    alert("Projekt se nepodařilo smazat.");
+                    showToast("Projekt se nepodařilo smazat.");
                 }
             });
         }

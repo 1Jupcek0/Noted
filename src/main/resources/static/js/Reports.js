@@ -212,7 +212,7 @@ async function saveReport() {
         typ: document.getElementById('report-type-input').value,
         obdobi: document.getElementById('report-period-input').value
     };
-    if (!payload.nazev) { alert('Zadejte název reportu.'); return; }
+    if (!payload.nazev) { showToast('Zadejte název reportu.'); return; }
 
     const url = id ? `/api/reports/${id}` : '/api/reports';
     const method = id ? 'PUT' : 'POST';
@@ -227,7 +227,7 @@ async function saveReport() {
         if (typeof showSuccessFeedback === 'function') showSuccessFeedback();
         loadReports();
     } else {
-        alert('Uložení reportu selhalo.');
+        showToast('Uložení reportu selhalo.');
     }
 }
 

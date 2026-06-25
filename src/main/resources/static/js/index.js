@@ -101,16 +101,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 document.addEventListener('DOMContentLoaded', () => {
-    const toggleBtn = document.getElementById('toggle-sidebar');
-    const sidebar = document.querySelector('.sidebar');
-
-    toggleBtn.addEventListener('click', () => {
-        sidebar.classList.toggle('collapsed');
-    });
-});
-
-
-document.addEventListener('DOMContentLoaded', () => {
     const filterToggle = document.getElementById('filterToggle');
     const filtersContent = document.getElementById('asideFilters');
     const icon = filterToggle.querySelector('i');
@@ -158,9 +148,11 @@ document.addEventListener('DOMContentLoaded', () => {
 const btn = document.getElementById('toggleBtn');
 const input = document.getElementById('numberInput');
 
-btn.addEventListener('click', () => {
-  btn.style.display = "none";        // skryje tlačítko
-  input.style.display = "inline";    // zobrazí input
-  input.focus();                     // kurzor rovnou do inputu
-});
+if (btn && input) {
+    btn.addEventListener('click', () => {
+        btn.style.display = "none";        // skryje tlačítko
+        input.style.display = "inline";    // zobrazí input
+        input.focus();                     // kurzor rovnou do inputu
+    });
+}
 

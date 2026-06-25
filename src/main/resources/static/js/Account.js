@@ -31,7 +31,7 @@ function saveProfile() {
     })
     .then(res => {
         if (!res.ok) {
-            alert("Chyba při ukládání profilu.");
+            showToast("Chyba při ukládání profilu.");
         }
         else{
             showSuccessFeedback();
@@ -62,7 +62,7 @@ function savePreferences() {
     })
     .then(res => {
         if (!res.ok) {
-            alert("Chyba při ukládání předvoleb.");
+            showToast("Chyba při ukládání předvoleb.");
         }
         else{
             showSuccessFeedback();
@@ -107,7 +107,7 @@ function uploadAvatar(input) {
             };
             reader.readAsDataURL(file);
         } else {
-            alert("Chyba při nahrávání obrázku.");
+            showToast("Chyba při nahrávání obrázku.");
         }
     })
     .catch(err => console.error("Chyba:", err));

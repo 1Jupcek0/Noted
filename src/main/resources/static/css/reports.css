@@ -188,9 +188,42 @@
     max-height: 88vh;
     overflow-y: auto;
 }
-.report-modal-title { font-size: 20px; margin-bottom: 16px; }
-.report-field { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
-.report-field label { font-size: 12px; color: var(--text-secondary, #9ba1b3); }
+.report-modal-title { font-size: 22px; margin-bottom: 20px; }
+
+.report-box .task-title { margin-bottom: 16px; }
+.report-box .task-desc { margin-bottom: 8px; }
+
+.report-field {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.report-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary, #9ba1b3);
+}
+
+/* Výběry Typ reportu / Období jako jasné ohraničené dropdowny */
+.report-field select.selectPicker {
+    flex: none;
+    width: 100%;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 38px 12px 14px;
+    background-position: right 14px center;
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.report-field select.selectPicker:focus {
+    outline: none;
+    border-color: var(--accent);
+}
 
 @media (max-width: 600px) {
     .reports-grid { grid-template-columns: 1fr; }

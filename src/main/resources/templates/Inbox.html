@@ -36,7 +36,7 @@
         <div class="column" th:each="entry : ${sloupceSUkoly}" th:data-swimline="${entry.key}">
             <input class="column-header shadow-input" th:value="${entry.key}" placeholder="(Nepojmenovaný sloupec)">
 
-            <div class="task-list-container" style="min-height: 60px; padding-bottom: 10px;">
+            <div class="task-list-container">
                 <article class="task-card" th:each="ukol : ${entry.value}"
                          th:data-id="${ukol.id}"
                          th:classappend="${ukol.splneno == 'A'} ? 'completed' : ''"
@@ -61,8 +61,8 @@
             </div>
         </div>
 
-        <div class="add-column-wrapper" style="min-width: 250px; margin-left: 10px; display: flex; align-items: start; margin-top:35px;">
-            <button onclick="createNewColumn()" style="width: 100%; padding: 10px; background: transparent; border: 2px dashed #ccc; border-radius: 8px; cursor: pointer; color: #666; font-weight: bold;">
+        <div class="add-column-wrapper" style="min-width: 250px; margin-left: 10px; display: flex; align-items: start; margin-top: 50px;">
+            <button onclick="createNewColumn()" style="width: 100%; padding: 12px; cursor: pointer; font-weight: 600;">
                 <i class="fa-solid fa-plus"></i> Přidat sloupec
             </button>
         </div>

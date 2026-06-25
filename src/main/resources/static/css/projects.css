@@ -271,6 +271,25 @@
 .image-upload-container:hover .image-overlay { opacity: 1; }
 .image-overlay i { font-size: 26px; margin-bottom: 8px; }
 
+/* Placeholder, když projekt nemá fotku */
+.image-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--text-secondary);
+    background: var(--bg-input);
+    font-size: 13px;
+}
+
+.image-placeholder i {
+    font-size: 30px;
+    opacity: .55;
+}
+
 /* Pole s metadaty projektu */
 .section-label {
     color: var(--text-secondary);

@@ -260,7 +260,8 @@ function buildTimedEvent(it, totalCols) {
     const topMin = minutesFromMidnight(start);
     const endMin = Math.max(topMin + 20, Math.min(24 * 60, minutesFromMidnight(end) || 24 * 60));
     const top = (topMin / 60) * HOUR_HEIGHT;
-    const height = ((endMin - topMin) / 60) * HOUR_HEIGHT;
+    // minimálně 42 px, aby se vešel název i čas (krátké úkoly se neořezávaly)
+    const height = Math.max(42, ((endMin - topMin) / 60) * HOUR_HEIGHT);
 
     const widthPct = 100 / totalCols;
     const editable = !ev.external;        // události z napojených kalendářů jsou jen ke čtení
@@ -275,10 +276,24 @@ function buildTimedEvent(it, totalCols) {
     if (editable) el.style.cursor = 'grab';
 
     const timeLabel = `${fmtTime(start)}–${fmtTime(end)}`;
+    const checkbox = ev.type === 'UKOL'
+        ? `<input type="checkbox" class="cal-task-check" ${ev.completed ? 'checked' : ''}>`
+        : '';
     el.innerHTML = `
-        <div class="cal-event-title">${ev.type === 'UKOL' ? '<i class="fa-regular fa-circle-check"></i> ' : ''}${escapeHtml(ev.title || '')}</div>
+        <div class="cal-event-title">${checkbox}<span>${escapeHtml(ev.title || '')}</span></div>
         <div class="cal-event-time">${timeLabel}${ev.location ? ' · ' + escapeHtml(ev.location) : ''}</div>
     `;
+
+    // Odškrtnutí úkolu jako splněného přímo z kalendáře
+    const cb = el.querySelector('.cal-task-check');
+    if (cb) {
+        cb.addEventListener('mousedown', (e) => e.stopPropagation());   // ať to nezačne táhnout
+        cb.addEventListener('click', (e) => e.stopPropagation());
+        cb.addEventListener('change', (e) => {
+            e.stopPropagation();
+            toggleTaskDone(ev.id, cb.checked, el);
+        });
+    }
 
     el.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -294,10 +309,48 @@ function buildTimedEvent(it, totalCols) {
     return el;
 }
 
+// Přepne splnění úkolu z kalendáře (optimisticky + uloží na pozadí)
+async function toggleTaskDone(id, done, el) {
+    if (el) el.classList.toggle('is-done', done);
+    try {
+        await fetch(`/api/tasks/${id}/toggle`, {
+            method: 'POST',
+            headers: csrfHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ completed: done })
+        });
+    } catch (err) {
+        console.error('Nepodařilo se uložit stav úkolu:', err);
+    } finally {
+        loadEvents();
+    }
+}
+
 // příznak, že právě proběhlo tažení (aby následný "click" neotevřel detail)
 let dragJustHappened = false;
 
-// Tažení události myší: přesun v rámci dne i mezi dny, se snapem na 15 minut
+// --- Pomocné funkce pro určení cíle tažení ---
+function dayColAt(x, y) {
+    return Array.from(document.querySelectorAll('.cal-day-col')).find(c => {
+        const r = c.getBoundingClientRect();
+        return x >= r.left && x < r.right && y >= r.top && y < r.bottom;
+    });
+}
+
+function allDayColAt(x) {
+    return Array.from(document.querySelectorAll('.cal-allday-col')).find(c => {
+        const r = c.getBoundingClientRect();
+        return x >= r.left && x < r.right;
+    });
+}
+
+function isOverAllDayRow(x, y) {
+    const row = document.querySelector('.cal-allday-row');
+    if (!row) return false;
+    const r = row.getBoundingClientRect();
+    return x >= r.left && x < r.right && y >= r.top && y < r.bottom;
+}
+
+// Tažení časované události: přesun v mřížce, NEBO přetažení do pruhu "celý den" → stane se celodenní
 function attachEventDrag(el, ev, start, end) {
     el.addEventListener('mousedown', (e) => {
         if (e.button !== 0) return;
@@ -305,10 +358,12 @@ function attachEventDrag(el, ev, start, end) {
 
         const durationMin = Math.max(15, (end - start) / 60000);
         const cols = Array.from(document.querySelectorAll('.cal-day-col'));
+        const allDayRow = document.querySelector('.cal-allday-row');
         const startRect = el.getBoundingClientRect();
         const grabOffsetY = e.clientY - startRect.top;
 
         let moved = false;
+        let overAllDay = false;
         let targetDay = el.parentElement.dataset.day;
         let newStartMin = minutesFromMidnight(start);
 
@@ -320,7 +375,16 @@ function attachEventDrag(el, ev, start, end) {
             if (!moved && Math.abs(me.clientY - e.clientY) < 3 && Math.abs(me.clientX - e.clientX) < 3) return;
             moved = true;
 
-            // sloupec (den) pod kurzorem
+            // Nad pruhem "celý den"? (jen události lze převést na celodenní)
+            overAllDay = ev.type !== 'UKOL' && isOverAllDayRow(me.clientX, me.clientY);
+            if (allDayRow) allDayRow.classList.toggle('cal-drop-target', overAllDay);
+            if (overAllDay) {
+                const adc = allDayColAt(me.clientX);
+                if (adc) targetDay = adc.dataset.day;
+                return;
+            }
+
+            // jinak normální přesun v mřížce
             let col = cols.find(c => {
                 const r = c.getBoundingClientRect();
                 return me.clientX >= r.left && me.clientX < r.right;
@@ -345,14 +409,24 @@ function attachEventDrag(el, ev, start, end) {
             document.removeEventListener('mouseup', onUp);
             el.classList.remove('dragging');
             el.style.cursor = 'grab';
+            if (allDayRow) allDayRow.classList.remove('cal-drop-target');
 
             if (!moved) return;
             dragJustHappened = true;
 
             const [y, mo, d] = targetDay.split('-').map(Number);
+
+            if (overAllDay) {
+                // převod na celodenní událost
+                const ds = new Date(y, mo - 1, d, 0, 0);
+                const de = new Date(y, mo - 1, d + 1, 0, 0);
+                saveEventTimes(ev, ds, de, true);
+                return;
+            }
+
             const ns = new Date(y, mo - 1, d, Math.floor(newStartMin / 60), newStartMin % 60);
             const ne = new Date(ns.getTime() + durationMin * 60000);
-            saveEventTimes(ev, ns, ne);
+            saveEventTimes(ev, ns, ne, false);
         }
 
         document.addEventListener('mousemove', onMove);
@@ -360,8 +434,80 @@ function attachEventDrag(el, ev, start, end) {
     });
 }
 
-// Uloží nový čas události/úkolu na pozadí a poté překreslí mřížku
-async function saveEventTimes(ev, newStart, newEnd) {
+// Tažení celodenní události: přetažení do mřížky (na čas) → stane se časovanou, jinak přesun na jiný den
+function attachAllDayDrag(el, ev) {
+    el.style.cursor = 'grab';
+    el.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+
+        const cols = Array.from(document.querySelectorAll('.cal-day-col'));
+        let moved = false;
+        let overTime = false;
+        let targetDay = el.parentElement.dataset.day;
+        let newStartMin = 9 * 60;   // výchozí čas při převodu
+
+        el.classList.add('dragging');
+        el.style.cursor = 'grabbing';
+
+        function clearHighlights() {
+            cols.forEach(c => c.classList.remove('cal-drop-target'));
+        }
+
+        function onMove(me) {
+            if (!moved && Math.abs(me.clientY - e.clientY) < 3 && Math.abs(me.clientX - e.clientX) < 3) return;
+            moved = true;
+
+            const col = dayColAt(me.clientX, me.clientY);
+            if (col) {
+                overTime = true;
+                targetDay = col.dataset.day;
+                const r = col.getBoundingClientRect();
+                let minutes = Math.round(((me.clientY - r.top) / HOUR_HEIGHT * 60) / 15) * 15;
+                newStartMin = Math.max(0, Math.min(23 * 60, minutes));
+                clearHighlights();
+                col.classList.add('cal-drop-target');
+            } else {
+                overTime = false;
+                clearHighlights();
+                const adc = allDayColAt(me.clientX);
+                if (adc) targetDay = adc.dataset.day;
+            }
+        }
+
+        function onUp() {
+            document.removeEventListener('mousemove', onMove);
+            document.removeEventListener('mouseup', onUp);
+            el.classList.remove('dragging');
+            el.style.cursor = 'grab';
+            clearHighlights();
+
+            if (!moved) return;
+            dragJustHappened = true;
+
+            const [y, mo, d] = targetDay.split('-').map(Number);
+            if (overTime) {
+                // převod na časovanou událost (délka 1 h)
+                const ns = new Date(y, mo - 1, d, Math.floor(newStartMin / 60), newStartMin % 60);
+                const ne = new Date(ns.getTime() + 60 * 60000);
+                saveEventTimes(ev, ns, ne, false);
+            } else {
+                // přesun na jiný den, zůstává celodenní
+                const ds = new Date(y, mo - 1, d, 0, 0);
+                const de = new Date(y, mo - 1, d + 1, 0, 0);
+                saveEventTimes(ev, ds, de, true);
+            }
+        }
+
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+    });
+}
+
+// Uloží nový čas události/úkolu na pozadí a poté překreslí mřížku.
+// allDayOverride: true/false vynutí (ne)celodenní; jinak se zachová původní stav.
+async function saveEventTimes(ev, newStart, newEnd, allDayOverride) {
+    const allDay = (allDayOverride !== undefined) ? allDayOverride : ev.allDay;
     try {
         if (ev.type === 'UKOL') {
             await fetch(`/api/tasks/${ev.id}/schedule`, {
@@ -378,7 +524,7 @@ async function saveEventTimes(ev, newStart, newEnd) {
                     title: ev.title,
                     description: ev.description,
                     location: ev.location,
-                    allDay: ev.allDay,
+                    allDay: allDay,
                     color: ev.color,
                     calendarId: ev.calendarId,
                     start: toLocalIso(newStart),
@@ -401,12 +547,16 @@ function buildAllDayChip(ev) {
     el.title = ev.title || '';
     el.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (dragJustHappened) { dragJustHappened = false; return; }
         if (ev.type === 'UKOL') {
             if (typeof editTask === 'function') editTask(ev.id);
         } else {
             openEditEventModal(ev.id);
         }
     });
+
+    // celodenní událost lze přetáhnout na čas (→ časovaná) nebo na jiný den
+    if (!ev.external && ev.type !== 'UKOL') attachAllDayDrag(el, ev);
     return el;
 }
 
@@ -484,10 +634,10 @@ async function syncCalendar(id, btn) {
             if (typeof showSuccessFeedback === 'function') showSuccessFeedback();
             loadEvents();
         } else {
-            alert('Synchronizace selhala: ' + (data.error || 'neznámá chyba'));
+            showToast('Synchronizace selhala: ' + (data.error || 'neznámá chyba'));
         }
     } catch (e) {
-        alert('Synchronizace selhala: ' + e.message);
+        showToast('Synchronizace selhala: ' + e.message);
     } finally {
         icon?.classList.remove('fa-spin');
     }
@@ -572,8 +722,8 @@ async function saveEvent() {
         calendarId: document.getElementById('event-calendar-input').value
     };
 
-    if (!payload.title) { alert('Vyplňte název události.'); return; }
-    if (!payload.calendarId) { alert('Vyberte kalendář (nejprve si vytvořte interní kalendář).'); return; }
+    if (!payload.title) { showToast('Vyplňte název události.'); return; }
+    if (!payload.calendarId) { showToast('Vyberte kalendář (nejprve si vytvořte interní kalendář).'); return; }
 
     const url = id ? `/api/calendar/events/${id}` : '/api/calendar/events';
     const method = id ? 'PUT' : 'POST';
@@ -590,7 +740,7 @@ async function saveEvent() {
         loadEvents();
     } else {
         const data = await res.json().catch(() => ({}));
-        alert('Uložení selhalo: ' + (data.error || res.status));
+        showToast('Uložení selhalo: ' + (data.error || res.status));
     }
 }
 
@@ -663,9 +813,9 @@ async function connectCalendar() {
         payload.poskytovatel = document.getElementById('connect-provider-input').value;
         payload.urlIcs = document.getElementById('connect-url-input').value.trim();
         if (!payload.nazev) payload.nazev = document.getElementById('connect-name-input').placeholder;
-        if (!payload.urlIcs) { alert('Vložte odkaz na ICS / webcal feed.'); return; }
+        if (!payload.urlIcs) { showToast('Vložte odkaz na ICS / webcal feed.'); return; }
     } else {
-        if (!payload.nazev) { alert('Zadejte název kalendáře.'); return; }
+        if (!payload.nazev) { showToast('Zadejte název kalendáře.'); return; }
     }
 
     const res = await fetch('/api/calendar/calendars', {
@@ -677,12 +827,12 @@ async function connectCalendar() {
 
     if (res.ok) {
         closeCalendarConnectModal();
-        if (data.varovani) alert(data.varovani);
+        if (data.varovani) showToast(data.varovani);
         else if (typeof showSuccessFeedback === 'function') showSuccessFeedback();
         await loadCalendars();
         loadEvents();
     } else {
-        alert('Napojení selhalo: ' + (data.error || res.status));
+        showToast('Napojení selhalo: ' + (data.error || res.status));
     }
 }
 
@@ -738,7 +888,42 @@ function setView(view) {
     loadEvents();
 }
 
+// Roztahování panelu "Moje kalendáře" táhnutím (min/max + uloží šířku)
+function initPanelResize() {
+    const panel = document.querySelector('.calendar-side-panel');
+    const resizer = document.getElementById('cal-panel-resizer');
+    if (!panel || !resizer) return;
+
+    const MIN = 190, MAX = 460;
+    const saved = parseInt(localStorage.getItem('calPanelWidth'), 10);
+    if (saved) panel.style.width = Math.min(MAX, Math.max(MIN, saved)) + 'px';
+
+    resizer.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        resizer.classList.add('dragging');
+        document.body.style.userSelect = 'none';
+        const startX = e.clientX;
+        const startW = panel.getBoundingClientRect().width;
+
+        function onMove(me) {
+            let w = startW + (me.clientX - startX);
+            w = Math.min(MAX, Math.max(MIN, w));
+            panel.style.width = w + 'px';
+        }
+        function onUp() {
+            document.removeEventListener('mousemove', onMove);
+            document.removeEventListener('mouseup', onUp);
+            resizer.classList.remove('dragging');
+            document.body.style.userSelect = '';
+            localStorage.setItem('calPanelWidth', parseInt(panel.style.width, 10));
+        }
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+    });
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+    initPanelResize();
     document.getElementById('cal-prev').addEventListener('click', () => navigate(-1));
     document.getElementById('cal-next').addEventListener('click', () => navigate(1));
     document.getElementById('cal-today').addEventListener('click', () => {

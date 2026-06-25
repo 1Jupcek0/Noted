@@ -1,5 +1,48 @@
 
 // ==========================================
+// SKRYTÍ / ROZBALENÍ SIDEBARU (funguje na všech stránkách + pamatuje si stav)
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+    const toggleBtn = document.getElementById('toggle-sidebar');
+    const sidebar = document.querySelector('.sidebar');
+    if (!toggleBtn || !sidebar) return;
+
+    if (localStorage.getItem('sidebarCollapsed') === '1') {
+        sidebar.classList.add('collapsed');
+    }
+
+    toggleBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('collapsed');
+        localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed') ? '1' : '0');
+    });
+});
+
+// ==========================================
+// TOAST NOTIFIKACE (elegantní náhrada za alert)
+// ==========================================
+window.showToast = function(message, type = 'error') {
+    let container = document.getElementById('toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        document.body.appendChild(container);
+    }
+
+    const icons = { error: 'fa-circle-exclamation', success: 'fa-circle-check', info: 'fa-circle-info', warning: 'fa-triangle-exclamation' };
+    const toast = document.createElement('div');
+    toast.className = 'toast toast-' + type;
+    toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span></span>`;
+    toast.querySelector('span').textContent = message;
+    container.appendChild(toast);
+
+    requestAnimationFrame(() => toast.classList.add('show'));
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+    }, 3600);
+};
+
+// ==========================================
 // CHYTRÁ OBNOVA POHLEDU PO ZMĚNĚ ÚKOLU
 // Překreslí jen aktuální pohled (projekt / kalendář / schránka)
 // místo tvrdého reloadu celé stránky. Funguje napříč všemi stránkami.
@@ -100,37 +143,11 @@ window.toggleTaskStatus = function(taskId, isChecked) {
     .catch(error => console.error("Chyba komunikace se serverem:", error));
 };
 
-window.showSuccessFeedback = function() {
-    let overlay = document.getElementById('success-feedback-overlay');
-
-    // Pokud element na stránce ještě není, vygenerujeme ho dynamicky do <body>
-    if (!overlay) {
-        overlay = document.createElement('div');
-        overlay.id = 'success-feedback-overlay';
-        overlay.className = 'success-feedback-overlay hidden';
-        overlay.innerHTML = `
-            <div class="success-checkmark-wrapper">
-                <div class="check-icon">
-                    <span class="icon-line line-tip"></span>
-                    <span class="icon-line line-long"></span>
-                    <div class="icon-circle"></div>
-                    <div class="icon-fix"></div>
-                </div>
-            </div>
-        `;
-        document.body.appendChild(overlay);
+// Místo velké animované fajfky teď ukážeme elegantní toast vpravo nahoře.
+window.showSuccessFeedback = function(message) {
+    if (typeof showToast === 'function') {
+        showToast(message || 'Uloženo', 'success');
     }
-
-    // Malý trik, aby prohlížeč zaregistroval přidání do DOMu před spuštěním animace
-    void overlay.offsetWidth;
-
-    // Zobrazíme fajfku
-    overlay.classList.remove('hidden');
-
-    // Za 1 vteřinu (1000 ms) ji opět skryjeme
-    setTimeout(() => {
-        overlay.classList.add('hidden');
-    }, 1000);
 }
 
 // ==========================================
@@ -195,7 +212,7 @@ window.promptDeleteTask = function() {
                         setTimeout(() => window.location.reload(), 1000);
                     }
                 } else {
-                    alert("Chyba při mazání úkolu.");
+                    showToast("Chyba při mazání úkolu.");
                 }
             });
         }
