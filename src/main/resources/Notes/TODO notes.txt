@@ -18,8 +18,9 @@ TODO Claude:
     [CLAUDE]: Kulatý checkbox (styl jako jinde), min. výška události 42px (čas se neořezává).
 #5. V kalendáři umožnit táhnutím sekce "Moje kalendáře" - Ji zvětšovat nebo zmenšovat - Nastavit min a max width také
     [CLAUDE]: Táhlo mezi panelem a mřížkou (min 190 / max 460 px), šířka se ukládá.
-6. Je potřeba udělat responsivitu všude!
-7. Je potřeba dělat media => Responsivita na tablet a mobil všude!!!
+#6. Je potřeba udělat responsivitu všude!
+#7. Je potřeba dělat media => Responsivita na tablet a mobil všude!!!
+    [CLAUDE]: Nový responsive.css (připojen na všech stránkách jako poslední). Tablet ≤1024px (užší sidebar), mobil ≤680px: sidebar = horní lišta s ikonami (avatar vede na Účet), obsah na celou šířku, mřížky 1 sloupec, modály 94vw, účet pod sebe, kalendář panel nad mřížkou + výchozí denní pohled, projekt detail celoobrazovkově.
 #8. V kalendáři se nyní u dnů a datumů ukazuje scroll bar - Ten tam nechci a chci aby zase ty cells nahoře (kde jsou dny) byli přesně s čárama (columns) u času - Je tam zase pixelový posun
     -- Hele super ale pořád ty čáry nejsou sync. Je tam gap
     [CLAUDE]: Scrollbar v mřížce úplně skryt → tělo i hlavička mají stejnou šířku = žádný gap/posun.
@@ -34,13 +35,34 @@ TODO Claude:
 #21. Jak zobrazuješ nyní chybu v pravo nahoře, tak stejně udělat i uložení a potvrzení, ne ten velký gif pls.
     [CLAUDE]: Velká fajfka nahrazena success toastem vpravo nahoře.
 
+22:
+    -Opakující se úkoly (denní stand-up, týdenní review) – nastavíš jednou, generují se samy
+    -Závislosti mezi úkoly – úkol B se odemkne až po splnění A
+    -Prioritizace (matice důležité/urgentní à la Eisenhower)
+    -Štítky / tagy napříč projekty
+    -Sdílení projektů s ostatními uživateli + komentáře na úkolech
+    -Streak – vizualizace série splněných dní na úkolech
+    -# U projektů udělat kolář graf, kde se bude zobrazovat z kolika % je projekt splněn, bude se to odvijed podle splněných vs nesplněných úkolů. Když tam zádné nejsou tak se nic nezobrazuje.
+        [CLAUDE]: Hotovo - na kartách projektů je prstenec (conic-gradient) s % splnění (hotové vs. všechny úkoly). Bez úkolů se nezobrazuje.
+
+
 TODO hard:
 Je potřeba změnit logiku, jak se ukládají swimlines - Je potřeba nová tabulka a překopat relace
 Je potřeba dořešit opakování - Rád bych tam přidal možnosti: Jednorázový, Opakování po splnění a Opakování dle intervalu, který si uživatel určí (daily, měsíčně, po-pa prostě si to vybere, celodenní)
 Přidělat možnost jazykových mutací - Stačí čeština a angličtina - Nejspíše xml/json??? Nebo v DB??? Co se používá více v praxi a bude lepší na rychlost a udržitelnost
+AI
 
 TODO MOJE:
-Potřeba zmigrovat oracle sql na local + vytvořit web server s sql serverem na rpi
+//Potřeba zmigrovat oracle sql na local + vytvořit web server s sql serverem na rpi
+Je poteřba udělat možnost editace číselníků, ideálně že co si vytvoří uživatel tak má uživatel a nikdo jinný - To platí  i o mazání
+Možnost vybrat více kategorii
+Při založení jde automaticky stav do založeno a nedá se editovat, až po uložení
+Zobrazení streaks jak dlouho to dělám - logika na počítání toho
+Zobrazovat u tasku dole čas, na kdy je naplánovaný
+Ukazovat u tásku někde prioritu... + Barvičky
+Při založení projektu chci aby se ukazovala ta jedna defaultní swimline jako když dám editace!
+Přidat možnost že se úkol po nesplnění bude přesouvat do dalšího dne!
+Udělat TAB logiku, když jsem v úkolu tak tab mě posouvá po něm, když v projektech tak po projechtech apod!
 
 
 HOTOVO:

@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="/css/footer.css">
     <link rel="stylesheet" href="/css/inbox.css">
     <link rel="stylesheet" href="/css/projects.css">
+    <link rel="stylesheet" href="/css/responsive.css">
 </head>
 
 <body>
@@ -137,6 +138,14 @@
                      th:style="${p.obrazekBase64 != null} ? ('background-image: url(data:image/jpeg;base64,' + ${p.obrazekBase64} + ');') : ''"></div>
                 <div class="app-label" th:text="${p.nazev}">Název projektu</div>
                 <div class="app-desc" th:if="${p.popis != null and !p.popis.isEmpty()}" th:text="${p.popis}">Popis</div>
+
+                <!-- Koláč % splnění (jen když projekt má úkoly) -->
+                <div class="proj-progress" th:if="${projektProgress != null and projektProgress.containsKey(p.id)}">
+                    <div class="proj-ring" th:style="'--pct:' + ${projektProgress.get(p.id)}">
+                        <span th:text="${projektProgress.get(p.id)}">0</span>
+                    </div>
+                    <span class="proj-progress-label">% splněno</span>
+                </div>
 
             </div>
 

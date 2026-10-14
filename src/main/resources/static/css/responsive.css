@@ -1,0 +1,233 @@
+/* =============================================================================
+   Responzivita – tablet a mobil. Připojeno jako POSLEDNÍ na všech stránkách,
+   takže přebíjí rozložení z ostatních stylů.
+   Breakpointy:  tablet ≤ 1024px, mobil ≤ 680px
+   ============================================================================= */
+
+/* ============================ TABLET (≤ 1024px) ============================ */
+@media (max-width: 1024px) {
+    :root {
+        --sidebar-width: 210px;
+    }
+
+    .main-content {
+        padding: 18px 22px;
+    }
+
+    /* Kalendář – užší panel */
+    .calendar-side-panel {
+        width: 210px;
+        min-width: 150px;
+    }
+
+    /* Detail projektu – širší obsah */
+    .project-page-inner {
+        max-width: 100%;
+    }
+}
+
+/* ============================ MOBIL (≤ 680px) ============================== */
+@media (max-width: 680px) {
+
+    /* --- Layout: sidebar nahoře, obsah pod ním --- */
+    body {
+        flex-direction: column;
+        height: auto;
+        min-height: 100vh;
+    }
+
+    /* --- Sidebar jako horní lišta s ikonami --- */
+    .sidebar,
+    .sidebar.collapsed {
+        position: sticky;
+        top: 0;
+        width: 100% !important;
+        height: auto !important;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start !important;
+        gap: 6px;
+        padding: 8px 10px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        z-index: 1000;
+    }
+
+    .sidebar-brand {
+        padding: 0 6px 0 2px;
+        margin: 0;
+        flex-shrink: 0;
+    }
+
+    .brand-name,
+    .section-title,
+    #asideFilters,
+    #asideProject,
+    #filterToggle,
+    #projectToggle,
+    .count,
+    #toggle-sidebar,
+    .sidebar-profile-link span {
+        display: none !important;
+    }
+
+    /* Avatar necháme (vede na Účet), jen kompaktní bez jména */
+    .user-profile {
+        padding: 0;
+        margin: 0;
+        border: none;
+        flex-shrink: 0;
+    }
+
+    .nav-links {
+        flex-direction: row;
+        margin-top: 0;
+        gap: 4px;
+        flex-shrink: 0;
+    }
+
+    .nav-item {
+        flex-shrink: 0;
+    }
+
+    /* jen ikony – text skryjeme */
+    .nav-btn .left span {
+        display: none;
+    }
+
+    .nav-btn {
+        padding: 11px 13px;
+        justify-content: center;
+    }
+
+    .nav-item:has(.add-task-btn) {
+        margin-bottom: 0;
+    }
+
+    /* --- Hlavní obsah na celou šířku --- */
+    .main-content {
+        width: 100%;
+        max-width: 100%;
+        padding: 14px;
+        align-items: stretch;
+    }
+
+    /* Calendar main má height:100vh → na mobilu necháme růst */
+    .calendar-main {
+        height: auto;
+        min-height: calc(100vh - 60px);
+    }
+
+    /* --- Modály na (skoro) celou šířku --- */
+    .task-box,
+    .overlay .event-box,
+    .overlay .report-box {
+        width: 94vw !important;
+        max-width: 94vw !important;
+    }
+
+    /* --- Projekty: mřížka 1 sloupec, detail přes celou obrazovku --- */
+    .app-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .project-page {
+        left: 0;
+        width: 100%;
+        top: 0;
+        padding: 16px;
+        z-index: 1100;
+    }
+
+    .project-overview {
+        flex-direction: column;
+    }
+
+    .image-upload-container.project-image {
+        width: 100%;
+        height: 170px;
+    }
+
+    .info-row {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    /* --- Reporty: 1 sloupec --- */
+    .reports-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* --- Účet: pod sebe --- */
+    .account-container {
+        flex-direction: column;
+        padding: 12px;
+        gap: 18px;
+    }
+
+    .account-section {
+        width: 100%;
+        padding: 20px;
+    }
+
+    /* --- Hledání: na celou šířku --- */
+    .search-bar,
+    .search-list {
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+
+    /* --- Schránka / kanban: sloupce přes skoro celou šířku --- */
+    .board-container {
+        gap: 12px;
+        width: 100%;
+    }
+
+    .column {
+        min-width: 78vw;
+        max-width: 78vw;
+    }
+
+    /* --- Kalendář: panel nad mřížkou, bez táhla --- */
+    .calendar-controls {
+        flex-wrap: wrap;
+        gap: 10px;
+        row-gap: 8px;
+    }
+
+    .cal-current-range {
+        font-size: 16px;
+        margin-left: 0;
+    }
+
+    .calendar-layout {
+        flex-direction: column;
+    }
+
+    .calendar-side-panel {
+        width: 100% !important;
+        max-width: none !important;
+        max-height: 220px;
+    }
+
+    .cal-panel-resizer {
+        display: none;
+    }
+
+    .calendar-view {
+        min-height: 60vh;
+    }
+}
+
+/* Velmi malé telefony – ještě jeden sloupec navíc zploštíme */
+@media (max-width: 420px) {
+    .info-row {
+        grid-template-columns: 1fr;
+    }
+
+    .stat-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}

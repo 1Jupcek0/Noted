@@ -79,6 +79,48 @@
 .star-icon:hover { transform: scale(1.2); }
 .star-icon.favorite { color: gold; }
 
+/* Koláč/prstenec % splnění projektu */
+.proj-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px 16px;
+    margin-top: auto;
+}
+
+.proj-ring {
+    --pct: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: conic-gradient(var(--accent) calc(var(--pct) * 1%), var(--border) 0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.proj-ring::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: var(--bg-card);
+}
+
+.proj-ring span {
+    position: relative;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.proj-progress-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
 /* Karta „Přidat projekt" */
 .app-item.add-card,
 .app-item:has(.add-project) {

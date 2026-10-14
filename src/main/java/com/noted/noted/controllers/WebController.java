@@ -160,6 +160,18 @@ public class WebController {
         List<Projekt> allProjects = m_projektService.getProjectsForUserWOInbox(prihlaseny.getId());
         model.addAttribute("projekty", allProjects);
 
+        // Procento splnění každého projektu (hotové vs. všechny úkoly).
+        // Projekty bez úkolů v mapě nejsou → v UI se u nich graf nezobrazí.
+        Map<Long, Integer> projektProgress = new HashMap<>();
+        for (Projekt p : allProjects) {
+            if (p == null) continue;
+            List<UkolProjektu> ukoly = m_ukolProjektuService.getUkolyProProjekt(p.getId());
+            if (ukoly == null || ukoly.isEmpty()) continue;
+            long hotovo = ukoly.stream().filter(u -> "A".equals(u.getSplneno())).count();
+            projektProgress.put(p.getId(), (int) Math.round(hotovo * 100.0 / ukoly.size()));
+        }
+        model.addAttribute("projektProgress", projektProgress);
+
         addCommonDataToPage(model, principal);
 
         return "Project";

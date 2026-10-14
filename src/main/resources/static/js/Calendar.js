@@ -947,6 +947,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
+    // Na malých obrazovkách je týdenní mřížka nepoužitelná → výchozí denní pohled
+    if (window.innerWidth <= 680) {
+        state.view = 'day';
+        document.querySelectorAll('.cal-view-btn').forEach(b =>
+            b.classList.toggle('active', b.getAttribute('data-view') === 'day'));
+    }
+
     renderGridSkeleton();
     await loadCalendars();
     await loadEvents();
