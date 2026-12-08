@@ -36,7 +36,8 @@ public class Uzivatel {
     @Column(name = "PREFERENCE_id_preference")
     private Long idPreference;
 
-    @Column(name = "profilovy_obrazek", nullable = true, columnDefinition = "bytea")
+    @Lob
+    @Column(name = "profilovy_obrazek", nullable = true)
     private byte[] profilovyObrazek;
 
     public Uzivatel() {}
